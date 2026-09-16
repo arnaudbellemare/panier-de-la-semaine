@@ -1,0 +1,20 @@
+# Public site configuration — read by web.py when it renders web/index.html and web/deals.js.
+
+name = "Panier de la semaine"
+url = "https://panier.gestionvelora.com"      # canonical URL once DNS is set; used in <link rel=canonical>, sitemap, JSON-LD
+description = "Tous les spéciaux d'épicerie de la semaine au Québec — IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix — mis à jour chaque jour, avec un planificateur de menu selon ton budget."
+lang = "fr-CA"
+
+plan_api = "/api/plan"        # "" disables the on-page planner (page falls back to a copy-the-prompt box)
+product_images = true         # false = no thumbnails (skips atlas.webp; safer if supermarches.ca hasn't approved image reuse)
+
+[source]
+name = "supermarches.ca"
+url = "https://supermarches.ca/epicerie.asp"
+
+[sponsor]
+name = "Gestion Velora"
+url = "https://www.gestionvelora.com/"
+tagline = "Votre tranquillité. Notre affaire."
+blurb = "Syndicat de copropriété et gestion locative à Montréal."
+logo = "velora-logo.png"      # optional: drop the file in web/ and it shows; otherwise a text wordmark

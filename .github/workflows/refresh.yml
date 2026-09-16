@@ -1,0 +1,44 @@
+name: Refresh deals
+
+on:
+  schedule:
+    - cron: "30 11 * * *"        # every day 07:30 Montréal (EDT) / 06:30 (EST)
+    - cron: "0 10,13,16 * * 4"   # Thursdays: flyers roll over, catch the new week early
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Restore thumbnail cache
+        uses: actions/cache@v4
+        with:
+          path: data/images
+          key: images-${{ github.run_id }}
+          restore-keys: images-
+
+      - name: Scrape supermarches.ca
+        run: uv run --script scrape.py
+
+      - name: Build site data (deals.js, atlas.webp, index.html, sitemap.xml)
+        run: uv run --script web.py --no-refresh
+
+      - name: Commit snapshot and site data
+        run: |
+          git config user.name "panier-bot"
+          git config user.email "panier-bot@users.noreply.github.com"
+          git add data/deals web/deals.js web/atlas.webp web/index.html web/sitemap.xml
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

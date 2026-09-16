@@ -1,0 +1,20 @@
+# Cloudflare Pages project config. Static files come from web/, the API from functions/.
+name = "panier-de-la-semaine"
+pages_build_output_dir = "web"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+PLAN_MODEL = "claude-opus-5"
+PLAN_EFFORT = "medium"
+PLAN_PER_IP_HOURLY = "5"
+PLAN_DAILY_CAP = "300"
+
+# Rate limiting store. Create it once:  npx wrangler kv namespace create PLAN_KV
+# then paste the id below (and the preview_id for `wrangler pages dev`).
+# [[kv_namespaces]]
+# binding = "PLAN_KV"
+# id = "…"
+# preview_id = "…"
+
+# Secret (never in this file):  npx wrangler pages secret put ANTHROPIC_API_KEY

@@ -1,0 +1,16 @@
+{
+  "name": "panier-de-la-semaine",
+  "private": true,
+  "type": "module",
+  "description": "Static site + Cloudflare Pages Function for the weekly Québec grocery-deals planner",
+  "scripts": {
+    "dev": "wrangler pages dev web",
+    "deploy": "wrangler pages deploy web"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.80.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

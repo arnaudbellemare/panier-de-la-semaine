@@ -1,0 +1,24 @@
+# Household preferences for weekly meal planning.
+# Edit by hand, or just tell the AI ("we're 3 now", "add IGA", "no pork") and it updates this file.
+# artifact_url is filled in once the web page is published; the AI republishes to the same URL.
+
+artifact_url = "https://claude.ai/artifact/U2mrdEM4Mbih7ZLk5cHGYt"
+configured = true           # the AI asks about stores/people on first use while this is false
+
+# Banners you actually shop at. Options: IGA, METRO, MAXI, PROVIGO, SUPER C, BRUNET, JEAN COUTU, FAMILIPRIX, UNIPRIX
+stores = ["IGA", "METRO", "MAXI", "PROVIGO", "SUPER C", "BRUNET", "JEAN COUTU", "FAMILIPRIX", "UNIPRIX"]
+
+people = 1                  # mouths to feed
+budget = 120                # default weekly budget in CAD when none is given
+meals = "7 dinners"         # what a "week" covers; e.g. "7 dinners + 5 lunches"
+include_alcohol = false     # show the Bières - Vins category in the digest
+
+diet = ""                   # e.g. "vegetarian", "halal", "no dairy"
+avoid = []                  # ingredients to exclude from deals, e.g. ["porc", "crevettes"]
+likes = []                  # nudges, e.g. ["tacos", "curry", "soupe"]
+
+# Assumed on hand — never added to the shopping list or the budget.
+staples = [
+  "sel", "poivre", "huile", "beurre", "farine", "sucre", "riz", "pâtes",
+  "oignons", "ail", "épices", "sauce soya", "vinaigre", "bouillon en cubes",
+]
