@@ -18,8 +18,7 @@ The data comes from [supermarches.ca](https://supermarches.ca/epicerie.asp), who
 *usage personnel et non commercial uniquement* and forbid reproduction/distribution. A public sponsored
 site republishing their compilation and product images needs their **written permission**
 (K2Net Technologies). Until then, `product_images = false` in `site.toml` drops the thumbnails (the
-most exposed part); prices themselves are facts. The site attributes and links to supermarches.ca and
-to every retailer's official flyer in the footer.
+most exposed part); prices themselves are facts. The footer links to every retailer's official flyer.
 
 ## What the page does
 
