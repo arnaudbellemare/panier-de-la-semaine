@@ -21,22 +21,57 @@ site republishing their compilation and product images needs their **written per
 most exposed part); prices themselves are facts. The site attributes and links to supermarches.ca and
 to every retailer's official flyer in the footer.
 
+## What the page does
+
+- **Spéciaux** — every deal, grouped by aisle, with product photos, store tag, price and $/100 g;
+  ♥ to like, **+ Panier** to add (quantities in lb / units), a cart drawer with per-store subtotals and
+  "il te reste X $" against the budget, copy-as-text.
+- **Planifier la semaine** (no AI, instant) — fills the budget with the best-value deals across
+  protein / produce / dairy / pantry / bakery / frozen, one item per family, realistic package sizes,
+  then proposes 7 dinners from a dish table and a per-store list; *Tout ajouter au panier*.
+- **Menu détaillé par Claude** (optional) — streams a full menu + list from `/api/plan`; shown only
+  when the API is configured (or inside the claude.ai artifact viewer).
+- **Sponsor** — "Présenté par Gestion Velora" lives in the sticky store bar (always visible while
+  scrolling and when you click a store), in a strip mid-page, in the cart drawer, the footer and JSON-LD.
+- **Photos** — supermarches.ca only serves 65 × 65 px images; `web.py` super-resolves them 4× with
+  OpenCV EDSR (`data/images_hq/`, cached) and packs 160 px tiles into `web/atlas.webp` so cards downscale.
+  Turn off with `super_resolution = false` (Lanczos) or `product_images = false` (no photos).
+- **Install in your own assistant** — `curl -fsSL <site>/install.sh | sh` installs the `panier` skill
+  for Claude Code and Codex (`~/.claude/skills/panier`, `~/.codex/skills/panier`); it reads the site's
+  `deals.js`, plans, and reports the chosen items.
+
+## Telemetry
+
+`POST /api/telemetry` records what people plan (source site/artifact/skill, kind basket/ai/cart,
+budget, people, stores, chosen deal ids + quantities, week). No cookies or accounts; IPs are hashed
+with a daily salt only for rate limiting; Do-Not-Track is honoured client-side. Storage: Cloudflare D1
+(`schema.sql`, tables `plans` and `plan_items`) when bound as `DB`; otherwise Analytics Engine
+(`PLANS`) or console. Useful queries:
+
+```bash
+npx wrangler d1 execute panier --remote --command "SELECT week, kind, count(*) n, round(avg(budget)) budget FROM plans GROUP BY 1,2 ORDER BY 1 DESC"
+npx wrangler d1 execute panier --remote --command "SELECT desc, store, count(*) n FROM plan_items GROUP BY 1,2 ORDER BY n DESC LIMIT 25"
+```
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `scrape.py` | fetches every category page → `data/deals/snapshot_date=YYYY-MM-DD/deals.parquet` (+ `reports/latest.{md,csv}`) |
-| `web.py` | builds the site: `web/deals.js` (deals + household + site config), `web/atlas.webp` (thumbnail sprite), renders `templates/index.html` → `web/index.html`, `web/sitemap.xml` |
+| `web.py` | builds the site: `web/deals.js`, `web/atlas.webp` (EDSR-upscaled thumbnail sprite), renders `templates/index.html` → `web/index.html`, `web/sitemap.xml`, copies `skills/panier` → `web/skill/` |
 | `templates/index.html` | the page template (`{{placeholders}}` from `site.toml`) |
 | `web/planner.js` | prompt builder shared by the page and the API |
-| `web/_headers`, `web/robots.txt` | Cloudflare Pages headers, robots |
-| `functions/api/plan.js` | Cloudflare Pages Function: `GET` health, `POST` streams a plan from Claude |
+| `web/install.sh` | one-line installer for the `panier` skill |
+| `skills/panier/` | the installable skill (`SKILL.md` + dependency-free `panier.py`) |
+| `functions/api/plan.js` | Pages Function: `GET` health, `POST` streams a menu from Claude |
+| `functions/api/telemetry.js` | Pages Function: anonymous plan records → D1 |
+| `functions/_lib/data.js` | shared: cached `deals.js` loader, IP hashing, KV rate counter |
+| `schema.sql` | D1 tables |
 | `wrangler.toml`, `package.json` | Pages config, `@anthropic-ai/sdk` + wrangler |
-| `.github/workflows/refresh.yml` | cron: daily 07:30 Montréal + Thursdays 06:00/09:00/12:00 (flyer rollover); commits data + site |
-| `site.toml` | site name/URL, sponsor, source, `plan_api`, `product_images` |
-| `household.toml` | default budget/people/staples for the planner; `stores`; `artifact_url` (private preview) |
+| `.github/workflows/refresh.yml` | cron: daily 07:30 Montréal + Thursdays 06:00/09:00/12:00; commits data + site |
+| `site.toml` | site name/URL, sponsor, source, `plan_api`, `telemetry_api`, `product_images`, `super_resolution` |
+| `household.toml` | default budget/people/staples; `artifact_url` (private preview) |
 | `query.py`, `menu.py` | local CLI over the parquet history; chat digest for the `/epicerie` skill |
-| `scripts/install-launchd.sh` | local daily scrape on the Mac (optional once Actions runs) |
 
 ## Deploy (one-time, ~20 min)
 
@@ -54,6 +89,7 @@ to every retailer's official flyer in the footer.
      Optional vars: `PLAN_MODEL` (default `claude-opus-5`), `PLAN_EFFORT` (`medium`),
      `PLAN_PER_IP_HOURLY` (`5`), `PLAN_DAILY_CAP` (`300`).
    - *Bindings → KV namespace*: create `PLAN_KV` and bind it (rate limits are skipped without it).
+   - *Bindings → D1*: `npx wrangler d1 create panier`, apply `schema.sql` (see Telemetry), bind as `DB`.
    - *Custom domains*: add `panier.gestionvelora.com` (Cloudflare adds the CNAME if the zone is there;
      otherwise create `CNAME panier → <project>.pages.dev` at your DNS host).
    Every push from the cron triggers a redeploy (~1 min), so the site follows the data.

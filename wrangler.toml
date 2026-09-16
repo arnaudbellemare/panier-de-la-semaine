@@ -18,3 +18,11 @@ PLAN_DAILY_CAP = "300"
 # preview_id = "…"
 
 # Secret (never in this file):  npx wrangler pages secret put ANTHROPIC_API_KEY
+
+# Telemetry store (what people plan each week). Create once:
+#   npx wrangler d1 create panier            → paste database_id
+#   npx wrangler d1 execute panier --remote --file schema.sql
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "panier"
+# database_id = "…"

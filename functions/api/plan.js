@@ -17,22 +17,10 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { buildPrompt } from "../../web/planner.js";
+import { loadPayload } from "../_lib/data.js";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
-
-let cache = { etag: null, payload: null };
-
-async function loadPayload(env, request) {
-  const res = await env.ASSETS.fetch(new Request(new URL("/deals.js", request.url)));
-  if (!res.ok) throw new Error(`deals.js not served (${res.status})`);
-  const etag = res.headers.get("etag") || res.headers.get("last-modified");
-  if (cache.payload && etag && cache.etag === etag) return cache.payload;
-  const text = await res.text();
-  const payload = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
-  cache = { etag, payload };
-  return payload;
-}
 
 function sameOrigin(request, env) {
   const origin = request.headers.get("origin");

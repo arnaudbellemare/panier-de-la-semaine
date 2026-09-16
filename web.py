@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["polars>=1.0", "requests>=2.32", "pillow>=10"]
+# dependencies = ["polars>=1.0", "requests>=2.32", "pillow>=10", "opencv-contrib-python-headless>=4.9", "numpy>=1.26"]
 # ///
 """
 Export the current snapshot + household preferences to web/deals.js for the
@@ -23,7 +23,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import requests
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from menu import (HOUSEHOLD, ROOT, flyer_week, latest_snapshot, load_deals,
                   load_household, per_100_value, refresh)
@@ -35,7 +35,10 @@ INDEX = ROOT / "web" / "index.html"
 SITEMAP = ROOT / "web" / "sitemap.xml"
 ATLAS = ROOT / "web" / "atlas.webp"
 IMG_CACHE = ROOT / "data" / "images"
-TILE, COLS = 64, 48  # 64 px thumbnails, 48 per row → 3072 px wide atlas
+TILE, COLS = 160, 40  # atlas tiles; sources are 65 px, super-resolved 4× (EDSR) then downscaled → crisp on retina
+HQ_CACHE = ROOT / "data" / "images_hq"
+MODEL_DIR = ROOT / "data" / "models"
+EDSR_URL = "https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x4.pb"  # 38 MB, downloaded once
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 log = logging.getLogger("web")
 NON_FOOD = ["Soins du corps - Beauté", "Produits ménagers", "Produits pour les animaux",
@@ -70,9 +73,42 @@ def fetch_images(urls: list[str]) -> dict[str, Path]:
     return have
 
 
-def build_atlas(urls: list[str]) -> dict[str, int]:
+def upscale_images(files: dict[str, Path], enabled: bool) -> dict[str, Path]:
+    """4× super-resolution (OpenCV EDSR) of the 65 px thumbnails into data/images_hq, cached by name.
+    Real detail can't be invented, but EDSR gives clean edges instead of blur or blockiness."""
+    if not enabled:
+        return files
+    import cv2
+    import numpy as np
+    HQ_CACHE.mkdir(parents=True, exist_ok=True)
+    out, todo = {}, []
+    for u, p in files.items():
+        hq = HQ_CACHE / (p.stem + ".png")
+        (out.__setitem__(u, hq) if hq.exists() else todo.append((u, p, hq)))
+    if not todo:
+        return out
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    model = MODEL_DIR / "EDSR_x4.pb"
+    if not model.exists():
+        log.info("downloading EDSR x4 model")
+        r = requests.get(EDSR_URL, timeout=180); r.raise_for_status(); model.write_bytes(r.content)
+    sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(str(model)); sr.setModel("edsr", 4)
+    log.info("super-resolving %d thumbnails (%d cached) …", len(todo), len(out))
+    for i, (u, p, hq) in enumerate(todo, 1):
+        try:
+            im = Image.open(p).convert("RGBA"); bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im)
+            arr = cv2.cvtColor(np.array(bg.convert("RGB")), cv2.COLOR_RGB2BGR)
+            cv2.imwrite(str(hq), sr.upsample(arr)); out[u] = hq
+        except Exception as e:
+            log.debug("upscale failed %s: %s", p.name, e); out[u] = p
+        if i % 250 == 0:
+            log.info("  %d/%d", i, len(todo))
+    return out
+
+
+def build_atlas(urls: list[str], super_res: bool = True) -> dict[str, int]:
     """Pack every thumbnail into web/atlas.webp; return url -> tile index."""
-    files = fetch_images(urls)
+    files = upscale_images(fetch_images(urls), super_res)
     ordered = [u for u in urls if u in files]
     rows = max(1, math.ceil(len(ordered) / COLS))
     sheet = Image.new("RGB", (COLS * TILE, rows * TILE), "white")
@@ -83,10 +119,12 @@ def build_atlas(urls: list[str]) -> dict[str, int]:
         except Exception as e:  # corrupt / unsupported file
             log.debug("bad image %s: %s", u, e); continue
         bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im)
-        bg = bg.convert("RGB").resize((TILE, TILE), Image.LANCZOS)
-        sheet.paste(bg, ((i % COLS) * TILE, (i // COLS) * TILE))
+        tile = bg.convert("RGB").resize((TILE, TILE), Image.LANCZOS)
+        if TILE > im.width:  # only when super-resolution is off: smooth the upscale so it isn't blocky
+            tile = tile.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
+        sheet.paste(tile, ((i % COLS) * TILE, (i // COLS) * TILE))
         index[u] = i
-    sheet.save(ATLAS, "WEBP", quality=80, method=4)
+    sheet.save(ATLAS, "WEBP", quality=78, method=4)
     log.info("atlas: %d tiles, %s bytes", len(index), f"{ATLAS.stat().st_size:,}")
     return index
 
@@ -125,7 +163,7 @@ def export(snapshot: date) -> Path:
     df = load_deals(snapshot).sort(["category", "unit_price"], nulls_last=True)
     start, end = flyer_week(df)
     if site.get("product_images", True):
-        atlas = build_atlas(df["image_url"].drop_nulls().unique().sort().to_list())
+        atlas = build_atlas(df["image_url"].drop_nulls().unique().sort().to_list(), site.get("super_resolution", True))
     else:
         atlas = {}
         ATLAS.unlink(missing_ok=True)
@@ -156,6 +194,7 @@ def export(snapshot: date) -> Path:
         "atlas": {"file": ATLAS.name, "tile": TILE, "cols": COLS, "count": len(atlas)} if atlas else None,
         "flyers": flyers,
         "site": {"name": site.get("name"), "url": site.get("url"), "plan_api": site.get("plan_api", ""),
+                 "telemetry_api": site.get("telemetry_api", ""),
                  "sponsor": site.get("sponsor", {}), "source": site.get("source", {})},
         "household": {k: hh.get(k) for k in
                       ("people", "budget", "meals", "diet", "avoid", "likes", "staples", "stores")},
@@ -167,6 +206,9 @@ def export(snapshot: date) -> Path:
     OUT.write_text("window.EPICERIE = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
     render_index(site, snapshot, (start.isoformat() if start else None, end.isoformat() if end else None), df.height)
+    skill_out = ROOT / "web" / "skill"; skill_out.mkdir(exist_ok=True)
+    for f in (ROOT / "skills" / "panier").iterdir():  # the installable skill is served by the site
+        (skill_out / f.name).write_bytes(f.read_bytes())
     return OUT
 
 

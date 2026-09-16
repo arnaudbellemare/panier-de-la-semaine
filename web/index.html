@@ -44,7 +44,7 @@
   :focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
   h1, h2, h3 { margin: 0; color: var(--ink); font-weight: 700; text-wrap: balance; }
   svg.i { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  .sheet { max-width: 1400px; margin: 0 auto; background: var(--sheet); border-radius: 28px; overflow: hidden; }
+  .sheet { max-width: 1400px; margin: 0 auto; background: var(--sheet); border-radius: 28px; overflow: clip; }
   .pad { padding-inline: 48px; }
   @media (max-width: 720px) { body { padding: 0; } .sheet { border-radius: 0; } .pad { padding-inline: 16px; } }
 
@@ -80,11 +80,18 @@
   @media (max-width: 720px) { .search { order: 3; flex-basis: 100%; max-width: none; } .icons { margin-left: auto; gap: 20px; } }
 
   /* ---------- store bar ---------- */
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; min-height: 64px; padding-block: 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .bar { position: sticky; top: 0; z-index: 30; background: var(--sheet); display: flex; align-items: center; gap: 8px 18px; min-height: 64px; padding-block: 10px;
+         border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(20, 30, 40, .04); }
   .pill { display: inline-flex; align-items: center; gap: 12px; height: 40px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--yellow); color: var(--ink);
           font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; }
   .pill svg { width: 18px; height: 18px; }
-  .links { display: flex; flex-wrap: wrap; gap: 2px; }
+  .links { display: flex; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .links::-webkit-scrollbar { display: none; }
+  .spon-mini { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 6px; background: var(--t3);
+               color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .spon-mini b { font-size: 13.5px; font-weight: 700; }
+  .spon-mini:hover { background: var(--yellow); }
+  @media (max-width: 720px) { .pill span { display: none; } .pill { padding: 0 12px; } .spon-mini span { display: none; } }
   .nl { border: 0; background: none; padding: 6px 9px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
   .nl::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
   .nl[aria-pressed="false"] { color: var(--muted); }
@@ -206,6 +213,13 @@
   .deal .dp small { font-size: 12px; color: var(--muted); font-weight: 600; }
   .deal .d100 { font-size: 12px; color: var(--green); font-weight: 700; }
   .deal .ends { font-size: 11.5px; color: var(--slate); font-weight: 600; }
+  .cartctl { margin-top: 8px; }
+  .add { width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font-weight: 700; font-size: 12.5px; }
+  .add:hover { background: var(--yellow); border-color: var(--yellow); }
+  .step { display: inline-flex; align-items: center; width: 100%; height: 34px; border-radius: 6px; background: var(--yellow); color: var(--ink); font-weight: 700; font-size: 13px; }
+  .step button { flex: none; width: 34px; height: 100%; border: 0; background: transparent; font-size: 18px; font-weight: 700; color: inherit; }
+  .step span { flex: 1; text-align: center; }
+  .deal.in-cart { border-color: var(--yellow); }
   .thumb, .pthumb { background-repeat: no-repeat; background-color: #fff; flex: none; }
   .noimg { display: grid; place-items: center; color: #D3D9DE; background: var(--soft); }
   .noimg svg { width: 40%; height: 40%; stroke: currentColor; fill: none; stroke-width: 1.5; }
@@ -229,6 +243,36 @@
   @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
   @media (prefers-reduced-motion: reduce) { .plan .thinking::after { animation: none; content: "…"; } }
   .sent { color: var(--muted); font-size: 12.5px; }
+  .plan .sum { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 14px; }
+  .plan .sum b { color: var(--slate); }
+  .plan .meals { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+  .plan .meals li { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; display: flex; gap: 12px; align-items: baseline; }
+  .plan .meals .d { flex: none; width: 76px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7A8794; }
+  .plan .meals .m { font-weight: 700; color: var(--ink); }
+  .plan .meals .w { color: var(--muted); font-size: 12.5px; }
+  .plan td .add { width: auto; height: 28px; padding: 0 10px; font-size: 12px; }
+  .plan tfoot td { font-weight: 700; color: var(--ink); background: var(--soft); }
+  .plan .foot-note { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+  .ov { position: fixed; inset: 0; background: rgba(20, 30, 40, .35); z-index: 90; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: #fff; z-index: 100; display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0, 0, 0, .18); }
+  .dr-h { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .dr-h h2 { font-size: 20px; }
+  .dr-h .x { border: 0; background: var(--soft); width: 32px; height: 32px; border-radius: 6px; font-weight: 700; }
+  .dr-b { flex: 1; overflow-y: auto; padding: 8px 20px; }
+  .dr-store { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7A8794; margin: 16px 0 6px; display: flex; justify-content: space-between; }
+  .dr-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .dr-row .nm { font-weight: 700; color: var(--ink); font-size: 13px; line-height: 1.25; }
+  .dr-row .sub { font-size: 11.5px; color: var(--muted); }
+  .dr-row .step { width: 96px; height: 30px; font-size: 12px; } .dr-row .step button { width: 28px; font-size: 16px; }
+  .dr-row .pr { font-weight: 700; color: var(--ink); text-align: right; font-size: 13px; margin-top: 4px; }
+  .dr-empty { padding: 40px 0; text-align: center; color: var(--muted); font-weight: 600; }
+  .dr-f { border-top: 1px solid var(--line); padding: 16px 20px; display: grid; gap: 10px; }
+  .dr-tot { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; color: var(--ink); }
+  .dr-rest { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .dr-rest.over { color: #B23A2A; }
+  .dr-act { display: flex; gap: 8px; }
+  .dr-act .btn { flex: 1; justify-content: center; }
+  @media (max-width: 720px) { .dr-h, .dr-b, .dr-f { padding-inline: 16px; } }
 
   .sponsor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: 30px 36px; border-radius: 8px;
              background: var(--t3); color: var(--ink); text-decoration: none; }
@@ -239,6 +283,12 @@
   .sponsor .sp-blurb { font-size: 13px; color: var(--muted); margin-top: 4px; }
   .sponsor .btn { pointer-events: none; }
   .sponsor:hover .btn { background: var(--yellow); }
+  .install { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: 26px 30px; border: 1px solid var(--line); border-radius: 8px; }
+  .install .k { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7A8794; }
+  .install h3 { font-size: 20px; margin: 4px 0 6px; }
+  .install p { margin: 0; color: var(--muted); max-width: 52ch; }
+  .install .cmd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .install code { background: var(--soft); padding: 11px 14px; border-radius: 6px; font: 500 13px ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
   footer { margin-top: 48px; padding-block: 34px 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
   footer a { color: var(--ink); text-decoration: none; } footer a:hover { text-decoration: underline; }
   footer p { margin: 6px 0; max-width: 46ch; }
@@ -320,7 +370,7 @@
       <input id="q" type="search" placeholder="Je cherche…" autocomplete="off">
       <button class="go" type="submit" aria-label="Chercher"><svg class="i"><use href="#i-search"/></svg></button>
     </form>
-    <div class="phone"><b id="week-b"></b><small>Circulaires de la semaine</small></div>
+    <div class="phone"><b id="week-b"></b><small id="updated">Circulaires de la semaine</small></div>
     <div class="icons">
       <button class="ico" id="ico-fav" type="button" title="Ma liste" aria-pressed="false">
         <svg class="i"><use href="#i-heart"/></svg><span class="badge" id="n-fav">0</span>
@@ -328,17 +378,17 @@
       <button class="ico" id="ico-stores" type="button" title="Magasins cochés">
         <svg class="i"><use href="#i-store"/></svg><span class="badge" id="n-stores">0</span>
       </button>
-      <button class="ico" id="ico-budget" type="button" title="Aller au planificateur">
-        <svg class="i"><use href="#i-shopping-cart"/></svg><span class="badge" id="n-people">1</span>
-        <span class="txt"><small>Ton budget</small><b id="budget-top">—</b></span>
+      <button class="ico" id="ico-cart" type="button" title="Ton panier" aria-haspopup="dialog">
+        <svg class="i"><use href="#i-shopping-cart"/></svg><span class="badge" id="n-cart">0</span>
+        <span class="txt"><small>Ton panier</small><b id="cart-top">0 $</b></span>
       </button>
     </div>
   </header>
 
   <nav class="bar pad" id="bar" aria-label="Magasins">
-    <button class="pill" id="stores-toggle" type="button"><svg class="i"><use href="#i-menu"/></svg> Magasins</button>
+    <button class="pill" id="stores-toggle" type="button"><svg class="i"><use href="#i-menu"/></svg> <span>Magasins</span></button>
     <div class="links" id="stores"></div>
-    <div class="right"><svg class="i"><use href="#i-refresh-cw"/></svg> <span id="updated"></span></div>
+    <a class="spon-mini" href="https://www.gestionvelora.com/" target="_blank" rel="noopener"><span>Présenté par</span> <b>Gestion Velora</b></a>
   </nav>
 
   <section class="hero pad">
@@ -359,11 +409,12 @@
     <div class="hero-in">
       <div class="banner">
         <h2>Qu'est-ce qu'on mange cette semaine ?</h2>
-        <p class="sub">Un menu de la semaine bâti sur les spéciaux des magasins cochés — dans ton budget, avec la liste d'épicerie par magasin.</p>
+        <p class="sub">Dis-nous ton budget : on remplit un panier avec les meilleurs spéciaux des magasins cochés, avec des idées de repas et la liste par magasin.</p>
         <div class="quick">
           <div class="qf money"><label for="budget">Budget</label><input id="budget" type="number" min="10" step="5" inputmode="decimal"></div>
           <div class="qf"><label for="people">Personnes</label><input id="people" type="number" min="1" max="12" step="1" style="width:88px"></div>
           <button class="btn" id="go" type="button">Planifier la semaine</button>
+          <button class="btn flat" id="go-ai" type="button" hidden><svg class="i"><use href="#i-chef-hat"/></svg> Menu détaillé par Claude</button>
         </div>
         <button class="optlink" id="opt-toggle" type="button" aria-expanded="false">Repas, diète, envies <svg class="i"><use href="#i-chevron-down"/></svg></button>
         <div class="opts" id="opts" hidden>
@@ -377,12 +428,7 @@
           </div>
         </div>
         <div class="note" id="note"></div>
-        <div class="fallback" id="fallback" hidden>
-          Le planificateur intégré n'est pas disponible dans cette vue. Dans Claude Code, lance :
-          <code id="cmd"></code>
-          <button class="btn flat" id="copy-cmd" type="button">Copier la commande</button>
-          <button class="btn flat" id="copy-prompt" type="button">Copier le prompt complet</button>
-        </div>
+
         <svg class="illus" viewBox="0 0 360 300" aria-hidden="true">
           <ellipse cx="190" cy="284" rx="118" ry="11" fill="#000" opacity=".08"/>
           <g transform="rotate(-24 110 140)"><rect x="92" y="40" width="36" height="170" rx="18" fill="#E2A75B"/><path d="M103 70l14 10M103 100l14 10M103 130l14 10M103 160l14 10" stroke="#C4863A" stroke-width="3" stroke-linecap="round"/></g>
@@ -411,9 +457,10 @@
 
   <section class="sec pad" id="plan-sec" hidden>
     <div class="sec-h">
-      <h2>Menu de la semaine</h2>
+      <h2 id="plan-title">Panier suggéré</h2>
       <span class="sent" id="sent"></span>
       <div class="arrows" style="gap:10px">
+        <button class="btn" id="add-all" type="button" hidden><svg class="i"><use href="#i-shopping-cart"/></svg> Tout ajouter au panier</button>
         <button class="btn dark" id="stop" type="button" hidden><svg class="i"><use href="#i-square"/></svg> Arrêter</button>
         <button class="btn" id="again" type="button" hidden><svg class="i"><use href="#i-refresh-cw"/></svg> Autre menu</button>
         <button class="btn flat" id="copy" type="button" hidden><svg class="i"><use href="#i-copy"/></svg> Copier</button>
@@ -457,9 +504,21 @@
   </section>
 
   <section class="sec pad">
+    <div class="install">
+      <div>
+        <span class="k">Pour Claude Code et Codex</span>
+        <h3>Planifie tes épiceries dans ton assistant IA</h3>
+        <p>Une commande installe le skill <b>panier</b> ; ensuite dis « planifie mes épiceries pour 120 $ » et il utilise les spéciaux de la semaine.</p>
+      </div>
+      <div class="cmd"><code id="install-cmd">curl -fsSL https://panier.gestionvelora.com/install.sh | sh</code><button class="btn" id="copy-install" type="button">Copier</button></div>
+    </div>
+  </section>
+
+  <section class="sec pad">
     <div class="sec-h">
       <h2>Spéciaux</h2>
       <span class="count" id="count"></span>
+      <a class="lnk" id="store-spon" href="https://www.gestionvelora.com/" target="_blank" rel="noopener" hidden></a>
       <select class="sortsel" id="sort" aria-label="Trier">
         <option value="price">Trier : prix</option>
         <option value="p100">Trier : $ / 100 g</option>
@@ -489,9 +548,22 @@
     <div class="ft-legal">
       Prix relevés dans les circulaires publiées sur <a href="https://supermarches.ca/epicerie.asp" target="_blank" rel="noopener">supermarches.ca</a> — à vérifier en magasin ; les logos et images de produits appartiennent à leurs propriétaires.
       Le menu est généré par une IA : les quantités et les prix réguliers sont des estimations.
+      Statistiques d'utilisation anonymes (budget, magasins, items choisis) — aucune donnée personnelle ; respect du signal « Do Not Track ».
     </div>
   </footer>
 </div>
+
+<div class="ov" id="ov" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-label="Ton panier">
+  <div class="dr-h"><h2>Ton panier</h2><button class="x" id="dr-close" type="button" aria-label="Fermer">✕</button></div>
+  <div class="dr-b" id="dr-body"></div>
+  <div class="dr-f">
+    <div class="dr-tot"><span>Total</span><b id="dr-total">0 $</b></div>
+    <div class="dr-rest" id="dr-rest"></div>
+    <div class="dr-act"><button class="btn" id="dr-copy" type="button">Copier la liste</button><button class="btn flat" id="dr-clear" type="button">Vider</button></div>
+    <a class="spon-mini" href="https://www.gestionvelora.com/" target="_blank" rel="noopener"><span>Présenté par</span> <b>Gestion Velora</b></a>
+  </div>
+</aside>
 
 <script src="deals.js"></script>
 <script type="module">
@@ -501,8 +573,9 @@ import { buildPrompt, catRank } from "./planner.js";
   const $ = id => document.getElementById(id);
   if (!D) { $('list').innerHTML = '<p class="empty">deals.js manquant — relance web.py.</p>'; return; }
   const deals = D.deals.map(r => Object.fromEntries(D.columns.map((c, i) => [c, r[i]])));
+  const byId = new Map(deals.map(d => [d.id, d]));
   const A = D.atlas || null;
-  const SITE = D.site || {};
+  const SITE = D.site || {}, SP = SITE.sponsor || {};
   const NON_FOOD = new Set(D.non_food);
   const ICON = { "Viandes": "beef", "Volailles": "drumstick", "Fruits de mer - Poissons": "fish", "Charcuterie": "ham",
     "Fruits - Légumes - Noix": "apple", "Produits laitiers - Glaces": "milk", "Pâtes - Farines - Oeufs": "egg",
@@ -524,6 +597,8 @@ import { buildPrompt, catRank } from "./planner.js";
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nz = v => v == null ? Infinity : v;
+  const unitCost = d => d.unit_price ?? d.price ?? 0;
+  const unitLabel = d => d.unit === 'lb' ? 'lb' : d.unit === 'kg' ? 'kg' : d.unit === 'ch' || !d.unit ? 'un.' : d.unit;
 
   // ---------- thumbnails from the atlas ----------
   function thumb(d, size, cls) {
@@ -535,7 +610,7 @@ import { buildPrompt, catRank } from "./planner.js";
   // ---------- header ----------
   const [wS, wE] = D.week;
   $('week-b').textContent = wS ? `${fmtDate(wS)} → ${fmtDate(wE)}` : '';
-  $('updated').textContent = `Mis à jour le ${fmtDate(D.snapshot)}`;
+  $('updated').textContent = `Circulaires de la semaine · mis à jour le ${fmtDate(D.snapshot)}`;
   $('foot-meta').textContent = `${deals.length} spéciaux · relevé du ${D.snapshot}`;
   const flyers = $('flyers');
   for (const [store, url] of Object.entries(D.flyers || {}).sort()) {
@@ -547,17 +622,17 @@ import { buildPrompt, catRank } from "./planner.js";
   const cats = [...new Set(deals.map(d => d.cat))].sort((a, b) => catRank(a) - catRank(b));
   const FOOD = cats.filter(c => !NON_FOOD.has(c));
   let mem = {};
-  try { mem = JSON.parse(localStorage.getItem('panier.v3') || '{}'); } catch (e) { mem = {}; }
-  const ids = new Set(deals.map(d => d.id));
+  try { mem = JSON.parse(localStorage.getItem('panier.v4') || '{}'); } catch (e) { mem = {}; }
   const S = {
     stores: new Set(Array.isArray(mem.stores) ? mem.stores.filter(s => stores.includes(s)) : stores),
     cats: new Set(Array.isArray(mem.cats) ? mem.cats.filter(c => cats.includes(c)) : FOOD),
-    fav: new Set(Array.isArray(mem.fav) ? mem.fav.filter(i => ids.has(i)) : []),
+    fav: new Set(Array.isArray(mem.fav) ? mem.fav.filter(i => byId.has(i)) : []),
+    cart: new Map(Array.isArray(mem.cart) ? mem.cart.filter(([i, q]) => byId.has(i) && q > 0) : []),
     favOnly: false, q: '', sort: 'price', open: new Set(),
     lang: mem.lang || ((navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en'),
   };
   if (!S.stores.size) stores.forEach(s => S.stores.add(s));
-  const remember = () => { try { localStorage.setItem('panier.v3', JSON.stringify({ stores: [...S.stores], cats: [...S.cats], fav: [...S.fav], lang: S.lang })); } catch (e) {} };
+  const remember = () => { try { localStorage.setItem('panier.v4', JSON.stringify({ stores: [...S.stores], cats: [...S.cats], fav: [...S.fav], cart: [...S.cart], lang: S.lang })); } catch (e) {} };
   const refresh = () => { renderStores(); renderCats(); renderPicks(); renderList(); renderBest(); syncAisleSelect(); remember(); };
 
   // ---------- stores bar ----------
@@ -572,10 +647,12 @@ import { buildPrompt, catRank } from "./planner.js";
       box.append(b);
     }
     $('n-stores').textContent = S.stores.size;
+    const sp = $('store-spon');
+    if (S.stores.size === 1 && SP.name) { sp.hidden = false; sp.innerHTML = `chez <b>${esc([...S.stores][0])}</b> · présenté par <b>${esc(SP.name)}</b>`; }
+    else sp.hidden = true;
   }
   $('stores-toggle').onclick = () => { if (S.stores.size === stores.length) S.stores.clear(); else stores.forEach(s => S.stores.add(s)); refresh(); };
   $('ico-stores').onclick = () => $('bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('ico-budget').onclick = () => { $('budget').focus(); $('budget').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('ico-fav').onclick = () => { S.favOnly = !S.favOnly; $('ico-fav').setAttribute('aria-pressed', String(S.favOnly)); renderList(); if (S.favOnly) $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   // ---------- aisle cards ----------
@@ -629,18 +706,79 @@ import { buildPrompt, catRank } from "./planner.js";
     }
   }
 
+  // ---------- cart ----------
+  const cartQty = id => S.cart.get(id) || 0;
+  const cartTotal = () => [...S.cart].reduce((t, [id, q]) => t + unitCost(byId.get(id)) * q, 0);
+  function ctlHTML(d) {
+    const q = cartQty(d.id);
+    return q ? `<div class="step"><button type="button" data-dec="${d.id}" aria-label="Moins">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}" aria-label="Plus">+</button></div>`
+             : `<button class="add" type="button" data-add="${d.id}">+ Panier</button>`;
+  }
+  function setCart(id, q) {
+    const d = byId.get(id); if (!d) return;
+    q = Math.max(0, Math.round(q * 2) / 2);
+    q > 0 ? S.cart.set(id, q) : S.cart.delete(id);
+    for (const el of document.querySelectorAll(`.deal[data-id="${id}"]`)) { el.classList.toggle('in-cart', q > 0); el.querySelector('.cartctl').innerHTML = ctlHTML(d); }
+    renderCart(); remember();
+  }
+  function renderCart() {
+    const n = [...S.cart.values()].reduce((a, b) => a + b, 0), total = cartTotal();
+    $('n-cart').textContent = S.cart.size; $('cart-top').textContent = money(total).replace(',00', '');
+    $('dr-total').textContent = money(total);
+    const budget = Number($('budget').value) || 0, rest = budget - total;
+    const r = $('dr-rest'); r.classList.toggle('over', rest < 0);
+    r.textContent = budget ? (rest >= 0 ? `Budget ${money(budget)} · il te reste ${money(rest)}` : `Dépasse ton budget de ${money(-rest)}`) : '';
+    const body = $('dr-body'); body.textContent = '';
+    if (!S.cart.size) { body.innerHTML = '<p class="dr-empty">Ton panier est vide.<br>Clique « + Panier » sur un spécial, ou « Planifier la semaine ».</p>'; return; }
+    const groups = new Map();
+    for (const [id, q] of S.cart) { const d = byId.get(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
+    for (const [store, rows] of [...groups].sort()) {
+      const sub = rows.reduce((t, [d, q]) => t + unitCost(d) * q, 0);
+      const h = document.createElement('div'); h.className = 'dr-store'; h.innerHTML = `<span>${esc(store)}</span><span>${money(sub)}</span>`; body.append(h);
+      for (const [d, q] of rows) {
+        const row = document.createElement('div'); row.className = 'dr-row';
+        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${money(unitCost(d))}/${unitLabel(d)}</div></div>
+          <div><div class="step"><button type="button" data-dec="${d.id}">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}">+</button></div><div class="pr">${money(unitCost(d) * q)}</div></div>`;
+        body.append(row);
+      }
+    }
+  }
+  function cartText() {
+    const lines = [`Ma liste d'épicerie — ${SITE.name || 'Panier de la semaine'} (${D.snapshot})`];
+    const groups = new Map();
+    for (const [id, q] of S.cart) { const d = byId.get(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
+    for (const [store, rows] of [...groups].sort()) {
+      lines.push('', store.toUpperCase());
+      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} — ${q} ${unitLabel(d)} × ${money(unitCost(d))} = ${money(unitCost(d) * q)}`);
+    }
+    lines.push('', `Total : ${money(cartTotal())}`);
+    return lines.join('\n');
+  }
+  const openCart = () => { $('ov').hidden = false; $('drawer').hidden = false; renderCart(); };
+  const closeCart = () => { $('ov').hidden = true; $('drawer').hidden = true; };
+  $('ico-cart').onclick = openCart; $('dr-close').onclick = closeCart; $('ov').onclick = closeCart;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+  $('dr-clear').onclick = () => { for (const id of [...S.cart.keys()]) setCart(id, 0); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-add],[data-inc],[data-dec]'); if (!b) return;
+    if (b.dataset.add) { const d = byId.get(Number(b.dataset.add)); setCart(d.id, cartQty(d.id) + (Number(b.dataset.qty) || (d.unit === 'ch' && d.qty > 1 ? d.qty : 1))); }
+    else if (b.dataset.inc) { const id = Number(b.dataset.inc); setCart(id, cartQty(id) + 1); }
+    else if (b.dataset.dec) { const id = Number(b.dataset.dec); setCart(id, cartQty(id) - 1); }
+  });
+
   // ---------- products ----------
   const SHOW = 10;
   function dealCard(d) {
     const sub = [d.brand, d.fmt].filter(Boolean).join(' · ');
     const note = d.note && !/Voir variétés/i.test(d.note) ? ` — ${d.note}` : '';
     const [pr, un] = priceBits(d);
-    return `<div class="deal" data-id="${d.id}">${thumb(d, 80, 'thumb')}
-      <button class="fav" type="button" aria-label="Ajouter à ma liste" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="#i-heart"/></svg></button>
+    return `<div class="deal${cartQty(d.id) ? ' in-cart' : ''}" data-id="${d.id}">${thumb(d, 80, 'thumb')}
+      <button class="fav" type="button" aria-label="J'aime" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="#i-heart"/></svg></button>
       <span class="tag">${esc(d.store)}</span><div class="dn">${esc(d.desc)}</div><div class="ds">${esc(sub + note)}</div>
       <div class="dp"><b>${pr}</b><small>${un}</small></div>
       ${d.p100 != null ? `<div class="d100">${money(d.p100)} / 100 ${d.p100u}</div>` : ''}
-      ${d.end && d.end !== wE ? `<div class="ends">Jusqu'au ${fmtDate(d.end)}</div>` : ''}</div>`;
+      ${d.end && d.end !== wE ? `<div class="ends">Jusqu'au ${fmtDate(d.end)}</div>` : ''}
+      <div class="cartctl">${ctlHTML(d)}</div></div>`;
   }
   function filtered() {
     const q = norm(S.q);
@@ -656,9 +794,9 @@ import { buildPrompt, catRank } from "./planner.js";
   }
   function renderList() {
     const rows = filtered(); const box = $('list'); box.textContent = '';
-    $('count').textContent = S.favOnly ? `Ma liste · ${rows.length} items` : `${rows.length} spéciaux`;
+    $('count').textContent = S.favOnly ? `Mes favoris · ${rows.length}` : `${rows.length} spéciaux`;
     $('n-fav').textContent = S.fav.size;
-    if (!rows.length) { box.innerHTML = `<p class="empty">${S.favOnly ? 'Ta liste est vide — clique le cœur sur un spécial.' : 'Rien ici — coche un magasin ou un rayon.'}</p>`; return; }
+    if (!rows.length) { box.innerHTML = `<p class="empty">${S.favOnly ? 'Aucun favori — clique le cœur sur un spécial.' : 'Rien ici — coche un magasin ou un rayon.'}</p>`; return; }
     const groups = new Map();
     for (const d of rows) { if (!groups.has(d.cat)) groups.set(d.cat, []); groups.get(d.cat).push(d); }
     const frag = document.createDocumentFragment();
@@ -700,98 +838,221 @@ import { buildPrompt, catRank } from "./planner.js";
     if (A && d.img != null) { th.outerHTML = thumb(d, 150, 'pthumb').replace('class="pthumb"', 'class="pthumb" id="best-thumb"'); } else th.hidden = true;
   }
 
-  // ---------- planner ----------
+  // ---------- planner inputs ----------
   const H = D.household || {};
   $('budget').value = H.budget ?? 100; $('people').value = H.people ?? 1; $('meals').value = H.meals || '7 soupers';
   $('notes').value = [H.diet, ...(H.avoid || []).map(a => 'sans ' + a), ...(H.likes || [])].filter(Boolean).join(' · ');
-  const syncTop = () => { $('budget-top').textContent = money(Number($('budget').value) || 0).replace(',00', ''); $('n-people').textContent = $('people').value || 1; };
-  $('budget').oninput = syncTop; $('people').oninput = syncTop; syncTop();
+  $('budget').oninput = renderCart;
   $('opt-toggle').onclick = () => { const o = $('opts'); o.hidden = !o.hidden; $('opt-toggle').setAttribute('aria-expanded', String(!o.hidden)); };
   const setLang = l => { S.lang = l; $('lang-fr').setAttribute('aria-pressed', String(l === 'fr')); $('lang-en').setAttribute('aria-pressed', String(l === 'en')); remember(); };
   $('lang-fr').onclick = () => setLang('fr'); $('lang-en').onclick = () => setLang('en'); setLang(S.lang);
-
   const params = () => ({
     budget: Number($('budget').value) || H.budget || 100, people: Number($('people').value) || 1,
-    meals: $('meals').value.trim(), notes: $('notes').value.trim(), stores: [...S.stores], lang: S.lang, favorites: [...S.fav],
+    meals: $('meals').value.trim(), notes: $('notes').value.trim(), stores: [...S.stores], lang: S.lang,
+    favorites: [...new Set([...S.fav, ...S.cart.keys()])],
   });
-  function localPrompt() {
-    const p = buildPrompt(D, params());
-    $('sent').textContent = `${p.n} spéciaux · ${p.stores.join(', ')}`;
-    $('cmd').textContent = `/epicerie ${p.budget}` + p.stores.map(s => ` --store "${s}"`).join('');
-    return p;
-  }
 
-  // Three ways to reach Claude, tried in order: the claude.ai artifact viewer (`sample`),
-  // the site's own /api/plan, or — neither available — a copy-the-prompt box.
+  const copyText = async (t, btn) => { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { $('note').textContent = 'Copie impossible ici — sélectionne le texte à la main.'; } };
+
+  // ---------- anonymous telemetry: what people plan (no cookie, no account; DNT respected) ----------
+  const track = (kind, extra) => {
+    if (!SITE.telemetry_api || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+    const o = params();
+    const body = JSON.stringify({ source: window.claude ? 'artifact' : 'site', kind, budget: o.budget, people: o.people, lang: o.lang, stores: o.stores, ...extra });
+    try {
+      if (!(navigator.sendBeacon && navigator.sendBeacon(SITE.telemetry_api, new Blob([body], { type: 'application/json' }))))
+        fetch(SITE.telemetry_api, { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    } catch (e) {}
+  };
+  $('copy-install').onclick = e => copyText($('install-cmd').textContent, e.currentTarget);
+
+  // ---------- no-AI planner: fill a budget with the best-value deals, then suggest meals ----------
+  const GROUPS = [
+    { k: 'Protéines', share: .36, max: p => 3 + Math.ceil(p / 2), cats: ['Viandes', 'Volailles', 'Fruits de mer - Poissons', 'Charcuterie'], skip: /bouillon|fond de|sauce/i },
+    { k: 'Fruits & légumes', share: .25, max: p => 6 + Math.ceil(p / 2), cats: ['Fruits - Légumes - Noix'], split: null },
+    { k: 'Laitier & oeufs', share: .12, max: () => 4, cats: ['Produits laitiers - Glaces'], plus: d => d.cat === 'Pâtes - Farines - Oeufs' && /oeuf/i.test(d.desc), skip: /glac|sorbet|dessert|popsicle|fouett|cr[ée]mier|colorant|café|cafe|crème (10|15|35)|creme (10|15|35)/i },
+    { k: 'Garde-manger', share: .13, max: () => 5, cats: ['Conserves - Prêt-à-manger - Soupes', 'Pâtes - Farines - Oeufs', 'Céréales - Gruau - Riz', 'Condiments - Huiles - Sauces'], skip: /oeuf/i },
+    { k: 'Boulangerie', share: .05, max: () => 2, cats: ['Boulangerie - Pâtisserie'], skip: /gâteau|tarte|beigne|muffin|biscuit/i },
+    { k: 'Surgelés', share: .04, max: () => 2, cats: ['Aliments surgelés'], skip: /glac|dessert|pizza/i },
+    { k: 'Extras', share: .05, max: () => 2, cats: ['Biscuits - Collations - Friandises', 'Boissons - Eau - Jus', 'Café - Thés - Tisanes', 'Confitures - Tartinades - Sirops'], skip: /d[ée]min[ée]ralis|distill|glaçons|glacons|gomme|bonbon/i },
+  ];
+  const DISHES = [
+    [/poulet.*entier|poulets entiers/i, ['Poulet rôti avec légumes', 'Soupe poulet & nouilles avec les restes']],
+    [/poitrine|haut.? de cuisse|pilon|cuisse|poulet/i, ['Poulet au four et riz', 'Fajitas de poulet', 'Bols de poulet et légumes']],
+    [/dinde/i, ['Dinde rôtie', 'Sandwichs de dinde']],
+    [/boeuf hach|bœuf hach|veau hach|agneau hach/i, ['Sauce à spaghetti', 'Tacos', 'Burgers maison']],
+    [/bifteck|steak|faux-filet|contre-filet|surlonge/i, ['Steak et pommes de terre', 'Sauté de bœuf aux légumes']],
+    [/palette|bas de palette|rôti de bœuf|roti de boeuf|bœuf à ragoût|boeuf à ragoût|cubes de b/i, ['Bœuf braisé à la mijoteuse', 'Ragoût de bœuf']],
+    [/longe|côtelette|cotelette|rôti de porc|roti de porc|filet de porc/i, ['Rôti de porc et légumes racines', 'Sauté de porc au gingembre', 'Sandwichs au porc']],
+    [/épaule|epaule|picnic|effiloch/i, ['Porc effiloché à la mijoteuse', 'Sandwichs de porc effiloché']],
+    [/côtes|cotes levées|flanc/i, ['Côtes levées au four']],
+    [/saucisse/i, ['Saucisses grillées et légumes', 'Pâtes aux saucisses']],
+    [/bacon|jambon|lardons/i, ['Déjeuner-souper : œufs, bacon, rôties', 'Quiche au jambon']],
+    [/saumon|truite/i, ['Saumon au four et légumes', 'Bols de saumon et riz']],
+    [/crevette/i, ['Crevettes à l’ail et pâtes', 'Sauté de crevettes']],
+    [/tilapia|morue|aiglefin|sole|poisson|pangasius|goberge/i, ['Poisson pané maison', 'Tacos de poisson']],
+    [/thon/i, ['Pâtes au thon', 'Sandwichs au thon']],
+    [/tofu/i, ['Tofu général Tao', 'Sauté de tofu et légumes']],
+    [/lentille|pois chiche|haricot|légumineuse/i, ['Chili végé', 'Curry de lentilles']],
+    [/oeuf|œuf/i, ['Omelette aux légumes', 'Frittata']],
+    [/agneau/i, ['Boulettes d’agneau', 'Agneau braisé']],
+    [/veau/i, ['Escalopes de veau', 'Veau parmigiana']],
+    [/canard/i, ['Canard rôti']],
+    [/charcut|salami|pepperoni|prosciutto/i, ['Pizza maison', 'Planche de charcuteries et salade']],
+  ];
+  const FRUIT = /fruit|pomme(?!s? de terre)|banane|raisin|orange|clémentine|clementine|fraise|bleuet|framboise|melon|ananas|mangue|poire|kiwi|pêche|peche|prune|cerise|citron|lime|avocat|noix|amande|arachide/i;
+  GROUPS[1].split = FRUIT;
+  const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+  const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'a', 'au', 'aux', 'en', 'frais', 'fraiche', 'fraiches', 'surgele', 'surgeles', 'surgelee', 'format', 'econo', 'club', 'avec', 'sans', 'os', 'desossee', 'desosse', 'entier', 'entiers', 'le', 'un', 'une', 'ou', 'the', 'and']);
+  const ANIMAL = /\b(poulet|dinde|dindon|porc|boeuf|veau|agneau|saumon|truite|crevette|tilapia|morue|aiglefin|pangasius|goberge|thon|tofu|jambon|bacon|saucisse|bologne|salami|pepperoni|canard|lapin|steak|bifteck)/;
+  // One pick per protein type (porc, poulet…) or per product family (lait, courge, sucre…): keeps the basket varied.
+  const kindKey = d => { const n = norm(d.desc).replace(/[^a-z\s]/g, ' '); const a = n.match(ANIMAL); if (a) return a[1].replace(/s$/, ''); return n.split(/\s+/).filter(w => w.length > 2 && !STOP.has(w))[0] || n; };
+  // Realistic package sizes: 1.5 lb of meat for one person, scaling with the household.
+  const r5 = x => Math.round(x * 2) / 2;
+  const WHOLE = /entier|dindon|dinde/i;
+  const planQty = (d, P) => d.unit === 'lb' ? Math.max(WHOLE.test(d.desc) ? (/dind/i.test(d.desc) ? 7 : 3.5) : 1.5, r5(1.25 * P)) : d.unit === 'kg' ? Math.max(.5, r5(.6 * P)) : (d.unit === 'ch' && d.qty > 1) ? d.qty : 1;
+  const stepOf = d => d.unit === 'lb' || d.unit === 'kg' ? .5 : (d.unit === 'ch' && d.qty > 1) ? d.qty : 1;
+  const maxQ = (d, P) => d.unit === 'lb' ? (WHOLE.test(d.desc) ? (/dind/i.test(d.desc) ? 8 : 4) * Math.ceil(P / 2) : 1.5 + 1.25 * P) : d.unit === 'kg' ? .5 + .6 * P : (d.unit === 'ch' && d.qty > 1) ? d.qty * Math.ceil(P / 2) : 1 + Math.ceil(P / 3);
+  const interleave = (a, b) => { const out = []; for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) out.push(a[i]); if (b[i]) out.push(b[i]); } return out; };
+
+  function planBudget(o) {
+    const B = o.budget, P = o.people, target = B * .95;
+    const pool = deals.filter(d => S.stores.has(d.store) && !NON_FOOD.has(d.cat) && d.price != null);
+    const picks = [], used = new Set(); let total = 0;
+    const take = (d, q, g) => { picks.push({ d, q, g, cost: unitCost(d) * q }); used.add(kindKey(d)); total += unitCost(d) * q; };
+    // must-haves first: cart + favourites at the chosen stores
+    for (const id of new Set([...S.cart.keys(), ...S.fav])) { const d = byId.get(id); if (d && S.stores.has(d.store) && !used.has(kindKey(d))) take(d, S.cart.get(id) || planQty(d, P), 'Mes choix'); }
+    const value = (a, b) => nz(a.p100) - nz(b.p100) || nz(a.unit_price) - nz(b.unit_price);
+    const cands = g => { const c = pool.filter(d => (g.cats.includes(d.cat) || (g.plus && g.plus(d))) && !(g.skip && g.skip.test(d.desc + ' ' + d.note))).sort(value);
+      return g.split ? interleave(c.filter(d => !g.split.test(d.desc)), c.filter(d => g.split.test(d.desc))) : c; };
+    const capItems = 16 + 3 * P;
+    for (const g of GROUPS) {
+      const alloc = target * g.share; let spent = picks.filter(p => p.g === g.k).reduce((t, p) => t + p.cost, 0), n = 0;
+      for (const d of cands(g)) {
+        if (n >= g.max(P) || spent >= alloc * .9 || picks.length >= capItems) break;
+        const q = planQty(d, P), c = unitCost(d) * q;
+        if (used.has(kindKey(d)) || c > alloc * 1.25 || total + c > B) continue;
+        take(d, q, g.k); spent += c; n++;
+      }
+    }
+    // 1) grow quantities of what was picked, within realistic per-person caps, to use each group's allocation
+    const grow = (gp, limit) => { for (let round = 0; round < 8; round++) { let grew = false;
+      for (const p of gp) { const st = stepOf(p.d), c = unitCost(p.d) * st;
+        if (p.q + st <= maxQ(p.d, P) && limit() >= c && total + c <= target) { p.q = r5(p.q + st); p.cost += c; total += c; grew = true; } }
+      if (!grew) break; } };
+    const growGroups = () => { for (const g of GROUPS) { const gp = picks.filter(p => p.g === g.k); const spent = () => gp.reduce((t, p) => t + p.cost, 0); grow(gp, () => target * g.share - spent()); } };
+    growGroups();
+    // 2) money left → more kinds (protein, produce, dairy, pantry, in that order), never a second of the same family
+    if (total < target * .9) for (const g of GROUPS.slice(0, 4)) for (const d of cands(g)) {
+      if (picks.length >= capItems || target - total < 3) break;
+      const q = planQty(d, P), c = unitCost(d) * q;
+      if (used.has(kindKey(d)) || total + c > target) continue;
+      take(d, q, g.k);
+    }
+    // 3) last pass: grow protein & produce with whatever is left
+    growGroups(); grow(picks.filter(p => ['Protéines', 'Fruits & légumes', 'Mes choix'].includes(p.g)), () => target - total);
+    // meal ideas from the proteins picked
+    const nMeals = Math.min(14, Math.max(1, parseInt(o.meals) || 7));
+    const proteins = picks.filter(p => ['Protéines', 'Mes choix'].includes(p.g) && DISHES.some(([re]) => re.test(p.d.desc)));
+    const produce = picks.filter(p => p.g === 'Fruits & légumes' && !FRUIT.test(p.d.desc));
+    const meals = [];
+    for (let i = 0; i < nMeals; i++) {
+      const p = proteins.length ? proteins[i % proteins.length] : null;
+      const dishes = p ? (DISHES.find(([re]) => re.test(p.d.desc)) || [null, ['Souper simple']])[1] : ['Pâtes du garde-manger'];
+      const dish = dishes[Math.floor(i / Math.max(1, proteins.length)) % dishes.length];
+      const side = produce.length ? produce[i % produce.length].d.desc : '';
+      meals.push({ day: DAYS[i % 7] + (i >= 7 ? ' (2)' : ''), dish, with: p ? `${p.d.desc} @ ${p.d.store}` : '', side });
+    }
+    return { picks, total, meals, B, P };
+  }
+  function renderPlan(r) {
+    const groups = new Map();
+    for (const p of r.picks) { if (!groups.has(p.d.store)) groups.set(p.d.store, []); groups.get(p.d.store).push(p); }
+    let h = `<div class="sum">${money(r.total)} sur <b>${money(r.B)}</b> · ${r.picks.length} items · ${[...groups.keys()].sort().join(', ')} · ${r.P} personne${r.P > 1 ? 's' : ''}</div>`;
+    h += `<h3>Idées de repas</h3><ul class="meals">` + r.meals.map(m => `<li><span class="d">${m.day}</span><span><span class="m">${esc(m.dish)}</span>${m.side ? ` <span class="w">avec ${esc(m.side)}</span>` : ''}${m.with ? `<br><span class="w">${esc(m.with)}</span>` : ''}</span></li>`).join('') + `</ul>`;
+    h += `<h3>Liste par magasin</h3>`;
+    for (const [store, rows] of [...groups].sort()) {
+      const sub = rows.reduce((t, p) => t + p.cost, 0);
+      h += `<div class="tbl"><table><thead><tr><th>${esc(store)}</th><th>Qté</th><th>Prix</th><th></th></tr></thead><tbody>` +
+        rows.map(p => `<tr><td>${esc(p.d.desc)}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(p.d.raw)}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Panier</button></td></tr>`).join('') +
+        `</tbody><tfoot><tr><td colspan="2">Sous-total ${esc(store)}</td><td colspan="2">${money(sub)}</td></tr></tfoot></table></div>`;
+    }
+    h += `<p class="foot-note">Panier calculé sans IA à partir des meilleurs prix au 100 g des circulaires ; les quantités (≈ 1,5 lb de viande par personne, 1 unité sinon) sont des hypothèses. Les basiques (${(H.staples || []).slice(0, 6).join(', ')}…) sont supposés en réserve.</p>`;
+    return h;
+  }
+  let lastPlan = null;
+  $('go').onclick = () => {
+    const o = params(); lastPlan = planBudget(o);
+    $('plan-title').textContent = `Panier suggéré pour ${money(o.budget).replace(',00', '')}`;
+    $('sent').textContent = ''; $('plan').innerHTML = renderPlan(lastPlan); $('note').textContent = '';
+    $('add-all').hidden = !lastPlan.picks.length; $('stop').hidden = true; $('again').hidden = true; $('copy').hidden = true;
+    $('plan-sec').hidden = false; $('plan-sec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    track('basket', { total: lastPlan.total, items: lastPlan.picks.map(p => ({ id: p.d.id, qty: p.q })) });
+  };
+  $('add-all').onclick = () => { if (!lastPlan) return; for (const p of lastPlan.picks) setCart(p.d.id, Math.max(cartQty(p.d.id), p.q)); openCart();
+    track('cart', { total: cartTotal(), items: [...S.cart].map(([id, qty]) => ({ id, qty })) }); };
+
+  // ---------- optional: detailed menu by Claude (artifact viewer or the site API) ----------
   let mode = null, sampleFn = null, ctl = null, lastText = '';
   const plan = $('plan'), note = $('note');
   const COPY = {
-    not_granted: 'Tu as refusé l’accès à Claude pour cette page — le planificateur reste caché.',
-    sampling_disabled: 'Claude n’est pas disponible sur ce compte.',
-    rate_limited: 'Limite atteinte pour cette heure — réessaie un peu plus tard.',
-    daily_cap: 'Le planificateur a atteint sa limite du jour. Reviens demain !',
-    session_expired: 'Reconnecte-toi à Claude, puis réessaie.',
-    refused: 'Claude a décliné cette demande. Change les notes ou le budget et réessaie.',
-    empty_completion: 'Réponse vide — simplifie la demande.',
-    prompt_too_large: 'Trop de spéciaux pour une seule demande — décoche des magasins.',
+    not_granted: 'Tu as refusé l’accès à Claude pour cette page.', sampling_disabled: 'Claude n’est pas disponible sur ce compte.',
+    rate_limited: 'Limite atteinte pour cette heure — réessaie un peu plus tard.', daily_cap: 'Le menu par Claude a atteint sa limite du jour. Le panier suggéré fonctionne toujours !',
+    session_expired: 'Reconnecte-toi à Claude, puis réessaie.', refused: 'Claude a décliné cette demande. Change les notes et réessaie.',
+    empty_completion: 'Réponse vide — simplifie la demande.', prompt_too_large: 'Trop de spéciaux pour une seule demande — décoche des magasins.',
     upstream_error: 'Interruption réseau — réessaie.',
   };
   function setRunning(on) {
-    $('go').disabled = on; $('go').textContent = on ? 'Claude réfléchit…' : 'Planifier la semaine';
+    $('go-ai').disabled = on; $('go-ai').lastChild.textContent = on ? ' Claude réfléchit…' : ' Menu détaillé par Claude';
     $('stop').hidden = !on; $('again').hidden = on || !lastText; $('copy').hidden = on || !lastText;
   }
-  function showFallback() { mode = 'copy'; $('fallback').hidden = false; $('go').hidden = true; $('again').hidden = true; }
-  function startPlan() {
-    ctl = new AbortController(); note.textContent = ''; lastText = ''; setRunning(true);
+  function startAI() {
+    ctl = new AbortController(); note.textContent = ''; lastText = ''; setRunning(true); $('add-all').hidden = true;
+    $('plan-title').textContent = 'Menu de la semaine par Claude';
     $('plan-sec').hidden = false; plan.innerHTML = '<p class="thinking">Claude réfléchit</p>';
     $('plan-sec').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function endPlan(text, err) {
+  function endAI(text, err) {
     lastText = text || ''; plan.innerHTML = lastText ? md(lastText) : '';
+    if (lastText && !err) track('ai', { items: [...new Set([...S.cart.keys(), ...S.fav])].map(id => ({ id, qty: cartQty(id) || 1 })) });
     if (!lastText) $('plan-sec').hidden = true;
     if (err) note.textContent = COPY[err] || COPY.upstream_error;
     setRunning(false); ctl = null;
   }
   async function runSample(regenerate) {
-    const p = localPrompt(); startPlan();
+    const p = buildPrompt(D, params()); $('sent').textContent = `${p.n} spéciaux · ${p.stores.join(', ')}`; startAI();
     try {
-      const { text, truncated } = await sampleFn(p.system + '\n\n' + p.user, {
-        signal: ctl.signal, cache: regenerate ? false : true, modelTier: 'default',
-        onText: ({ text }) => { lastText = text; plan.innerHTML = md(text); },
-      });
-      endPlan(text); if (truncated) note.textContent = 'Réponse coupée — réduis le nombre de magasins ou de repas.';
+      const { text, truncated } = await sampleFn(p.system + '\n\n' + p.user, { signal: ctl.signal, cache: regenerate ? false : true, modelTier: 'default',
+        onText: ({ text }) => { lastText = text; plan.innerHTML = md(text); } });
+      endAI(text); if (truncated) note.textContent = 'Réponse coupée — réduis le nombre de magasins ou de repas.';
     } catch (e) {
-      endPlan(e.text, e.code === 'cancelled' ? null : e.code);
-      if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e.code)) { sampleFn = null; showFallback(); }
+      endAI(e.text, e.code === 'cancelled' ? null : e.code);
+      if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e.code)) { sampleFn = null; mode = null; $('go-ai').hidden = true; }
     }
   }
   async function runApi() {
-    localPrompt(); startPlan();
+    const p = buildPrompt(D, params()); $('sent').textContent = `${p.n} spéciaux · ${p.stores.join(', ')}`; startAI();
     let text = '';
     try {
       const res = await fetch(SITE.plan_api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(params()), signal: ctl.signal });
-      if (!res.ok) { let code = 'upstream_error'; try { code = (await res.json()).error || code; } catch {} return endPlan('', code === 'planner_disabled' ? (showFallback(), null) : code); }
+      if (!res.ok) { let code = 'upstream_error'; try { code = (await res.json()).error || code; } catch {} if (code === 'planner_disabled') { mode = null; $('go-ai').hidden = true; } return endAI('', code); }
       const reader = res.body.getReader(), dec = new TextDecoder();
       for (;;) { const { value, done } = await reader.read(); if (done) break; text += dec.decode(value, { stream: true }); plan.innerHTML = md(text); }
-      endPlan(text);
-    } catch (e) { endPlan(text, e.name === 'AbortError' ? null : 'upstream_error'); }
+      endAI(text);
+    } catch (e) { endAI(text, e.name === 'AbortError' ? null : 'upstream_error'); }
   }
-  const run = regenerate => mode === 'sample' ? runSample(regenerate) : mode === 'api' ? runApi() : showFallback();
-  $('go').onclick = () => run(false);
-  $('again').onclick = () => run(true);
+  const runAI = regenerate => mode === 'sample' ? runSample(regenerate) : mode === 'api' ? runApi() : null;
+  $('go-ai').onclick = () => runAI(false);
+  $('again').onclick = () => runAI(true);
   $('stop').onclick = () => ctl?.abort();
-  const copyText = async (t, btn) => { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { note.textContent = 'Copie impossible ici — sélectionne le texte à la main.'; } };
   $('copy').onclick = e => copyText(lastText, e.currentTarget);
-  $('copy-cmd').onclick = e => copyText($('cmd').textContent, e.currentTarget);
-  $('copy-prompt').onclick = e => { const p = localPrompt(); copyText(p.system + '\n\n' + p.user, e.currentTarget); };
-
+  $('dr-copy').onclick = e => copyText(cartText(), e.currentTarget);
   (async () => {
     const fn = await (window.claude && typeof window.claude.use === 'function' ? window.claude.use('sample') : Promise.resolve(null)).catch(() => null);
-    if (fn) { sampleFn = fn; mode = 'sample'; return; }
+    if (fn) { sampleFn = fn; mode = 'sample'; $('go-ai').hidden = false; return; }
     if (SITE.plan_api) {
-      try { const h = await fetch(SITE.plan_api, { method: 'GET' }).then(r => r.json()); if (h.enabled) { mode = 'api'; return; } } catch {}
+      try { const h = await fetch(SITE.plan_api).then(r => r.json()); if (h.enabled) { mode = 'api'; $('go-ai').hidden = false; } } catch {}
     }
-    showFallback();
   })();
 
   // ---------- tiny markdown (headings, tables, lists, bold/em/code) ----------
@@ -828,7 +1089,7 @@ import { buildPrompt, catRank } from "./planner.js";
     flushP(); flushL(); return out.join('\n');
   }
 
-  refresh();
+  refresh(); renderCart();
 })();
 </script>
 </body>

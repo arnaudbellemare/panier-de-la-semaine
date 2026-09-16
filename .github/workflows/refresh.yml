@@ -21,10 +21,13 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
 
-      - name: Restore thumbnail cache
+      - name: Restore thumbnail + super-resolution cache
         uses: actions/cache@v4
         with:
-          path: data/images
+          path: |
+            data/images
+            data/images_hq
+            data/models
           key: images-${{ github.run_id }}
           restore-keys: images-
 
