@@ -32,9 +32,10 @@ most exposed part); prices themselves are facts. The footer links to every retai
   when the API is configured (or inside the claude.ai artifact viewer).
 - **Sponsor** — "Présenté par Gestion Velora" lives in the sticky store bar (always visible while
   scrolling and when you click a store), in a strip mid-page, in the cart drawer, the footer and JSON-LD.
-- **Photos** — supermarches.ca only serves 65 × 65 px images; `web.py` super-resolves them 4× with
-  OpenCV EDSR (`data/images_hq/`, cached) and packs 160 px tiles into `web/atlas.webp` so cards downscale.
-  Turn off with `super_resolution = false` (Lanczos) or `product_images = false` (no photos).
+- **Photos** — the source only serves 65 × 65 px images; `web.py` super-resolves them 4× with
+  Real-ESRGAN general-v3 (spandrel + torch CPU, ~0.03 s/image, cached in `data/images_hq/`) and packs
+  160 px tiles into `web/atlas.webp` so cards downscale. `super_resolution = false` → plain Lanczos;
+  `product_images = false` → no photos.
 - **Install in your own assistant** — `curl -fsSL <site>/install.sh | sh` installs the `panier` skill
   for Claude Code and Codex (`~/.claude/skills/panier`, `~/.codex/skills/panier`); it reads the site's
   `deals.js`, plans, and reports the chosen items.
@@ -57,7 +58,7 @@ npx wrangler d1 execute panier --remote --command "SELECT desc, store, count(*) 
 | Path | What |
 |---|---|
 | `scrape.py` | fetches every category page → `data/deals/snapshot_date=YYYY-MM-DD/deals.parquet` (+ `reports/latest.{md,csv}`) |
-| `web.py` | builds the site: `web/deals.js`, `web/atlas.webp` (EDSR-upscaled thumbnail sprite), renders `templates/index.html` → `web/index.html`, `web/sitemap.xml`, copies `skills/panier` → `web/skill/` |
+| `web.py` | builds the site: `web/deals.js`, `web/atlas.webp` (Real-ESRGAN-upscaled thumbnail sprite), renders `templates/index.html` → `web/index.html` (+ `web/artifact.html` for the claude.ai preview), `web/sitemap.xml`, copies `skills/panier` → `web/skill/` |
 | `templates/index.html` | the page template (`{{placeholders}}` from `site.toml`) |
 | `web/planner.js` | prompt builder shared by the page and the API |
 | `web/install.sh` | one-line installer for the `panier` skill |

@@ -8,7 +8,7 @@ lang = "fr-CA"
 plan_api = "/api/plan"        # "" hides the "Menu détaillé par Claude" button (the no-AI planner always works)
 telemetry_api = "/api/telemetry"  # "" disables anonymous usage records
 product_images = true         # false = no thumbnails (skips atlas.webp; safer if supermarches.ca hasn't approved image reuse)
-super_resolution = true       # 4× EDSR upscale of the 65 px source thumbnails (≈0.3 s/image, cached in data/images_hq)
+super_resolution = true       # 4× Real-ESRGAN upscale of the 65 px source thumbnails (≈0.03 s/image, cached in data/images_hq)
 
 [source]
 name = "supermarches.ca"

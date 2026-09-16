@@ -1,6 +1,14 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["polars>=1.0", "requests>=2.32", "pillow>=10", "opencv-contrib-python-headless>=4.9", "numpy>=1.26"]
+# dependencies = ["polars>=1.0", "requests>=2.32", "pillow>=10", "numpy>=1.26", "torch>=2.2", "spandrel>=0.4"]
+#
+# [[tool.uv.index]]
+# name = "pytorch-cpu"
+# url = "https://download.pytorch.org/whl/cpu"
+# explicit = true
+#
+# [tool.uv.sources]
+# torch = { index = "pytorch-cpu" }
 # ///
 """
 Export the current snapshot + household preferences to web/deals.js for the
@@ -16,6 +24,7 @@ import argparse
 import json
 import logging
 import math
+import os
 import sys
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
@@ -35,10 +44,11 @@ INDEX = ROOT / "web" / "index.html"
 SITEMAP = ROOT / "web" / "sitemap.xml"
 ATLAS = ROOT / "web" / "atlas.webp"
 IMG_CACHE = ROOT / "data" / "images"
-TILE, COLS = 160, 40  # atlas tiles; sources are 65 px, super-resolved 4× (EDSR) then downscaled → crisp on retina
+TILE, COLS = 160, 40  # atlas tiles; sources are 65 px, super-resolved 4× (Real-ESRGAN) then downscaled → crisp on retina
 HQ_CACHE = ROOT / "data" / "images_hq"
 MODEL_DIR = ROOT / "data" / "models"
-EDSR_URL = "https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x4.pb"  # 38 MB, downloaded once
+SR_MODEL = "realesr-general-x4v3.pth"  # Real-ESRGAN "general v3" (compact, 5 MB, ~0.03 s/image on CPU)
+SR_URL = "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/" + SR_MODEL
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 log = logging.getLogger("web")
 NON_FOOD = ["Soins du corps - Beauté", "Produits ménagers", "Produits pour les animaux",
@@ -74,12 +84,10 @@ def fetch_images(urls: list[str]) -> dict[str, Path]:
 
 
 def upscale_images(files: dict[str, Path], enabled: bool) -> dict[str, Path]:
-    """4× super-resolution (OpenCV EDSR) of the 65 px thumbnails into data/images_hq, cached by name.
-    Real detail can't be invented, but EDSR gives clean edges instead of blur or blockiness."""
+    """4× super-resolution (Real-ESRGAN general-v3 via spandrel/torch, CPU) of the 65 px thumbnails into
+    data/images_hq, cached by name. Real detail can't be recovered; this gives clean, sharp edges instead of blur."""
     if not enabled:
         return files
-    import cv2
-    import numpy as np
     HQ_CACHE.mkdir(parents=True, exist_ok=True)
     out, todo = {}, []
     for u, p in files.items():
@@ -87,18 +95,24 @@ def upscale_images(files: dict[str, Path], enabled: bool) -> dict[str, Path]:
         (out.__setitem__(u, hq) if hq.exists() else todo.append((u, p, hq)))
     if not todo:
         return out
+    import numpy as np
+    import torch
+    from spandrel import ModelLoader
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    model = MODEL_DIR / "EDSR_x4.pb"
-    if not model.exists():
-        log.info("downloading EDSR x4 model")
-        r = requests.get(EDSR_URL, timeout=180); r.raise_for_status(); model.write_bytes(r.content)
-    sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(str(model)); sr.setModel("edsr", 4)
+    model_path = MODEL_DIR / SR_MODEL
+    if not model_path.exists():
+        log.info("downloading %s", SR_MODEL)
+        r = requests.get(SR_URL, timeout=180); r.raise_for_status(); model_path.write_bytes(r.content)
+    torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
+    model = ModelLoader().load_from_file(str(model_path)).eval()
     log.info("super-resolving %d thumbnails (%d cached) …", len(todo), len(out))
     for i, (u, p, hq) in enumerate(todo, 1):
         try:
             im = Image.open(p).convert("RGBA"); bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im)
-            arr = cv2.cvtColor(np.array(bg.convert("RGB")), cv2.COLOR_RGB2BGR)
-            cv2.imwrite(str(hq), sr.upsample(arr)); out[u] = hq
+            t = torch.from_numpy(np.array(bg.convert("RGB"))).permute(2, 0, 1).float().div(255).unsqueeze(0)
+            with torch.no_grad():
+                up = model(t).squeeze(0).clamp(0, 1).mul(255).permute(1, 2, 0).byte().numpy()
+            Image.fromarray(up).save(hq); out[u] = hq
         except Exception as e:
             log.debug("upscale failed %s: %s", p.name, e); out[u] = p
         if i % 250 == 0:
@@ -152,6 +166,9 @@ def render_index(site: dict, snapshot: date, week: tuple, n_deals: int) -> None:
     for k, v in values.items():
         html = html.replace("{{" + k + "}}", str(v).replace('"', "&quot;") if k == "description" else str(v))
     INDEX.write_text(html, encoding="utf-8")
+    # claude.ai artifact copy: same page without the document wrapper (the viewer supplies it)
+    body = html.split("<head>", 1)[1].replace("</head>\n<body>\n", "", 1).replace("</body>\n</html>", "", 1)
+    (INDEX.parent / "artifact.html").write_text(body, encoding="utf-8")
     SITEMAP.write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <url><loc>{url}/</loc><lastmod>{snapshot.isoformat()}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n"

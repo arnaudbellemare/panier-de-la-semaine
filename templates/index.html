@@ -87,10 +87,10 @@
   .pill svg { width: 18px; height: 18px; }
   .links { display: flex; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .links::-webkit-scrollbar { display: none; }
-  .spon-mini { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 6px; background: var(--t3);
-               color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .spon-mini b { font-size: 13.5px; font-weight: 700; }
-  .spon-mini:hover { background: var(--yellow); }
+  .spon-mini { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; background: var(--yellow);
+               color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .spon-mini b { font-size: 14px; font-weight: 700; }
+  .spon-mini:hover { background: var(--ink); color: #fff; }
   @media (max-width: 720px) { .pill span { display: none; } .pill { padding: 0 12px; } .spon-mini span { display: none; } }
   .nl { border: 0; background: none; padding: 6px 9px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
   .nl::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
@@ -388,7 +388,7 @@
   <nav class="bar pad" id="bar" aria-label="Magasins">
     <button class="pill" id="stores-toggle" type="button"><svg class="i"><use href="#i-menu"/></svg> <span>Magasins</span></button>
     <div class="links" id="stores"></div>
-    <a class="spon-mini" href="{{sponsor_url}}" target="_blank" rel="noopener"><span>Présenté par</span> <b>{{sponsor_name}}</b></a>
+    <a class="spon-mini" href="{{sponsor_url}}" target="_blank" rel="noopener"><span>Commandité par</span> <b>{{sponsor_name}}</b></a>
   </nav>
 
   <section class="hero pad">
@@ -493,7 +493,7 @@
   <section class="sec pad">
     <a class="sponsor" href="{{sponsor_url}}" target="_blank" rel="noopener">
       <div class="sp-l">
-        <span class="k">Présenté par</span>
+        <span class="k">Commandité par</span>
         <img class="sp-logo" src="{{sponsor_logo}}" alt="" onerror="this.hidden=true">
         <div class="sp-name">{{sponsor_name}}</div>
         <div class="sp-tag">{{sponsor_tagline}}</div>
@@ -561,7 +561,7 @@
     <div class="dr-tot"><span>Total</span><b id="dr-total">0 $</b></div>
     <div class="dr-rest" id="dr-rest"></div>
     <div class="dr-act"><button class="btn" id="dr-copy" type="button">Copier la liste</button><button class="btn flat" id="dr-clear" type="button">Vider</button></div>
-    <a class="spon-mini" href="{{sponsor_url}}" target="_blank" rel="noopener"><span>Présenté par</span> <b>{{sponsor_name}}</b></a>
+    <a class="spon-mini" href="{{sponsor_url}}" target="_blank" rel="noopener"><span>Commandité par</span> <b>{{sponsor_name}}</b></a>
   </div>
 </aside>
 
