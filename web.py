@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["polars>=1.0", "requests>=2.32", "pillow>=10", "numpy>=1.26", "torch>=2.2", "spandrel>=0.4"]
+# dependencies = ["polars>=1.0", "requests>=2.32", "pillow>=10", "numpy>=1.26", "torch>=2.2", "torchvision>=0.17", "spandrel>=0.4"]
 #
 # [[tool.uv.index]]
 # name = "pytorch-cpu"
@@ -9,6 +9,7 @@
 #
 # [tool.uv.sources]
 # torch = { index = "pytorch-cpu" }
+# torchvision = { index = "pytorch-cpu" }
 # ///
 """
 Export the current snapshot + household preferences to web/deals.js for the
