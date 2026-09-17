@@ -27,8 +27,8 @@ Two backends:
     uv run --script translate.py            # translate the latest snapshot's new strings
     uv run --script translate.py --dry-run  # only report what is missing
 
-Guards: a translation that is empty, three times longer than the source or identical modulo case is dropped so the
-page falls back to the French name.
+Guards: a translation that is empty or three times longer than the source is dropped so the page falls back to the
+French name; one identical to the source (Bacon, Tacos) is cached as is so it is never asked again.
 """
 from __future__ import annotations
 
@@ -53,14 +53,21 @@ GLOSSARY = {"gruau": "Oats", "confiture": "Jam", "galettes": "Cookies", "grignot
             "gel à raser": "Shaving gel", "crème de champignons": "Cream of mushroom", "coeurs de laitue romaine": "Romaine lettuce hearts",
             "cœurs de laitue romaine": "Romaine lettuce hearts", "beurre d'arachide créneux": "Crunchy peanut butter",
             "beurre d'arachide crémeux": "Creamy peanut butter", "tourtière": "Tourtière (meat pie)", "poutine": "Poutine",
-            "pain de ménage": "Homestyle bread", "crème sure": "Sour cream", "fromage en grains": "Cheese curds", "pâté chinois": "Shepherd's pie"}
+            "pain de ménage": "Homestyle bread", "crème sure": "Sour cream", "fromage en grains": "Cheese curds", "pâté chinois": "Shepherd's pie",
+            "moules": "Mussels", "moules fraîches": "Fresh mussels", "pétoncles": "Scallops", "goberge": "Pollock", "aiglefin": "Haddock",
+            "doré": "Walleye", "bar rayé": "Striped bass", "boeuf haché mi-maigre": "Medium ground beef", "bœuf haché mi-maigre": "Medium ground beef",
+            "boeuf haché maigre": "Lean ground beef", "bœuf haché maigre": "Lean ground beef", "boeuf haché extra-maigre": "Extra-lean ground beef"}
 # (source pattern, output pattern, replacement): word-level slips of the offline model, applied only when the source matches
 FIXES = [(r"biologique", r"\b[Bb]iological\b", lambda m: "Organic" if m.group(0)[0] == "B" else "organic"),
          (r"arachide", r"\b[Gg]roundnut", lambda m: "Peanut" if m.group(0)[0] == "G" else "peanut"),
          (r"filets? de", r"\bnet\b", lambda m: "fillet"), (r"filets? de", r"\bnets\b", lambda m: "fillets"),
          (r"rôti", r"\brôti\b", lambda m: "roast"), (r"simili", r"\b[Ss]imili\b", lambda m: "Imitation" if m.group(0)[0] == "S" else "imitation"),
          (r"nature", r"\bnature\b", lambda m: "plain"), (r"antisudorifique", r"\b[Aa]nti-sudorific\b", lambda m: "Antiperspirant" if m.group(0)[0] == "A" else "antiperspirant"),
-         (r"romaine", r"\bRoman lettuce\b", lambda m: "Romaine lettuce"), (r"pêche", r"\bfishing\b", lambda m: "the catch")]
+         (r"romaine", r"\bRoman lettuce\b", lambda m: "Romaine lettuce"), (r"pêche", r"\bfishing\b", lambda m: "the catch"),
+         (r"porc", r"\b[Pp]ig\b", lambda m: "Pork" if m.group(0)[0] == "P" else "pork"), (r"moules", r"\b[Mm]ou?lds\b", lambda m: "Mussels" if m.group(0)[0] == "M" else "mussels"),
+         (r"décongel", r"\b[Uu]nfrozen\b", lambda m: "Thawed" if m.group(0)[0] == "U" else "thawed"), (r"crevettes", r"\b[Pp]rawns?\b", lambda m: ("Shrimp" if m.group(0)[0] == "P" else "shrimp")),
+         (r"pétoncle", r"\b[Ss]callop", lambda m: m.group(0)), (r"haché", r"\b[Cc]hopped\b", lambda m: "Ground" if m.group(0)[0] == "C" else "ground"),
+         (r"mi-maigre", r"\b[Hh]alf-lean\b|\b[Ss]emi-lean\b", lambda m: "Medium")]
 
 # flyer shorthands the model does not know; expanded before translation, so "Longe de porc dés." reads right
 PRE = [(re.compile(r"\bdés\.", re.I), "désossée"), (re.compile(r"\bpqt\b", re.I), "paquet"), (re.compile(r"\bch\.", re.I), "chacun"),
@@ -121,7 +128,7 @@ def clean(src: str, out: str) -> str | None:
     if not out or len(out) > 3 * len(src) + 10:
         return None
     if out.lower() == src.lower():
-        return None
+        return src  # same word in both languages (Bacon, Tacos, brand-like names): cached as is, never re-asked
     out = out[0].upper() + out[1:]
     return out
 
