@@ -715,8 +715,10 @@ import { buildPrompt, catRank } from "./planner.js";
 
   // ---------- thumbnails: atlas sprite for small sizes, per-image 256 px file for large ones ----------
   function atlasStyle(idx, size) {
-    const s = size / A.tile, x = (idx % A.cols) * A.tile * s, y = Math.floor(idx / A.cols) * A.tile * s;
-    return `width:${size}px;height:${size}px;background-image:url(${A.file});background-size:${A.cols * A.tile * s}px auto;background-position:-${x}px -${y}px`;
+    // sheets of A.per tiles, ordered most-likely-shown first: a sheet only downloads once a tile on it is rendered
+    const file = A.files ? A.files[Math.floor(idx / A.per)] : A.file, i = A.files ? idx % A.per : idx;
+    const s = size / A.tile, x = (i % A.cols) * A.tile * s, y = Math.floor(i / A.cols) * A.tile * s;
+    return `width:${size}px;height:${size}px;background-image:url(${file});background-size:${A.cols * A.tile * s}px auto;background-position:-${x}px -${y}px`;
   }
   function thumb(d, size, cls) {
     if (!A || d.img == null) return `<div class="${cls} noimg" style="width:${size}px;height:${size}px"><svg><use href="#i-shopping-bag"/></svg></div>`;

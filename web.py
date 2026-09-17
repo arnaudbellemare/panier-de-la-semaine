@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
+import io
 import json
 import logging
 import math
@@ -37,7 +39,9 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageFilter
 
-from menu import (HOUSEHOLD, ROOT, flyer_week, latest_snapshot, load_deals,
+import polars as pl
+
+from menu import (CATEGORY_ORDER, HOUSEHOLD, ROOT, flyer_week, latest_snapshot, load_deals,
                   load_household, per_100_value, refresh)
 import geo
 
@@ -49,11 +53,12 @@ SITEMAP = ROOT / "web" / "sitemap.xml"
 FAVICON_DATA_URI = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 21h30l-3 19a3 3 0 0 1-3 2.5H15A3 3 0 0 1 12 40z' "
                     "fill='%23F8BB2C'/%3E%3Cpath d='M17 21c0-6 14-6 14 0' fill='none' stroke='%23D5981A' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='16' r='6.5' "
                     "fill='%23F28C28'/%3E%3Cpath d='M13 18c-3-7 2-13 9-12-1 6-4 10-9 12z' fill='%235FAA4F'/%3E%3C/svg%3E")
-ATLAS = ROOT / "web" / "atlas.webp"
+ATLAS_DIR = ROOT / "web"           # sheets: web/atlas-<n>.<hash>.webp (content-hashed → cached forever by browsers/CDN)
+SHEET_ROWS = 6                     # 6 × COLS = 240 tiles per sheet ≈ the default view (10 per aisle), so most visits load one sheet
 HQ_DIR = ROOT / "web" / "hq"      # 256 px per-image files for the large tiles (loaded lazily, only the few shown)
 HQ_SIZE = 256
 IMG_CACHE = ROOT / "data" / "images"
-TILE, COLS = 160, 40  # atlas tiles; sources are 65 px, super-resolved 4× (Real-ESRGAN) then downscaled → crisp on retina
+TILE, COLS = 160, 40  # atlas tiles (SHEET_ROWS rows per sheet); sources are 65 px, super-resolved 4× (Real-ESRGAN) then downscaled → crisp on retina
 HQ_CACHE = ROOT / "data" / "images_hq"
 MODEL_DIR = ROOT / "data" / "models"
 SR_MODEL = "realesr-general-x4v3.pth"  # Real-ESRGAN "general v3" (compact, 5 MB, ~0.03 s/image on CPU)
@@ -223,30 +228,41 @@ def write_hq_files(files: dict[str, Path], ordered: list[str]) -> list[str]:
     return names
 
 
-def build_atlas(urls: list[str], super_res: bool = True) -> tuple[dict[str, int], list[str]]:
-    """Pack every thumbnail into web/atlas.webp; return (url -> tile index, tile index -> hq name)."""
+def build_atlas(urls: list[str], super_res: bool = True) -> tuple[dict[str, int], list[str], list[str]]:
+    """Pack every thumbnail into web/atlas-<n>.<hash>.webp sheets of SHEET_ROWS × COLS tiles, in the order given
+    (most-likely-shown first, so the first sheet covers the default view); return (url -> tile index, tile index -> hq name, sheet files)."""
     fetched = fetch_images(urls)
     real = real_photos(fetched) if OFF_PHOTOS else {} # matched products: real photo in the HQ cache (off by default: crowd photos are uneven)
     files = upscale_images(fetched, super_res)        # everyone else: super-resolved thumbnail
     files.update(real)
     ordered = [u for u in urls if u in files]
-    rows = max(1, math.ceil(len(ordered) / COLS))
-    sheet = Image.new("RGB", (COLS * TILE, rows * TILE), "white")
+    per = SHEET_ROWS * COLS
+    for old in ATLAS_DIR.glob("atlas*.webp"):
+        old.unlink()
     index: dict[str, int] = {}
-    for i, u in enumerate(ordered):
-        try:
-            im = Image.open(files[u]).convert("RGBA")
-        except Exception as e:  # corrupt / unsupported file
-            log.debug("bad image %s: %s", u, e); continue
-        bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im)
-        tile = bg.convert("RGB").resize((TILE, TILE), Image.LANCZOS)
-        if TILE > im.width:  # only when super-resolution is off: smooth the upscale so it isn't blocky
-            tile = tile.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
-        sheet.paste(tile, ((i % COLS) * TILE, (i // COLS) * TILE))
-        index[u] = i
-    sheet.save(ATLAS, "WEBP", quality=78, method=4)
-    log.info("atlas: %d tiles, %s bytes", len(index), f"{ATLAS.stat().st_size:,}")
-    return index, write_hq_files(files, ordered)
+    sheets: list[str] = []
+    total = 0
+    for n in range(0, len(ordered), per):
+        chunk = ordered[n:n + per]
+        sheet = Image.new("RGB", (COLS * TILE, math.ceil(len(chunk) / COLS) * TILE), "white")
+        for j, u in enumerate(chunk):
+            try:
+                im = Image.open(files[u]).convert("RGBA")
+            except Exception as e:  # corrupt / unsupported file
+                log.debug("bad image %s: %s", u, e); continue
+            bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im)
+            tile = bg.convert("RGB").resize((TILE, TILE), Image.LANCZOS)
+            if TILE > im.width:  # only when super-resolution is off: smooth the upscale so it isn't blocky
+                tile = tile.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
+            sheet.paste(tile, ((j % COLS) * TILE, (j // COLS) * TILE))
+            index[u] = n + j
+        buf = io.BytesIO(); sheet.save(buf, "WEBP", quality=78, method=4)
+        data = buf.getvalue()
+        name = f"atlas-{n // per}.{hashlib.sha1(data).hexdigest()[:10]}.webp"
+        (ATLAS_DIR / name).write_bytes(data)
+        sheets.append(name); total += len(data)
+    log.info("atlas: %d tiles in %d sheets, %s bytes", len(index), len(sheets), f"{total:,}")
+    return index, write_hq_files(files, ordered), sheets
 
 
 def load_site() -> dict:
@@ -370,16 +386,28 @@ def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: d
         + "</urlset>\n", encoding="utf-8")
 
 
+def image_priority(df: pl.DataFrame) -> list[str]:
+    """Image URLs ordered as the page is most likely to show them: rank within the aisle by unit price (the default
+    sort), interleaved across aisles, so the first SHEET_ROWS × COLS tiles are the ones the default view renders."""
+    ranked = (df.drop_nulls("image_url")
+                .with_columns(pl.col("unit_price").fill_null(1e9).rank("ordinal").over("category").alias("_rank"))
+                .group_by("image_url").agg(pl.col("_rank").min(), pl.col("category").first())
+                .with_columns(pl.col("category").map_elements(lambda c: CATEGORY_ORDER.index(c) if c in CATEGORY_ORDER else 99, return_dtype=pl.Int64).alias("_cat"))
+                .sort(["_rank", "_cat", "image_url"]))
+    return ranked["image_url"].to_list()
+
+
 def export(snapshot: date) -> Path:
     site = load_site()
     global OFF_PHOTOS; OFF_PHOTOS = bool(site.get("off_photos", False))
     df = load_deals(snapshot).sort(["category", "unit_price"], nulls_last=True)
     start, end = flyer_week(df)
     if site.get("product_images", True):
-        atlas, hq_names = build_atlas(df["image_url"].drop_nulls().unique().sort().to_list(), site.get("super_resolution", True))
+        atlas, hq_names, sheets = build_atlas(image_priority(df), site.get("super_resolution", True))
     else:
-        atlas, hq_names = {}, []
-        ATLAS.unlink(missing_ok=True)
+        atlas, hq_names, sheets = {}, [], []
+        for old in ATLAS_DIR.glob("atlas*.webp"):
+            old.unlink()
     flyers = {r["store"]: r["flyer_url"] for r in
               df.select("store", "flyer_url").drop_nulls().unique(subset=["store"]).iter_rows(named=True)}
     rows = []
@@ -407,7 +435,7 @@ def export(snapshot: date) -> Path:
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "week": [start.isoformat() if start else None, end.isoformat() if end else None],
         "non_food": NON_FOOD,
-        "atlas": {"file": ATLAS.name, "tile": TILE, "cols": COLS, "count": len(atlas), "hq": HQ_DIR.name, "hq_size": HQ_SIZE, "names": hq_names} if atlas else None,
+        "atlas": {"files": sheets, "per": SHEET_ROWS * COLS, "tile": TILE, "cols": COLS, "count": len(atlas), "hq": HQ_DIR.name, "hq_size": HQ_SIZE, "names": hq_names} if atlas else None,
         "flyers": flyers,
         "logos": logos,
         "site": {"name": site.get("name"), "url": site.get("url"), "plan_api": site.get("plan_api", ""),

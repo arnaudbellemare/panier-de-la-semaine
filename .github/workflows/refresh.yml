@@ -34,14 +34,16 @@ jobs:
       - name: Scrape supermarches.ca
         run: uv run --script scrape.py
 
-      - name: Build site data (deals.js, atlas.webp, index.html, sitemap.xml)
+      - name: Build site (web/: deals.js, atlas sheets, hq/, pages, GEO files)
         run: uv run --script web.py --no-refresh
 
       - name: Commit snapshot and site data
         run: |
+          # Author = the repo owner's GitHub identity: Vercel (Hobby) only deploys commits whose author owns the project,
+          # so a bot identity here would leave the live site stale (https://vercel.com/docs/git#deploying-private-git-repositories).
           git config user.name "panier-bot"
-          git config user.email "panier-bot@users.noreply.github.com"
-          git add data/deals web/deals.js web/atlas.webp web/index.html web/sitemap.xml
+          git config user.email "70246751+arnaudbellemare@users.noreply.github.com"
+          git add data/deals web
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           git push

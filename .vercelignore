@@ -1,0 +1,16 @@
+# Vercel needs only web/ (the static site), api/ and lib/ (functions). Everything else is the build pipeline.
+/data/
+/assets/
+/functions/
+/skills/
+/scripts/
+/templates/
+/reports/
+/logs/
+/claudedocs/
+/tests/
+/.github/
+/*.py
+/*.toml
+/*.sql
+/*.md

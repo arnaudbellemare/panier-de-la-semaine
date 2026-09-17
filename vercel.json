@@ -1,10 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "outputDirectory": "web",
-  "buildCommand": "",
   "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "web",
   "cleanUrls": true,
-  "trailingSlash": true,
   "redirects": [
     { "source": "/about", "destination": "/a-propos/", "permanent": true },
     { "source": "/pricing", "destination": "/prix/", "permanent": true },
@@ -12,9 +11,15 @@
     { "source": "/news", "destination": "/actualites/", "permanent": true }
   ],
   "headers": [
-    { "source": "/deals.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=900, must-revalidate" }] },
-    { "source": "/atlas.webp", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }] },
-    { "source": "/hq/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
-    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }
+    { "source": "/deals.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=900, stale-while-revalidate=3600" }] },
+    { "source": "/atlas-(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/hq/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }] },
+    { "source": "/(styles.css|app.js|icons.svg)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }] },
+    { "source": "/(hero-basket|logo-basket|sponsor-mark|og).(webp|png)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000" }] },
+    { "source": "/(favicon-.*|manifest.webmanifest|site.webmanifest)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] }
   ]
 }
