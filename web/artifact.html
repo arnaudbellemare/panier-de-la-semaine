@@ -318,11 +318,12 @@
   .phone b { display: block; font-size: 19px; font-weight: 700; color: var(--ink); }
   .phone small { display: block; font-size: 11px; color: var(--muted); }
   .icons { display: flex; align-items: center; gap: 24px; flex: none; }
-  .ico { position: relative; border: 0; background: none; padding: 0; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+  .ico { border: 0; background: none; padding: 0; color: var(--ink); display: flex; align-items: center; gap: 14px; }
+  .ico .ic { position: relative; display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; flex: none; }
   .ico svg { width: 22px; height: 22px; stroke-width: 1.6; }
   .ico[aria-pressed="true"] svg { fill: var(--red); stroke: var(--red); }
-  .ico .badge { position: absolute; top: -9px; left: 12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--yellow); color: var(--ink);
-                font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+  .ico .badge { position: absolute; top: -7px; right: -8px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--yellow); color: var(--ink);
+                font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--sheet); }
   .ico .txt { text-align: left; line-height: 1.15; }
   .ico .txt small { display: block; font-size: 11px; color: var(--muted); }
   .ico .txt b { font-size: 15px; font-weight: 700; color: var(--ink); }
@@ -657,11 +658,11 @@
     </form>
     <div class="phone"><b id="week-b"></b><small id="updated">Circulaires de la semaine</small></div>
     <div class="icons">
-      <button class="ico" id="ico-fav" type="button" title="Ma liste" aria-pressed="false">
-        <svg class="i"><use href="#i-heart"/></svg><span class="badge" id="n-fav">0</span>
+      <button class="ico" id="ico-fav" type="button" title="Mes favoris" aria-pressed="false">
+        <span class="ic"><svg class="i"><use href="#i-heart"/></svg><span class="badge" id="n-fav">0</span></span>
       </button>
-      <button class="ico" id="ico-cart" type="button" title="Ton panier" aria-haspopup="dialog">
-        <svg class="i"><use href="#i-shopping-cart"/></svg><span class="badge" id="n-cart">0</span>
+      <button class="ico" id="ico-cart" type="button" title="Ma liste" aria-haspopup="dialog">
+        <span class="ic"><svg class="i"><use href="#i-shopping-cart"/></svg><span class="badge" id="n-cart">0</span></span>
         <span class="txt"><small>Ma liste</small><b id="cart-top">0 $</b></span>
       </button>
     </div>
