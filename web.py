@@ -328,10 +328,11 @@ def asset_webp(stem: str, out_name: str, max_w: int, quality: int = 88) -> Path 
     return out
 
 
-def hero_illustration() -> str:
+def hero_illustration(lang: str = "fr") -> str:
     """Banner picture: assets/hero-basket.* (photo) else the flat SVG drawing."""
     if asset_webp("hero-basket", "hero-basket.webp", 1400):
-        return '        <img class="illus" src="hero-basket.webp" alt="Panier d\'épicerie rempli de fruits, légumes, pain et lait" width="920" height="720" fetchpriority="high">'
+        alt = "Grocery basket full of fruits, vegetables, bread and milk" if lang == "en" else "Panier d\'épicerie rempli de fruits, légumes, pain et lait"
+        return f'        <img class="illus" src="hero-basket.webp" alt="{alt}" width="920" height="720" fetchpriority="high">'
     return (ROOT / "templates" / "hero-fallback.svg.html").read_text(encoding="utf-8")
 
 
@@ -367,43 +368,80 @@ def brand_mark(site_url: str) -> tuple[str, str]:
     return '<img class="mark" src="logo-basket.webp" alt="" width="44" height="44">', icons
 
 
-def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None) -> None:
-    """Fill the template's {{placeholders}} (SEO, sponsor, GEO blocks) and write web/index.html."""
-    sp = site.get("sponsor", {})
+LANGS = {
+    "fr": {"code": "fr-CA", "og_locale": "fr_CA", "path": "", "og_image": "og.png", "alt": "en", "alt_title": "English version"},
+    "en": {"code": "en-CA", "og_locale": "en_CA", "path": "en/", "og_image": "og-en.png", "alt": "fr", "alt_title": "Version française"},
+}
+SITE_ASSETS = ("styles.css", "app.js", "deals.js", "planner.js", "hero-basket.webp", "logo-basket.webp", "sponsor-mark.webp")
+
+
+def absolutize(html: str, lang: str) -> str:
+    """Site copies reference shared assets from the root, so /en/ can use the same CSS, sprite, data and photos."""
+    for a in SITE_ASSETS:
+        html = html.replace(f'src="{a}"', f'src="/{a}"').replace(f'href="{a}"', f'href="/{a}"')
+    return html.replace('href="icons.svg#i-', 'href="/icons.svg#i-').replace('from "./planner.js"', 'from "/planner.js"')
+
+
+def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None, lang: str = "fr") -> None:
+    """Fill the template's {{placeholders}} (SEO, sponsor, GEO blocks) and write web/index.html (fr) or web/en/index.html (en).
+    The French page also yields the claude.ai artifact copy and the shared styles.css / icons.svg."""
+    from i18n import CAT_LABELS_EN, check_english, translate
+    L = LANGS[lang]; sp = site.get("sponsor", {})
     url = site.get("url", "").rstrip("/")
-    desc = site.get("description", "")
+    desc = geo.text(site, "description", lang)
     if week[0] and week[1]:
-        desc = f"{n_deals} spéciaux du {week[0]} au {week[1]}. " + desc
+        desc = (f"{n_deals} deals from {week[0]} to {week[1]}. " if lang == "en" else f"{n_deals} spéciaux du {week[0]} au {week[1]}. ") + desc
     values = {
-        "name": site.get("name", "Panier de la semaine"), "url": url, "lang": site.get("lang", "fr-CA"),
+        "name": site.get("name", "Panier de la semaine"), "url": url, "lang": L["code"], "path": L["path"], "og_locale": L["og_locale"], "og_image": L["og_image"],
+        "alt_href": f"{url}/{LANGS[L['alt']]['path']}", "alt_lang": L["alt"], "alt_label": L["alt"].upper(), "alt_title": L["alt_title"],
+        "cat_labels": json.dumps(CAT_LABELS_EN if lang == "en" else {}, ensure_ascii=False),
         "description": desc, "snapshot": snapshot.isoformat(),
-        "sponsor_name": sp.get("name", ""), "sponsor_url": sp.get("url", "#"), "sponsor_tagline": sp.get("tagline", ""),
-        "sponsor_blurb": sp.get("blurb", ""), "sponsor_logo": sp.get("logo", ""),
+        "sponsor_name": sp.get("name", ""), "sponsor_url": sp.get("url", "#"), "sponsor_tagline": geo.text(site, "tagline", lang),
+        "sponsor_blurb": geo.text(site, "blurb", lang), "sponsor_logo": sp.get("logo", ""),
         **(extra or {}),
     }
-    html = TEMPLATE.read_text(encoding="utf-8")
+    html = translate(TEMPLATE.read_text(encoding="utf-8"), lang)
+    if lang == "en":  # before the placeholders: product data (best deal, stores) is French by nature, the UI must not be
+        check_english(html, "web/en/index.html")
     for k, v in values.items():
         html = html.replace("{{" + k + "}}", str(v).replace('"', "&quot;") if k == "description" else str(v))
-    # claude.ai artifact copy: same page without the document wrapper (the viewer supplies it), everything inline
-    body = html.split("<head>", 1)[1].replace("</head>\n<body>\n", "", 1).replace("</body>\n</html>", "", 1)
-    (INDEX.parent / "artifact.html").write_text(body, encoding="utf-8")
-    # site copy: CSS, icon sprite and app script as separate cacheable files → lean HTML (better text ratio, faster repeat visits)
     web = INDEX.parent
-    m = re.search(r"<style>\n(.*?)</style>", html, re.S); (web / "styles.css").write_text(m.group(1), encoding="utf-8")
-    html = html.replace(m.group(0), '<link rel="stylesheet" href="styles.css">')
+    if lang == "fr":
+        # claude.ai artifact copy: same page without the document wrapper (the viewer supplies it), everything inline, relative paths
+        body = html.split("<head>", 1)[1].replace("</head>\n<body>\n", "", 1).replace("</body>\n</html>", "", 1).replace("{{root}}", "")
+        (web / "artifact.html").write_text(body, encoding="utf-8")
+    # site copy: CSS, icon sprite and app script as separate cacheable files → lean HTML (better text ratio, faster repeat visits)
+    html = html.replace("{{root}}", "/")
+    out_dir = web / L["path"] if L["path"] else web
+    out_dir.mkdir(parents=True, exist_ok=True)
+    m = re.search(r"<style>\n(.*?)</style>", html, re.S)
+    if lang == "fr":
+        (web / "styles.css").write_text(m.group(1), encoding="utf-8")
+    html = html.replace(m.group(0), '<link rel="stylesheet" href="/styles.css">')
     m = re.search(r"<!-- Lucide icons.*?<svg width=\"0\" height=\"0\"[^>]*>\n(.*?)\n</svg>", html, re.S)
-    (web / "icons.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg">\n' + m.group(1) + "\n</svg>\n", encoding="utf-8")
-    html = html.replace(m.group(0), "").replace('href="#i-', 'href="icons.svg#i-')
+    if lang == "fr":
+        (web / "icons.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg">\n' + m.group(1) + "\n</svg>\n", encoding="utf-8")
+    html = html.replace(m.group(0), "")
     m = re.search(r"<script type=\"module\">\n(.*?)</script>", html, re.S)
-    (web / "app.js").write_text(m.group(1).replace("href=\"#i-", "href=\"icons.svg#i-"), encoding="utf-8")
-    html = html.replace(m.group(0), '<script type="module" src="app.js"></script>')
-    INDEX.write_text(html, encoding="utf-8")
-    entries = [("", "daily", "1.0"), ("actualites/", "weekly", "0.7"), ("services/", "monthly", "0.6"), ("a-propos/", "monthly", "0.5"),
-               ("prix/", "monthly", "0.4"), ("contact/", "monthly", "0.4")]
-    SITEMAP.write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{url}/{p}</loc><lastmod>{snapshot.isoformat()}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n" for p, c, pr in entries)
-        + "</urlset>\n", encoding="utf-8")
+    (out_dir / "app.js").write_text(absolutize(m.group(1), lang), encoding="utf-8")
+    html = html.replace(m.group(0), f'<script type="module" src="/{L["path"]}app.js"></script>')
+    (out_dir / "index.html").write_text(absolutize(html, lang), encoding="utf-8")
+
+
+def write_sitemap(site: dict, snapshot: date) -> None:
+    """Both languages, each URL pointing at its twin (hreflang), as Google asks for multilingual sites."""
+    url = site.get("url", "").rstrip("/")
+    entries = [("", "daily", "1.0"), ("news", "weekly", "0.7"), ("services", "monthly", "0.6"), ("about", "monthly", "0.5"),
+               ("pricing", "monthly", "0.4"), ("contact", "monthly", "0.4")]
+    def loc(lang, key): return f"{url}/{geo.LANG_PATH[lang] if not key else geo.SLUGS[lang][key]}"
+    rows = []
+    for key, c, pr in entries:
+        for lang in ("fr", "en"):
+            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{loc(l, key)}"/>' for l, code in (("fr", "fr-CA"), ("en", "en-CA"))) + \
+                   f'<xhtml:link rel="alternate" hreflang="x-default" href="{loc("fr", key)}"/>'
+            rows.append(f"  <url><loc>{loc(lang, key)}</loc>{alts}<lastmod>{snapshot.isoformat()}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n")
+    SITEMAP.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+                       + "".join(rows) + "</urlset>\n", encoding="utf-8")
 
 
 def image_priority(df: pl.DataFrame) -> list[str]:
@@ -488,12 +526,17 @@ def export(snapshot: date) -> Path:
     week = (start.isoformat() if start else None, end.isoformat() if end else None)
     mark, icons = brand_mark(site.get("url", ""))
     geo.PAGE_EXTRA = {"brand_mark": mark.replace('src="logo-basket.webp"', f'src="{site.get("url", "").rstrip("/")}/logo-basket.webp"'), "icons": icons}
-    extra = geo.build_all(ROOT / "web", site, snapshot, df, week, ROOT / "data" / "deals", MODEL_DIR)
-    extra["hero_illus"] = hero_illustration()
-    extra["photo_credit"] = ' Certaines photos de produits proviennent d\'<a href="https://fr.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (base ODbL, photos CC BY-SA).' if OFF_PHOTOS else ''
-    extra["brand_mark"] = mark
-    extra["icons"] = icons
-    render_index(site, snapshot, week, df.height, extra)
+    for lang in ("fr", "en"):
+        hero = hero_illustration(lang)
+        extra = geo.build_all(ROOT / "web", site, snapshot, df, week, ROOT / "data" / "deals", MODEL_DIR, lang)
+        extra["hero_illus"] = hero
+        extra["photo_credit"] = ('' if not OFF_PHOTOS else
+            ' Some product photos come from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (ODbL database, CC BY-SA photos).' if lang == "en" else
+            ' Certaines photos de produits proviennent d\'<a href="https://fr.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (base ODbL, photos CC BY-SA).')
+        extra["brand_mark"] = mark
+        extra["icons"] = icons
+        render_index(site, snapshot, week, df.height, extra, lang)
+    write_sitemap(site, snapshot)
     check_no_upstream_refs(ROOT / "web")
     skill_out = ROOT / "web" / "skill"; skill_out.mkdir(exist_ok=True)
     for f in (ROOT / "skills" / "panier").iterdir():  # the installable skill is served by the site

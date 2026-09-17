@@ -48,6 +48,17 @@ most exposed part); prices themselves are facts. The footer links to every retai
   `deals.js`, plans the week (menu, per-store list, and recipes with prep and cooking steps), and
   reports the chosen items.
 
+## Languages
+
+The French page is the source of truth (`templates/index.html`, `templates/page.html`, the texts in `geo.py`).
+`web.py` renders it twice: `/` (fr-CA) and `/en/` (en-CA, plus `/en/about/`, `/en/services/`, `/en/pricing/`,
+`/en/news/`, `/en/contact/`). The English build applies the dictionary in `i18n.py` (exact French string → English,
+with quotes/tags where a bare word would collide with the data: aisle names, regexes and product fields stay French
+because they match the scraped data; the page shows aisle names through `catLabel()`). The build fails if French
+survives in the English output (`check_english`), so a new string cannot ship untranslated: add it to `i18n.EN`.
+Each page links its twin (`hreflang`, the FR/EN switch in the header), the sitemap lists both, `og-en.png` is the
+English share image, and the AI menu follows the page language.
+
 ## SEO / GEO (AI search)
 
 Audited with the local GEO Optimizer engine (`~/GEOoptimization`, same checks as `geosition run`):
@@ -91,7 +102,8 @@ curl "https://www.rabaisepicerie.com/api/telemetry?key=$TELEMETRY_READ_KEY&week=
 | `templates/index.html` | the page template (`{{placeholders}}` from `site.toml`) |
 | `assets/stores/*.webp` | retailer logos (from the retailers' sites / Wikimedia Commons), embedded into `deals.js` as data URIs |
 | `web/planner.js` | prompt builder shared by the page and the API |
-| `geo.py`, `templates/page.html` | GEO files (robots, llms, ai json, feed, og.png, JSON-LD, FAQ) and the sub-page template |
+| `geo.py`, `templates/page.html` | GEO files (robots, llms, ai json, feed, og.png, JSON-LD, FAQ) and the sub-pages, both languages |
+| `i18n.py` | French → English dictionary for the page, aisle labels, and the leftover check |
 | `web/install.sh` | one-line installer for the `panier` skill |
 | `skills/panier/` | the installable skill (`SKILL.md` + dependency-free `panier.py`) |
 | `api/plan.js` | Vercel function: `GET` capability probe (CDN-cached), `POST` streams a menu from Claude |

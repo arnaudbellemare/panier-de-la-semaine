@@ -3,7 +3,8 @@
 name = "Panier de la semaine"
 url = "https://www.rabaisepicerie.com"        # canonical host (apex 308s to www on Vercel); feeds <link rel=canonical>, sitemap, JSON-LD, og:image
 description = "Tous les spéciaux d'épicerie de la semaine au Québec (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix), mis à jour chaque jour, avec un planificateur de menu selon ton budget."
-lang = "fr-CA"
+description_en = "Every weekly grocery deal in Québec (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix), updated daily, with a menu planner for your budget."
+lang = "fr-CA"                # the French page is the default; the English twin lives at /en/
 
 plan_api = "/api/plan"        # "" hides the "Menu détaillé par Claude" button (the no-AI planner always works)
 telemetry_api = "/api/telemetry"  # "" disables anonymous usage records
@@ -18,6 +19,7 @@ name = "Gestion Velora"
 url = "https://www.gestionvelora.com/"
 tagline = "Votre tranquillité. Notre affaire."
 blurb = "Syndicat de copropriété et gestion locative à Montréal."
+blurb_en = "Condominium and rental property management in Montréal."
 logo = "sponsor-mark.webp"    # the V monogram from gestionvelora.com (256 px, transparent)
 
 # Entity data for the sponsor's Organization JSON-LD (copied from gestionvelora.com's own schema).
