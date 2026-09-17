@@ -393,9 +393,6 @@
       <button class="ico" id="ico-fav" type="button" title="Ma liste" aria-pressed="false">
         <svg class="i"><use href="#i-heart"/></svg><span class="badge" id="n-fav">0</span>
       </button>
-      <button class="ico" id="ico-stores" type="button" title="Tous les magasins / aucun">
-        <svg class="i"><use href="#i-store"/></svg><span class="badge" id="n-stores">0</span>
-      </button>
       <button class="ico" id="ico-cart" type="button" title="Ton panier" aria-haspopup="dialog">
         <svg class="i"><use href="#i-shopping-cart"/></svg><span class="badge" id="n-cart">0</span>
         <span class="txt"><small>Ton panier</small><b id="cart-top">0 $</b></span>
@@ -661,13 +658,10 @@ import { buildPrompt, catRank } from "./planner.js";
       b.onclick = () => { S.stores.has(s) ? S.stores.delete(s) : S.stores.add(s); refresh(); };
       box.append(b);
     }
-    $('n-stores').textContent = S.stores.size;
     const sp = $('store-spon');
     if (S.stores.size === 1 && SP.name) { sp.hidden = false; sp.innerHTML = `chez <b>${esc([...S.stores][0])}</b> · présenté par <b>${esc(SP.name)}</b>`; }
     else sp.hidden = true;
   }
-  // header store icon: toggle all / none
-  $('ico-stores').onclick = () => { if (S.stores.size === stores.length) S.stores.clear(); else stores.forEach(s => S.stores.add(s)); refresh(); };
   $('ico-fav').onclick = () => { S.favOnly = !S.favOnly; $('ico-fav').setAttribute('aria-pressed', String(S.favOnly)); renderList(); if (S.favOnly) $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   // ---------- aisle cards ----------
