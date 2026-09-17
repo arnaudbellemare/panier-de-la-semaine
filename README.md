@@ -60,6 +60,7 @@ npx wrangler d1 execute panier --remote --command "SELECT desc, store, count(*) 
 | `scrape.py` | fetches every category page → `data/deals/snapshot_date=YYYY-MM-DD/deals.parquet` (+ `reports/latest.{md,csv}`) |
 | `web.py` | builds the site: `web/deals.js`, `web/atlas.webp` (Real-ESRGAN-upscaled thumbnail sprite), renders `templates/index.html` → `web/index.html` (+ `web/artifact.html` for the claude.ai preview), `web/sitemap.xml`, copies `skills/panier` → `web/skill/` |
 | `templates/index.html` | the page template (`{{placeholders}}` from `site.toml`) |
+| `assets/stores/*.webp` | retailer logos (from the retailers' sites / Wikimedia Commons), embedded into `deals.js` as data URIs |
 | `web/planner.js` | prompt builder shared by the page and the API |
 | `web/install.sh` | one-line installer for the `panier` skill |
 | `skills/panier/` | the installable skill (`SKILL.md` + dependency-free `panier.py`) |

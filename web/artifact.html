@@ -89,22 +89,22 @@
   .pill { display: inline-flex; align-items: center; gap: 12px; height: 40px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--yellow); color: var(--ink);
           font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; }
   .pill svg { width: 18px; height: 18px; }
-  .links { display: flex; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .links { display: flex; flex: 1 1 auto; min-width: 0; gap: 0 6px; justify-content: space-between; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .links::-webkit-scrollbar { display: none; }
-  .bar .right { margin-left: auto; flex: none; }
   @media (max-width: 720px) { .bar .right { display: none; } }
-  .nl { border: 0; background: none; padding: 6px 9px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
-  .nl::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+  .nl { border: 0; background: none; padding: 6px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; color: var(--ink); }
+  .slogo { height: 22px; width: auto; max-width: 96px; object-fit: contain; border-radius: 3px; background: #fff; flex: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .nl[aria-pressed="false"] { color: var(--muted); }
-  .nl[aria-pressed="false"]::before { background: transparent; border: 1.5px solid #C5CCD2; }
+  .nl[aria-pressed="false"] .slogo { filter: grayscale(1); opacity: .45; }
+  .tag .slogo { height: 14px; max-width: 60px; margin-right: 5px; vertical-align: -3px; }
+  .dr-store .slogo, .plan th .slogo { height: 18px; max-width: 80px; margin-right: 6px; vertical-align: middle; }
   .nl .n { font-size: 11px; color: var(--muted); }
   .nl:hover { background: var(--soft); }
-  .bar .right { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; color: var(--ink); }
   .bar .right svg { width: 16px; height: 16px; color: var(--muted); }
 
   /* ---------- hero ---------- */
   .hero { background: var(--band); position: relative; overflow: hidden; padding-block: 32px; }
-  .deco { position: absolute; color: #2E3A46; opacity: .09; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 386px; gap: 22px; }
   @media (max-width: 1000px) { .hero-in { grid-template-columns: 1fr; } }
   .banner { border-radius: 8px; min-height: 340px; position: relative; overflow: hidden; padding: 46px 40% 46px 60px; display: flex; flex-direction: column; justify-content: center;
@@ -305,7 +305,6 @@
     .vsep { height: 34px; } .spon img { width: 34px; height: 34px; } .spon small { display: none; } .spon b { font-size: 14px; }
     .top.compact .search { display: none; }
   }
-  @media (max-width: 720px) { .bar .right { display: none; } .links { padding-right: 8px; } }
   [hidden] { display: none !important; }
 </style>
 
@@ -399,24 +398,9 @@
 
   <nav class="bar pad" id="bar" aria-label="Magasins">
     <div class="links" id="stores"></div>
-    <div class="right"><svg class="i"><use href="#i-refresh-cw"/></svg> <span id="updated-bar"></span></div>
   </nav>
 
   <section class="hero pad">
-    <svg class="deco" style="left:-70px;bottom:-60px;width:320px;height:320px" viewBox="0 0 320 320" aria-hidden="true">
-      <path d="M160 40c60 0 110 50 110 120s-50 120-110 120S50 230 50 160 100 40 160 40z"/>
-      <path d="M160 75c40 0 80 35 80 85s-40 85-80 85-80-35-80-85 40-85 80-85z"/>
-      <path d="M160 112c22 0 48 20 48 48s-26 48-48 48-48-20-48-48 26-48 48-48z"/>
-      <path d="M120 60c30 40 20 120 60 190M210 70c-40 30-70 120-30 200M90 130c40 10 100 20 150 10"/>
-    </svg>
-    <svg class="deco" style="right:-40px;top:-60px;width:300px;height:300px" viewBox="0 0 300 300" aria-hidden="true">
-      <g transform="translate(150 140)"><ellipse rx="26" ry="60"/><ellipse rx="26" ry="60" transform="rotate(72)"/><ellipse rx="26" ry="60" transform="rotate(144)"/><ellipse rx="26" ry="60" transform="rotate(216)"/><ellipse rx="26" ry="60" transform="rotate(288)"/><circle r="18"/></g>
-      <path d="M40 250c40-60 110-70 160-40M70 232c20 0 40 10 50 25M120 205c-2 20 10 40 25 45"/>
-    </svg>
-    <svg class="deco" style="right:120px;bottom:-40px;width:220px;height:220px" viewBox="0 0 220 220" aria-hidden="true">
-      <g transform="rotate(-35 110 110)"><rect x="30" y="80" width="160" height="60" rx="30"/><circle cx="60" cy="110" r="18"/><circle cx="110" cy="110" r="18"/><circle cx="160" cy="110" r="18"/></g>
-      <path d="M40 200c30-30 100-30 150 0"/>
-    </svg>
     <div class="hero-in">
       <div class="banner">
         <h2>Qu'est-ce qu'on mange cette semaine ?</h2>
@@ -610,6 +594,11 @@ import { buildPrompt, catRank } from "./planner.js";
   const nz = v => v == null ? Infinity : v;
   const unitCost = d => d.unit_price ?? d.price ?? 0;
   const unitLabel = d => d.unit === 'lb' ? 'lb' : d.unit === 'kg' ? 'kg' : d.unit === 'ch' || !d.unit ? 'un.' : d.unit;
+  const LOGOS = D.logos || {};
+  const slogo = store => { const src = LOGOS[store.toLowerCase().replace(/\s+/g, '')]; return src ? `<img class="slogo" src="${src}" alt="" loading="lazy">` : ''; };
+  // wordmark logos already spell the name → show the text only for symbol-only marks (PJC, Super C)
+  const WORDMARK = new Set(['brunet', 'familiprix', 'iga', 'maxi', 'metro', 'provigo', 'uniprix']);
+  const storeLabel = s => { const k = s.toLowerCase().replace(/\s+/g, ''); return LOGOS[k] && WORDMARK.has(k) ? `<span class="sr">${esc(s)}</span>` : esc(s); };
 
   // ---------- thumbnails from the atlas ----------
   function thumb(d, size, cls) {
@@ -621,8 +610,7 @@ import { buildPrompt, catRank } from "./planner.js";
   // ---------- header ----------
   const [wS, wE] = D.week;
   $('week-b').textContent = wS ? `${fmtDate(wS)} → ${fmtDate(wE)}` : '';
-  $('updated').textContent = 'Circulaires de la semaine';
-  $('updated-bar').textContent = `Mis à jour le ${fmtDate(D.snapshot)}`;
+  $('updated').textContent = `Circulaires · mis à jour le ${fmtDate(D.snapshot)}`;
   // on phones, tuck the search row away once the page scrolls so the sticky header stays short
   addEventListener('scroll', () => document.querySelector('.top').classList.toggle('compact', scrollY > 120), { passive: true });
   $('foot-meta').textContent = `${deals.length} spéciaux · relevé du ${D.snapshot}`;
@@ -656,7 +644,7 @@ import { buildPrompt, catRank } from "./planner.js";
     for (const s of stores) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'nl';
       b.setAttribute('aria-pressed', String(S.stores.has(s)));
-      b.innerHTML = `${esc(s)} <span class="n">${storeCount[s]}</span>`;
+      b.title = s; b.innerHTML = `${slogo(s)}${storeLabel(s)} <span class="n">${storeCount[s]}</span>`;
       b.onclick = () => { S.stores.has(s) ? S.stores.delete(s) : S.stores.add(s); refresh(); };
       box.append(b);
     }
@@ -748,7 +736,7 @@ import { buildPrompt, catRank } from "./planner.js";
     for (const [id, q] of S.cart) { const d = byId.get(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       const sub = rows.reduce((t, [d, q]) => t + unitCost(d) * q, 0);
-      const h = document.createElement('div'); h.className = 'dr-store'; h.innerHTML = `<span>${esc(store)}</span><span>${money(sub)}</span>`; body.append(h);
+      const h = document.createElement('div'); h.className = 'dr-store'; h.innerHTML = `<span>${slogo(store)}${esc(store)}</span><span>${money(sub)}</span>`; body.append(h);
       for (const [d, q] of rows) {
         const row = document.createElement('div'); row.className = 'dr-row';
         row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${money(unitCost(d))}/${unitLabel(d)}</div></div>
@@ -788,7 +776,7 @@ import { buildPrompt, catRank } from "./planner.js";
     const [pr, un] = priceBits(d);
     return `<div class="deal${cartQty(d.id) ? ' in-cart' : ''}" data-id="${d.id}">${thumb(d, 80, 'thumb')}
       <button class="fav" type="button" aria-label="J'aime" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="#i-heart"/></svg></button>
-      <span class="tag">${esc(d.store)}</span><div class="dn">${esc(d.desc)}</div><div class="ds">${esc(sub + note)}</div>
+      <span class="tag">${slogo(d.store)}${esc(d.store)}</span><div class="dn">${esc(d.desc)}</div><div class="ds">${esc(sub + note)}</div>
       <div class="dp"><b>${pr}</b><small>${un}</small></div>
       ${d.p100 != null ? `<div class="d100">${money(d.p100)} / 100 ${d.p100u}</div>` : ''}
       ${d.end && d.end !== wE ? `<div class="ends">Jusqu'au ${fmtDate(d.end)}</div>` : ''}
@@ -987,7 +975,7 @@ import { buildPrompt, catRank } from "./planner.js";
     h += `<h3>Liste par magasin</h3>`;
     for (const [store, rows] of [...groups].sort()) {
       const sub = rows.reduce((t, p) => t + p.cost, 0);
-      h += `<div class="tbl"><table><thead><tr><th>${esc(store)}</th><th>Qté</th><th>Prix</th><th></th></tr></thead><tbody>` +
+      h += `<div class="tbl"><table><thead><tr><th>${slogo(store)}${esc(store)}</th><th>Qté</th><th>Prix</th><th></th></tr></thead><tbody>` +
         rows.map(p => `<tr><td>${esc(p.d.desc)}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(p.d.raw)}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Panier</button></td></tr>`).join('') +
         `</tbody><tfoot><tr><td colspan="2">Sous-total ${esc(store)}</td><td colspan="2">${money(sub)}</td></tr></tfoot></table></div>`;
     }

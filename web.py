@@ -21,6 +21,7 @@ static; only this data file changes week to week.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import logging
 import math
@@ -203,6 +204,9 @@ def export(snapshot: date) -> Path:
             r["store"], r["category"], atlas.get(r["image_url"]),
         ])
     hh = load_household()
+    logos = {}  # retailer logos (assets/stores/<key>.webp) embedded as data URIs
+    for f in sorted((ROOT / "assets" / "stores").glob("*.webp")):
+        logos[f.stem] = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
     payload = {
         "snapshot": snapshot.isoformat(),
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -210,6 +214,7 @@ def export(snapshot: date) -> Path:
         "non_food": NON_FOOD,
         "atlas": {"file": ATLAS.name, "tile": TILE, "cols": COLS, "count": len(atlas)} if atlas else None,
         "flyers": flyers,
+        "logos": logos,
         "site": {"name": site.get("name"), "url": site.get("url"), "plan_api": site.get("plan_api", ""),
                  "telemetry_api": site.get("telemetry_api", ""),
                  "sponsor": site.get("sponsor", {}), "source": site.get("source", {})},
