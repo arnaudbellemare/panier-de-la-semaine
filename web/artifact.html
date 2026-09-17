@@ -311,20 +311,20 @@
   .dd-btn svg { width: 14px; height: 14px; color: var(--muted); transition: transform .15s; }
   .dd-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
   .dd-btn:hover, .dd-btn[aria-expanded="true"] { background: var(--soft); }
-  .dd { position: absolute; z-index: 60; top: calc(100% + 8px); left: -1px; width: min(640px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  .dd { position: absolute; z-index: 60; top: calc(100% + 8px); left: -1px; width: min(720px, calc(100vw - 32px)); background: #fff; overflow: hidden; border: 1px solid var(--line); border-radius: 12px;
         box-shadow: 0 24px 60px rgba(20, 30, 40, .18); padding: 8px; }
   .dd-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 10px; border-bottom: 1px solid var(--line); }
   .dd-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .dd-quick { display: flex; gap: 6px; }
   .dd-quick button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--ink); }
   .dd-quick button:hover { background: var(--yellow); border-color: var(--yellow); }
-  .dd-body { max-height: min(62vh, 560px); overflow-y: auto; padding-top: 6px; }
+  .dd-body { max-height: min(62vh, 560px); overflow-y: auto; overflow-x: hidden; padding-top: 6px; }
   .dd-g { padding: 6px 4px 4px; }
   .dd-gh { display: flex; align-items: baseline; gap: 8px; padding: 6px 8px 4px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .dd-gh .n { font-weight: 600; letter-spacing: 0; text-transform: none; }
-  .dd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .dd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 8px; }
   @media (max-width: 560px) { .dd-grid { grid-template-columns: 1fr; } .dd { width: calc(100vw - 32px); left: -17px; } }
-  .dd-opt { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; border-radius: 8px; padding: 7px 10px; text-align: left; color: var(--ink);
+  .dd-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; border: 0; background: transparent; border-radius: 8px; padding: 7px 10px; text-align: left; color: var(--ink);
             font-weight: 600; font-size: 13.5px; line-height: 1.2; }
   .dd-opt:hover { background: var(--soft); }
   .dd-opt svg.ic { width: 26px; height: 26px; flex: none; fill: var(--yellow); stroke: #25292E; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
