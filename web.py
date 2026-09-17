@@ -202,6 +202,20 @@ def knockout_white(im: "Image.Image") -> "Image.Image":
     for y, x in zip(ys, xs):
         if any(0 <= y + dy < h and 0 <= x + dx < w and seen[y + dy, x + dx] for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
             a[y, x, 3] = 110
+    # studio shadow: low-saturation light pixels *connected to the background* become a translucent dark shadow
+    rgb = a[:, :, :3].astype(int); lum = rgb.mean(axis=2); sat = rgb.max(axis=2) - rgb.min(axis=2)
+    cand = ~seen & (sat < 48) & (lum > 90)
+    sh = np.zeros((h, w), bool); q = deque()
+    ys, xs = np.where(seen)
+    for y, x in zip(ys, xs):
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and cand[ny, nx] and not sh[ny, nx]: sh[ny, nx] = True; q.append((ny, nx))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and cand[ny, nx] and not sh[ny, nx]: sh[ny, nx] = True; q.append((ny, nx))
+    alpha = np.clip((255 - lum) * 1.6, 0, 200).astype(np.uint8)
+    a[sh, 3] = alpha[sh]; a[sh, 0] = 40; a[sh, 1] = 45; a[sh, 2] = 52
     out = Image.fromarray(a, "RGBA")
     return out.crop(out.getbbox() or (0, 0, w, h))
 
