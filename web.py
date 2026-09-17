@@ -44,6 +44,8 @@ TEMPLATE = ROOT / "templates" / "index.html"
 INDEX = ROOT / "web" / "index.html"
 SITEMAP = ROOT / "web" / "sitemap.xml"
 ATLAS = ROOT / "web" / "atlas.webp"
+HQ_DIR = ROOT / "web" / "hq"      # 256 px per-image files for the large tiles (loaded lazily, only the few shown)
+HQ_SIZE = 256
 IMG_CACHE = ROOT / "data" / "images"
 TILE, COLS = 160, 40  # atlas tiles; sources are 65 px, super-resolved 4× (Real-ESRGAN) then downscaled → crisp on retina
 HQ_CACHE = ROOT / "data" / "images_hq"
@@ -121,8 +123,30 @@ def upscale_images(files: dict[str, Path], enabled: bool) -> dict[str, Path]:
     return out
 
 
-def build_atlas(urls: list[str], super_res: bool = True) -> dict[str, int]:
-    """Pack every thumbnail into web/atlas.webp; return url -> tile index."""
+def write_hq_files(files: dict[str, Path], ordered: list[str]) -> list[str]:
+    """One 256 px WebP per image in web/hq/<stem>.webp (stable names → little git churn); prune stale ones."""
+    HQ_DIR.mkdir(parents=True, exist_ok=True)
+    names, keep = [], set()
+    for u in ordered:
+        stem = Path(u.rsplit("/", 1)[-1]).stem
+        names.append(stem); keep.add(stem + ".webp")
+        out = HQ_DIR / (stem + ".webp")
+        if out.exists() and out.stat().st_mtime >= files[u].stat().st_mtime:
+            continue
+        try:
+            im = Image.open(files[u]).convert("RGBA"); bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im)
+            bg.convert("RGB").resize((HQ_SIZE, HQ_SIZE), Image.LANCZOS).save(out, "WEBP", quality=82, method=4)
+        except Exception as e:
+            log.debug("hq failed %s: %s", u, e)
+    for f in HQ_DIR.glob("*.webp"):
+        if f.name not in keep:
+            f.unlink()
+    log.info("hq files: %d in %s", len(keep), HQ_DIR.name)
+    return names
+
+
+def build_atlas(urls: list[str], super_res: bool = True) -> tuple[dict[str, int], list[str]]:
+    """Pack every thumbnail into web/atlas.webp; return (url -> tile index, tile index -> hq name)."""
     files = upscale_images(fetch_images(urls), super_res)
     ordered = [u for u in urls if u in files]
     rows = max(1, math.ceil(len(ordered) / COLS))
@@ -141,7 +165,7 @@ def build_atlas(urls: list[str], super_res: bool = True) -> dict[str, int]:
         index[u] = i
     sheet.save(ATLAS, "WEBP", quality=78, method=4)
     log.info("atlas: %d tiles, %s bytes", len(index), f"{ATLAS.stat().st_size:,}")
-    return index
+    return index, write_hq_files(files, ordered)
 
 
 def load_site() -> dict:
@@ -181,9 +205,9 @@ def export(snapshot: date) -> Path:
     df = load_deals(snapshot).sort(["category", "unit_price"], nulls_last=True)
     start, end = flyer_week(df)
     if site.get("product_images", True):
-        atlas = build_atlas(df["image_url"].drop_nulls().unique().sort().to_list(), site.get("super_resolution", True))
+        atlas, hq_names = build_atlas(df["image_url"].drop_nulls().unique().sort().to_list(), site.get("super_resolution", True))
     else:
-        atlas = {}
+        atlas, hq_names = {}, []
         ATLAS.unlink(missing_ok=True)
     flyers = {r["store"]: r["flyer_url"] for r in
               df.select("store", "flyer_url").drop_nulls().unique(subset=["store"]).iter_rows(named=True)}
@@ -212,7 +236,7 @@ def export(snapshot: date) -> Path:
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "week": [start.isoformat() if start else None, end.isoformat() if end else None],
         "non_food": NON_FOOD,
-        "atlas": {"file": ATLAS.name, "tile": TILE, "cols": COLS, "count": len(atlas)} if atlas else None,
+        "atlas": {"file": ATLAS.name, "tile": TILE, "cols": COLS, "count": len(atlas), "hq": HQ_DIR.name, "hq_size": HQ_SIZE, "names": hq_names} if atlas else None,
         "flyers": flyers,
         "logos": logos,
         "site": {"name": site.get("name"), "url": site.get("url"), "plan_api": site.get("plan_api", ""),

@@ -33,9 +33,10 @@ most exposed part); prices themselves are facts. The footer links to every retai
 - **Sponsor** — "Présenté par Gestion Velora" lives in the sticky store bar (always visible while
   scrolling and when you click a store), in a strip mid-page, in the cart drawer, the footer and JSON-LD.
 - **Photos** — the source only serves 65 × 65 px images; `web.py` super-resolves them 4× with
-  Real-ESRGAN general-v3 (spandrel + torch CPU, ~0.03 s/image, cached in `data/images_hq/`) and packs
-  160 px tiles into `web/atlas.webp` so cards downscale. `super_resolution = false` → plain Lanczos;
-  `product_images = false` → no photos.
+  Real-ESRGAN general-v3 (spandrel + torch CPU, ~0.03 s/image, cached in `data/images_hq/`), packs
+  160 px tiles into `web/atlas.webp` for the product grid, and writes one 256 px file per image in
+  `web/hq/` for the large tiles (only the few on screen are fetched). `super_resolution = false` →
+  plain Lanczos; `product_images = false` → no photos.
 - **Install in your own assistant** — `curl -fsSL <site>/install.sh | sh` installs the `panier` skill
   for Claude Code and Codex (`~/.claude/skills/panier`, `~/.codex/skills/panier`); it reads the site's
   `deals.js`, plans, and reports the chosen items.
