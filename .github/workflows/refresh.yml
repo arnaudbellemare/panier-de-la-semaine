@@ -34,7 +34,7 @@ jobs:
       - name: Scrape supermarches.ca
         run: uv run --script scrape.py
 
-      - name: Build site (web/: deals.js, atlas sheets, hq/, pages, GEO files)
+      - name: Build site (deals.js, atlas sheets, hq, pages, GEO files)
         run: uv run --script web.py --no-refresh
 
       - name: Commit snapshot and site data
