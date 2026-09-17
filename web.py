@@ -240,7 +240,7 @@ def export(snapshot: date) -> Path:
         "flyers": flyers,
         "logos": logos,
         "site": {"name": site.get("name"), "url": site.get("url"), "plan_api": site.get("plan_api", ""),
-                 "telemetry_api": site.get("telemetry_api", ""),
+                 "telemetry_api": site.get("telemetry_api", ""), "cart_api": site.get("cart_api", ""),
                  "sponsor": site.get("sponsor", {}), "source": site.get("source", {})},
         "household": {k: hh.get(k) for k in
                       ("people", "budget", "meals", "diet", "avoid", "likes", "staples", "stores")},

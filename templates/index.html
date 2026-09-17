@@ -278,6 +278,24 @@
   .dr-rest.over { color: #B23A2A; }
   .dr-act { display: flex; gap: 8px; }
   .dr-act .btn { flex: 1; justify-content: center; }
+  .sync { border-top: 1px dashed var(--line); padding-top: 12px; font-size: 13px; }
+  .sync p { margin: 4px 0 10px; color: var(--muted); }
+  .sync-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: var(--ink); }
+  .sync-st { font-size: 11.5px; color: var(--green); font-weight: 700; }
+  .sync-st.err { color: #B23A2A; }
+  .sync-act { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sync-form { display: flex; gap: 8px; margin-top: 10px; }
+  .sync-form input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font-weight: 600; text-transform: uppercase; }
+  .sync-form input[type="email"] { text-transform: none; }
+  .sync-key { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .sync-key span { color: var(--muted); }
+  .sync-key b { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: .04em; background: var(--soft); padding: 6px 10px; border-radius: 6px; }
+  .sync-key .btn { height: 34px; padding: 0 12px; margin-left: auto; }
+  .sync-qr { display: flex; gap: 14px; align-items: flex-start; }
+  .sync-qr #sync-qrbox { flex: none; width: 112px; height: 112px; background: #fff; padding: 4px; border: 1px solid var(--line); border-radius: 6px; }
+  .sync-qr #sync-qrbox img, .sync-qr #sync-qrbox canvas { width: 104px !important; height: 104px !important; }
+  .sync-qr a { font-size: 12px; word-break: break-all; color: var(--slate); }
+  #sync-forget { margin-top: 10px; }
   @media (max-width: 720px) { .dr-h, .dr-b, .dr-f { padding-inline: 16px; } }
 
   .sponsor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: 30px 36px; border-radius: 8px;
@@ -560,10 +578,26 @@
     <div class="dr-tot"><span>Total</span><b id="dr-total">0 $</b></div>
     <div class="dr-rest" id="dr-rest"></div>
     <div class="dr-act"><button class="btn" id="dr-copy" type="button">Copier la liste</button><button class="btn flat" id="dr-clear" type="button">Vider</button></div>
+    <div class="sync" id="sync" hidden>
+      <div class="sync-h"><b>Retrouver ce panier à l'épicerie</b><span class="sync-st" id="sync-st"></span></div>
+      <div id="sync-off">
+        <p>Garde ton panier sur ton téléphone ou un autre appareil, sans compte.</p>
+        <div class="sync-act"><button class="btn" id="sync-new" type="button">Créer ma clé de panier</button>
+          <button class="btn flat" id="sync-have" type="button">J'ai déjà une clé</button></div>
+        <form class="sync-form" id="sync-form" hidden><input id="sync-key" placeholder="PANIER-XXXX-XXXX" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Retrouver</button></form>
+      </div>
+      <div id="sync-on" hidden>
+        <div class="sync-key"><span>Ta clé</span><b id="sync-code"></b><button class="btn flat" id="sync-copy" type="button">Copier</button></div>
+        <div class="sync-qr"><div id="sync-qrbox"></div><div><p>Scanne ce code avec ton téléphone, ou ouvre le lien :</p><a id="sync-link" href="#" target="_blank" rel="noopener"></a>
+          <form class="sync-form" id="sync-mail" hidden><input id="sync-email" type="email" placeholder="ton@courriel.com" autocomplete="email"><button class="btn" type="submit">M'envoyer le lien</button></form></div></div>
+        <button class="lnk" id="sync-forget" type="button">Oublier cette clé sur cet appareil</button>
+      </div>
+    </div>
     <a class="spon" href="{{sponsor_url}}" target="_blank" rel="noopener"><img src="{{sponsor_logo}}" alt="" width="44" height="44"><span><small>Commandité par</small><b>{{sponsor_name}}</b></span></a>
   </div>
 </aside>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="deals.js"></script>
 <script type="module">
 import { buildPrompt, catRank } from "./planner.js";
@@ -639,12 +673,17 @@ import { buildPrompt, catRank } from "./planner.js";
     stores: new Set(Array.isArray(mem.stores) ? mem.stores.filter(s => stores.includes(s)) : stores),
     cats: new Set(Array.isArray(mem.cats) ? mem.cats.filter(c => cats.includes(c)) : FOOD),
     fav: new Set(Array.isArray(mem.fav) ? mem.fav.filter(i => byId.has(i)) : []),
-    cart: new Map(Array.isArray(mem.cart) ? mem.cart.filter(([i, q]) => byId.has(i) && q > 0) : []),
+    cart: new Map(Array.isArray(mem.cart) ? mem.cart.filter(([i, q]) => q > 0) : []),
+    snap: mem.snap || {},   // id → {desc, brand, fmt, store, unit, unit_price, raw} for items no longer in this week's flyer
+    key: mem.key || null, synced: mem.synced || 0,
     favOnly: false, q: '', sort: 'price', open: new Set(),
     lang: mem.lang || ((navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en'),
   };
   if (!S.stores.size) stores.forEach(s => S.stores.add(s));
-  const remember = () => { try { localStorage.setItem('panier.v4', JSON.stringify({ stores: [...S.stores], cats: [...S.cats], fav: [...S.fav], cart: [...S.cart], lang: S.lang })); } catch (e) {} };
+  const remember = () => { try { localStorage.setItem('panier.v4', JSON.stringify({ stores: [...S.stores], cats: [...S.cats], fav: [...S.fav], cart: [...S.cart], snap: S.snap, lang: S.lang, key: S.key, synced: S.synced })); } catch (e) {} };
+  // a cart line's product: this week's deal, or the snapshot we kept when it was added
+  const item = id => byId.get(id) || (S.snap[id] ? { id, ...S.snap[id], img: null, expired: true } : null);
+  for (const id of [...S.cart.keys()]) if (!item(id)) S.cart.delete(id);
   const refresh = () => { renderStores(); renderCats(); renderPicks(); renderList(); renderBest(); syncAisleSelect(); remember(); };
 
   // ---------- stores bar ----------
@@ -715,18 +754,22 @@ import { buildPrompt, catRank } from "./planner.js";
     }
   }
 
+  async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { $('note').textContent = 'Copie impossible ici — sélectionne le texte à la main.'; } }
+
   // ---------- cart ----------
   const cartQty = id => S.cart.get(id) || 0;
-  const cartTotal = () => [...S.cart].reduce((t, [id, q]) => t + unitCost(byId.get(id)) * q, 0);
+  const cartTotal = () => [...S.cart].reduce((t, [id, q]) => t + unitCost(item(id)) * q, 0);
   function ctlHTML(d) {
     const q = cartQty(d.id);
     return q ? `<div class="step"><button type="button" data-dec="${d.id}" aria-label="Moins">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}" aria-label="Plus">+</button></div>`
              : `<button class="add" type="button" data-add="${d.id}">+ Panier</button>`;
   }
-  function setCart(id, q) {
-    const d = byId.get(id); if (!d) return;
+  function setCart(id, q, quiet) {
+    const d = item(id); if (!d) return;
     q = Math.max(0, Math.round(q * 2) / 2);
-    q > 0 ? S.cart.set(id, q) : S.cart.delete(id);
+    if (q > 0) { S.cart.set(id, q); if (byId.has(id)) S.snap[id] = { desc: d.desc, brand: d.brand, fmt: d.fmt, store: d.store, unit: d.unit, qty: d.qty, unit_price: d.unit_price, raw: d.raw }; }
+    else { S.cart.delete(id); delete S.snap[id]; }
+    if (!quiet) { S.synced = Date.now(); syncPush(); }
     for (const el of document.querySelectorAll(`.deal[data-id="${id}"]`)) { el.classList.toggle('in-cart', q > 0); el.querySelector('.cartctl').innerHTML = ctlHTML(d); }
     renderCart(); remember();
   }
@@ -740,13 +783,13 @@ import { buildPrompt, catRank } from "./planner.js";
     const body = $('dr-body'); body.textContent = '';
     if (!S.cart.size) { body.innerHTML = '<p class="dr-empty">Ton panier est vide.<br>Clique « + Panier » sur un spécial, ou « Planifier la semaine ».</p>'; return; }
     const groups = new Map();
-    for (const [id, q] of S.cart) { const d = byId.get(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
+    for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       const sub = rows.reduce((t, [d, q]) => t + unitCost(d) * q, 0);
       const h = document.createElement('div'); h.className = 'dr-store'; h.innerHTML = `<span>${slogo(store)}${esc(store)}</span><span>${money(sub)}</span>`; body.append(h);
       for (const [d, q] of rows) {
         const row = document.createElement('div'); row.className = 'dr-row';
-        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${money(unitCost(d))}/${unitLabel(d)}</div></div>
+        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${money(unitCost(d))}/${unitLabel(d)}${d.expired ? ' · <em>circulaire passée</em>' : ''}</div></div>
           <div><div class="step"><button type="button" data-dec="${d.id}">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}">+</button></div><div class="pr">${money(unitCost(d) * q)}</div></div>`;
         body.append(row);
       }
@@ -755,7 +798,7 @@ import { buildPrompt, catRank } from "./planner.js";
   function cartText() {
     const lines = [`Ma liste d'épicerie — ${SITE.name || 'Panier de la semaine'} (${D.snapshot})`];
     const groups = new Map();
-    for (const [id, q] of S.cart) { const d = byId.get(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
+    for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       lines.push('', store.toUpperCase());
       for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} — ${q} ${unitLabel(d)} × ${money(unitCost(d))} = ${money(unitCost(d) * q)}`);
@@ -767,13 +810,76 @@ import { buildPrompt, catRank } from "./planner.js";
   const closeCart = () => { $('ov').hidden = true; $('drawer').hidden = true; };
   $('ico-cart').onclick = openCart; $('dr-close').onclick = closeCart; $('ov').onclick = closeCart;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
-  $('dr-clear').onclick = () => { for (const id of [...S.cart.keys()]) setCart(id, 0); };
+  $('dr-clear').onclick = () => { for (const id of [...S.cart.keys()]) setCart(id, 0, true); S.synced = Date.now(); renderCart(); remember(); syncPush(); };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-add],[data-inc],[data-dec]'); if (!b) return;
     if (b.dataset.add) { const d = byId.get(Number(b.dataset.add)); setCart(d.id, cartQty(d.id) + (Number(b.dataset.qty) || (d.unit === 'ch' && d.qty > 1 ? d.qty : 1))); }
     else if (b.dataset.inc) { const id = Number(b.dataset.inc); setCart(id, cartQty(id) + 1); }
     else if (b.dataset.dec) { const id = Number(b.dataset.dec); setCart(id, cartQty(id) - 1); }
   });
+
+  // ---------- cart sync: a key (PANIER-XXXX-XXXX) stored server-side, remembered per device, QR / link / email to move it ----------
+  const CART_API = SITE.cart_api || '';
+  let syncCaps = null, pushTimer = null;
+  const st = (msg, err) => { const e = $('sync-st'); e.textContent = msg || ''; e.classList.toggle('err', !!err); };
+  const api = (body) => fetch(CART_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const payload = () => ({ cart: [...S.cart].map(([id, q]) => [id, q]), fav: [...S.fav], budget: Number($('budget').value) || null, people: Number($('people').value) || null, updated: S.synced });
+  function syncPush() {
+    if (!S.key || !syncCaps?.enabled) { remember(); return; }
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(async () => {
+      try { const r = await api({ action: 'put', key: S.key, ...payload() }); st(r.ok ? 'Synchronisé ✓' : 'Non synchronisé', !r.ok); }
+      catch { st('Hors ligne — sera resynchronisé', true); }
+      remember();
+    }, 800);
+  }
+  async function syncPull(key, { adopt } = {}) {
+    try {
+      const r = await api({ action: 'get', key });
+      if (r.status === 404) { if (adopt) { S.key = key; S.synced = Date.now(); syncPush(); renderSync(); return true; } st('Clé introuvable', true); return false; }
+      if (!r.ok) { st('Erreur de synchronisation', true); return false; }
+      const rec = await r.json();
+      if (adopt || (rec.updated || 0) >= (S.synced || 0)) {   // server copy is newer (or this device just adopted the key)
+        S.cart = new Map((rec.cart || []).filter(([id, q]) => q > 0));
+        S.fav = new Set(rec.fav || []); S.synced = rec.updated || Date.now();
+        for (const id of [...S.cart.keys()]) if (!item(id)) S.cart.delete(id);
+        for (const id of S.cart.keys()) { const d = byId.get(id); if (d) S.snap[id] = { desc: d.desc, brand: d.brand, fmt: d.fmt, store: d.store, unit: d.unit, qty: d.qty, unit_price: d.unit_price, raw: d.raw }; }
+        if (rec.budget) $('budget').value = rec.budget; if (rec.people) $('people').value = rec.people;
+      } else syncPush();                                          // local copy is newer → push it
+      S.key = key; remember(); renderCart(); renderList(); renderSync(); st('Synchronisé ✓'); return true;
+    } catch { st('Hors ligne', true); return false; }
+  }
+  function renderSync() {
+    const box = $('sync'); if (!syncCaps?.enabled) { box.hidden = true; return; }
+    box.hidden = false; $('sync-off').hidden = !!S.key; $('sync-on').hidden = !S.key;
+    if (!S.key) return;
+    const link = `${location.origin}${location.pathname}#k=${S.key}`;
+    $('sync-code').textContent = S.key; $('sync-link').textContent = link; $('sync-link').href = link;
+    $('sync-mail').hidden = !syncCaps.email;
+    const q = $('sync-qrbox'); q.textContent = '';
+    if (window.QRCode) new QRCode(q, { text: link, width: 104, height: 104, correctLevel: QRCode.CorrectLevel.M });
+  }
+  $('sync-new').onclick = async () => {
+    try { const r = await api({ action: 'new' }); const { key } = await r.json(); S.key = key; S.synced = Date.now(); remember(); renderSync(); syncPush(); }
+    catch { st('Impossible de créer une clé pour le moment', true); }
+  };
+  $('sync-have').onclick = () => { $('sync-form').hidden = !$('sync-form').hidden; $('sync-key').focus(); };
+  $('sync-form').onsubmit = e => { e.preventDefault(); const k = $('sync-key').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^PANIER[A-Z2-9]{8}$/.test(k)) syncPull(`PANIER-${k.slice(6, 10)}-${k.slice(10)}`, { adopt: true }); else st('Format : PANIER-XXXX-XXXX', true); };
+  $('sync-copy').onclick = e => copyText(S.key, e.currentTarget);
+  $('sync-forget').onclick = () => { S.key = null; remember(); renderSync(); st(''); };
+  $('sync-mail').onsubmit = async e => {
+    e.preventDefault(); const email = $('sync-email').value.trim();
+    try { const r = await api({ action: 'email', key: S.key, email }); st(r.ok ? 'Courriel envoyé ✓' : r.status === 429 ? 'Trop de courriels — réessaie plus tard' : 'Envoi impossible', !r.ok); }
+    catch { st('Hors ligne', true); }
+  };
+  (async () => {
+    if (!CART_API) return;
+    try { syncCaps = await fetch(CART_API).then(r => r.json()); } catch { syncCaps = null; }
+    const m = location.hash.match(/[#&]k=(PANIER-?[A-Z2-9]{4}-?[A-Z2-9]{4})/i);
+    if (m && syncCaps?.enabled) { history.replaceState(null, '', location.pathname + location.search); await syncPull(m[1].toUpperCase().replace(/^PANIER-?([A-Z2-9]{4})-?([A-Z2-9]{4})$/, 'PANIER-$1-$2'), { adopt: true }); openCart(); }
+    else if (S.key && syncCaps?.enabled) syncPull(S.key);
+    renderSync();
+  })();
 
   // ---------- products ----------
   const SHOW = 10;
@@ -851,7 +957,8 @@ import { buildPrompt, catRank } from "./planner.js";
   const H = D.household || {};
   $('budget').value = H.budget ?? 100; $('people').value = H.people ?? 1; $('meals').value = H.meals || '7 soupers';
   $('notes').value = [H.diet, ...(H.avoid || []).map(a => 'sans ' + a), ...(H.likes || [])].filter(Boolean).join(' · ');
-  $('budget').oninput = renderCart;
+  $('budget').oninput = () => { renderCart(); S.synced = Date.now(); syncPush(); };
+  $('people').oninput = () => { S.synced = Date.now(); syncPush(); };
   $('opt-toggle').onclick = () => { const o = $('opts'); o.hidden = !o.hidden; $('opt-toggle').setAttribute('aria-expanded', String(!o.hidden)); };
   const setLang = l => { S.lang = l; $('lang-fr').setAttribute('aria-pressed', String(l === 'fr')); $('lang-en').setAttribute('aria-pressed', String(l === 'en')); remember(); };
   $('lang-fr').onclick = () => setLang('fr'); $('lang-en').onclick = () => setLang('en'); setLang(S.lang);
@@ -860,8 +967,6 @@ import { buildPrompt, catRank } from "./planner.js";
     meals: $('meals').value.trim(), notes: $('notes').value.trim(), stores: [...S.stores], lang: S.lang,
     favorites: [...new Set([...S.fav, ...S.cart.keys()])],
   });
-
-  const copyText = async (t, btn) => { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { $('note').textContent = 'Copie impossible ici — sélectionne le texte à la main.'; } };
 
   // ---------- anonymous telemetry: what people plan (no cookie, no account; DNT respected) ----------
   const track = (kind, extra) => {

@@ -17,7 +17,10 @@ PLAN_DAILY_CAP = "300"
 # id = "…"
 # preview_id = "…"
 
-# Secret (never in this file):  npx wrangler pages secret put ANTHROPIC_API_KEY
+# Secrets (never in this file):
+#   npx wrangler pages secret put ANTHROPIC_API_KEY     Claude menu
+#   npx wrangler pages secret put RESEND_API_KEY        optional: "m'envoyer le lien de mon panier" (resend.com)
+# MAIL_FROM = "Panier de la semaine <panier@gestionvelora.com>"   (var; domain must be verified in Resend)
 
 # Telemetry store (what people plan each week). Create once:
 #   npx wrangler d1 create panier            → paste database_id

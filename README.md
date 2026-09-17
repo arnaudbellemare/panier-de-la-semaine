@@ -25,6 +25,12 @@ most exposed part); prices themselves are facts. The footer links to every retai
 - **Spéciaux** — every deal, grouped by aisle, with product photos, store tag, price and $/100 g;
   ♥ to like, **+ Panier** to add (quantities in lb / units), a cart drawer with per-store subtotals and
   "il te reste X $" against the budget, copy-as-text.
+- **Cart that follows you** — *Retrouver ce panier à l'épicerie* in the cart drawer creates a key
+  (`PANIER-XXXX-XXXX`) stored in Cloudflare KV for 180 days; the device remembers it and syncs every
+  change. On the phone: scan the QR, open the link (`/#k=…`), type the key, or — with
+  `RESEND_API_KEY` + `MAIL_FROM` set — get the link by email. No account, no password; the key is the
+  credential. Cart lines keep a snapshot of the product so they survive Thursday's flyer change
+  (shown as *circulaire passée*).
 - **Planifier la semaine** (no AI, instant) — fills the budget with the best-value deals across
   protein / produce / dairy / pantry / bakery / frozen, one item per family, realistic package sizes,
   then proposes 7 dinners from a dish table and a per-store list; *Tout ajouter au panier*.
@@ -67,6 +73,7 @@ npx wrangler d1 execute panier --remote --command "SELECT desc, store, count(*) 
 | `skills/panier/` | the installable skill (`SKILL.md` + dependency-free `panier.py`) |
 | `functions/api/plan.js` | Pages Function: `GET` health, `POST` streams a menu from Claude |
 | `functions/api/telemetry.js` | Pages Function: anonymous plan records → D1 |
+| `functions/api/cart.js` | Pages Function: cart sync by key (KV), optional magic-link email via Resend |
 | `functions/_lib/data.js` | shared: cached `deals.js` loader, IP hashing, KV rate counter |
 | `schema.sql` | D1 tables |
 | `wrangler.toml`, `package.json` | Pages config, `@anthropic-ai/sdk` + wrangler |
@@ -90,7 +97,9 @@ npx wrangler d1 execute panier --remote --command "SELECT desc, store, count(*) 
    - *Variables and Secrets*: add secret `ANTHROPIC_API_KEY` (from console.anthropic.com).
      Optional vars: `PLAN_MODEL` (default `claude-opus-5`), `PLAN_EFFORT` (`medium`),
      `PLAN_PER_IP_HOURLY` (`5`), `PLAN_DAILY_CAP` (`300`).
-   - *Bindings → KV namespace*: create `PLAN_KV` and bind it (rate limits are skipped without it).
+   - *Bindings → KV namespace*: create `PLAN_KV` and bind it (rate limits and **cart sync** need it).
+   - Optional: secret `RESEND_API_KEY` + var `MAIL_FROM` (a sender on a domain verified at resend.com)
+     to enable "m'envoyer le lien de mon panier".
    - *Bindings → D1*: `npx wrangler d1 create panier`, apply `schema.sql` (see Telemetry), bind as `DB`.
    - *Custom domains*: add `panier.gestionvelora.com` (Cloudflare adds the CNAME if the zone is there;
      otherwise create `CNAME panier → <project>.pages.dev` at your DNS host).
