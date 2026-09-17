@@ -299,7 +299,7 @@
       <span><small>Commandité par</small><b>Gestion Velora</b></span>
     </a>
     <form class="search" id="search-form" toolname="search_deals" tooldescription="Rechercher un produit ou une marque parmi les spéciaux de la semaine">
-      <button class="dd-btn" id="aisle-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="aisle-dd"><span id="aisle-label">Bouffe</span><svg class="i"><use href="#i-chevron-down"/></svg></button>
+      <button class="dd-btn" id="aisle-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="aisle-dd"><span id="aisle-label">Bouffe</span><svg class="i"><use href="/icons.svg#i-chevron-down"/></svg></button>
       <div class="dd" id="aisle-dd" role="listbox" aria-multiselectable="true" aria-label="Rayons" hidden>
         <div class="dd-top">
           <span class="dd-title">Rayons</span>
@@ -309,16 +309,16 @@
       </div>
       <span class="sep"></span>
       <input id="q" type="search" placeholder="Je cherche…" autocomplete="off">
-      <button class="go" type="submit" aria-label="Chercher"><svg class="i"><use href="#i-search"/></svg></button>
+      <button class="go" type="submit" aria-label="Chercher"><svg class="i"><use href="/icons.svg#i-search"/></svg></button>
     </form>
     <div class="phone"><b id="week-b"></b><small id="updated">Circulaires de la semaine</small></div>
     <div class="icons">
       <a class="lang-sw" href="https://www.rabaisepicerie.com/en/" hreflang="en" lang="en" title="English version">EN</a>
       <button class="ico" id="ico-fav" type="button" title="Mes favoris" aria-pressed="false">
-        <span class="ic"><svg class="i"><use href="#i-heart"/></svg><span class="badge" id="n-fav">0</span></span>
+        <span class="ic"><svg class="i"><use href="/icons.svg#i-heart"/></svg><span class="badge" id="n-fav">0</span></span>
       </button>
       <button class="ico" id="ico-cart" type="button" title="Ma liste" aria-haspopup="dialog">
-        <span class="ic"><svg class="i"><use href="#i-shopping-cart"/></svg><span class="badge" id="n-cart">0</span></span>
+        <span class="ic"><svg class="i"><use href="/icons.svg#i-shopping-cart"/></svg><span class="badge" id="n-cart">0</span></span>
         <span class="txt"><small>Ma liste</small><b id="cart-top">0 $</b></span>
       </button>
     </div>
@@ -338,9 +338,9 @@
           <div class="qf money"><label for="budget">Budget</label><input id="budget" type="number" min="10" step="5" inputmode="decimal"></div>
           <div class="qf"><label for="people">Personnes</label><input id="people" type="number" min="1" max="12" step="1" style="width:88px"></div>
           <button class="btn" id="go" type="button" toolname="plan_week" tooldescription="Remplir un panier équilibré avec les meilleurs spéciaux pour le budget et le nombre de personnes indiqués">Planifier la semaine</button>
-          <button class="btn flat" id="go-ai" type="button" hidden><svg class="i"><use href="#i-chef-hat"/></svg> Menu détaillé par Claude</button>
+          <button class="btn flat" id="go-ai" type="button" hidden><svg class="i"><use href="/icons.svg#i-chef-hat"/></svg> Menu détaillé par Claude</button>
         </div>
-        <button class="optlink" id="opt-toggle" type="button" aria-expanded="false">Repas, diète, envies <svg class="i"><use href="#i-chevron-down"/></svg></button>
+        <button class="optlink" id="opt-toggle" type="button" aria-expanded="false">Repas, diète, envies <svg class="i"><use href="/icons.svg#i-chevron-down"/></svg></button>
         <div class="opts" id="opts" hidden>
           <div class="full"><label for="meals">Repas couverts</label><input id="meals" type="text"></div>
           <div class="full"><label for="notes">Diète, à éviter, envies</label><textarea id="notes" placeholder="ex. sans porc · envie de tacos · végé 3 soirs"></textarea></div>
@@ -365,10 +365,10 @@
       <h2 id="plan-title">Panier suggéré</h2>
       <span class="sent" id="sent"></span>
       <div class="arrows" style="gap:10px">
-        <button class="btn" id="add-all" type="button" hidden><svg class="i"><use href="#i-shopping-cart"/></svg> Tout ajouter à ma liste</button>
-        <button class="btn dark" id="stop" type="button" hidden><svg class="i"><use href="#i-square"/></svg> Arrêter</button>
-        <button class="btn" id="again" type="button" hidden><svg class="i"><use href="#i-refresh-cw"/></svg> Autre menu</button>
-        <button class="btn flat" id="copy" type="button" hidden><svg class="i"><use href="#i-copy"/></svg> Copier</button>
+        <button class="btn" id="add-all" type="button" hidden><svg class="i"><use href="/icons.svg#i-shopping-cart"/></svg> Tout ajouter à ma liste</button>
+        <button class="btn dark" id="stop" type="button" hidden><svg class="i"><use href="/icons.svg#i-square"/></svg> Arrêter</button>
+        <button class="btn" id="again" type="button" hidden><svg class="i"><use href="/icons.svg#i-refresh-cw"/></svg> Autre menu</button>
+        <button class="btn flat" id="copy" type="button" hidden><svg class="i"><use href="/icons.svg#i-copy"/></svg> Copier</button>
       </div>
     </div>
     <div class="plan" id="plan"></div>
@@ -377,11 +377,11 @@
   <section class="sec pad">
     <div class="sec-h">
       <h2 id="rayons">Rayons</h2>
-      <button class="lnk" id="cats-food" type="button">Tous les rayons <svg class="i"><use href="#i-chevron-right"/></svg></button>
+      <button class="lnk" id="cats-food" type="button">Tous les rayons <svg class="i"><use href="/icons.svg#i-chevron-right"/></svg></button>
       <button class="lnk" id="cats-all" type="button">Inclure la maison</button>
       <div class="arrows">
-        <button class="arrow" id="cats-prev" type="button" aria-label="Précédent"><svg class="i"><use href="#i-chevron-left"/></svg></button>
-        <button class="arrow on" id="cats-next" type="button" aria-label="Suivant"><svg class="i"><use href="#i-chevron-right"/></svg></button>
+        <button class="arrow" id="cats-prev" type="button" aria-label="Précédent"><svg class="i"><use href="/icons.svg#i-chevron-left"/></svg></button>
+        <button class="arrow on" id="cats-next" type="button" aria-label="Suivant"><svg class="i"><use href="/icons.svg#i-chevron-right"/></svg></button>
       </div>
     </div>
     <div class="cats" id="cats"></div>
@@ -404,7 +404,7 @@
         <div class="sp-tag">Votre tranquillité. Notre affaire.</div>
         <div class="sp-blurb">Syndicat de copropriété et gestion locative à Montréal.</div>
       </div>
-      <span class="btn">Découvrir Gestion Velora <svg class="i"><use href="#i-chevron-right"/></svg></span>
+      <span class="btn">Découvrir Gestion Velora <svg class="i"><use href="/icons.svg#i-chevron-right"/></svg></span>
     </a>
   </section>
 
