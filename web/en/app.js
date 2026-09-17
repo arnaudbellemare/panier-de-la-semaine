@@ -4,6 +4,9 @@ import { buildPrompt, catRank } from "/planner.js";
   const $ = id => document.getElementById(id);
   if (!D) { $('list').innerHTML = '<p class="empty">deals.js manquant, relance web.py.</p>'; return; }
   const deals = D.deals.map(r => Object.fromEntries(D.columns.map((c, i) => [c, r[i]])));
+  const EN = window.EPICERIE_EN; if (EN) deals.forEach((d, i) => { d.desc_en = EN.desc[i] || null; d.note_en = EN.note[i] || null; });  // /en/ only
+  const pname = d => (LANG === 'en' && d.desc_en) || d.desc;   // display name; matching/planning logic stays on the French text
+  const pnote = d => (LANG === 'en' && d.note_en) || d.note || '';
   const byId = new Map(deals.map(d => [d.id, d]));
   const A = D.atlas || null;
   const SITE = D.site || {}, SP = SITE.sponsor || {};
@@ -174,7 +177,7 @@ import { buildPrompt, catRank } from "/planner.js";
     if (d.price != null) return [money(d.price), d.unit === 'ch' ? 'ch.' : '/' + d.unit];
     return [esc(rawPrice(d)), ''];
   }
-  const jumpTo = d => { $('q').value = d.desc; S.q = d.desc; S.favOnly = false; $('ico-fav').setAttribute('aria-pressed', 'false'); renderList(); $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const jumpTo = d => { $('q').value = pname(d); S.q = pname(d); S.favOnly = false; $('ico-fav').setAttribute('aria-pressed', 'false'); renderList(); $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   function renderPicks() {
     const box = $('picks'); box.textContent = '';
     for (const p of PICKS) {
@@ -182,7 +185,7 @@ import { buildPrompt, catRank } from "/planner.js";
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pick' + (d ? '' : ' empty');
       if (!d) { b.innerHTML = `<div><span class="k">${p.k}</span><div class="nm">Coche un magasin</div></div>`; box.append(b); continue; }
       const [pr, un] = priceBits(d);
-      b.innerHTML = `<div><span class="k">${p.k}</span><div class="nm">${esc(d.desc)}${d.brand ? ' · ' + esc(d.brand) : ''}</div>
+      b.innerHTML = `<div><span class="k">${p.k}</span><div class="nm">${esc(pname(d))}${d.brand ? ' · ' + esc(d.brand) : ''}</div>
         <div class="pr">${pr} <small>${un}</small></div><div class="st">${esc(d.store)} · ${money(d.p100)} / 100 ${d.p100u}</div></div>${thumb(d, 60, 'pthumb')}`;
       b.onclick = () => jumpTo(d);
       box.append(b);
@@ -202,7 +205,7 @@ import { buildPrompt, catRank } from "/planner.js";
   function setCart(id, q, quiet) {
     const d = item(id); if (!d) return;
     q = Math.max(0, Math.round(q));
-    if (q > 0) { S.cart.set(id, q); if (byId.has(id)) S.snap[id] = { desc: d.desc, brand: d.brand, fmt: d.fmt, store: d.store, cat: d.cat, unit: d.unit, qty: d.qty, price: d.price, unit_price: d.unit_price, raw: d.raw }; }
+    if (q > 0) { S.cart.set(id, q); if (byId.has(id)) S.snap[id] = { desc: d.desc, desc_en: d.desc_en, brand: d.brand, fmt: d.fmt, store: d.store, cat: d.cat, unit: d.unit, qty: d.qty, price: d.price, unit_price: d.unit_price, raw: d.raw }; }
     else { S.cart.delete(id); delete S.snap[id]; }
     if (!quiet) { S.synced = Date.now(); syncPush(); }
     for (const el of document.querySelectorAll(`.deal[data-id="${id}"]`)) { el.classList.toggle('in-cart', q > 0); el.querySelector('.cartctl').innerHTML = ctlHTML(d); }
@@ -224,7 +227,7 @@ import { buildPrompt, catRank } from "/planner.js";
       const h = document.createElement('div'); h.className = 'dr-store'; h.innerHTML = `<span>${slogo(store)}${esc(store)}</span><span>${money(sub)}</span>`; body.append(h);
       for (const [d, q] of rows) {
         const row = document.createElement('div'); row.className = 'dr-row';
-        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${esc(rawPrice(d))}${esc(weightHint(d))}${d.expired ? ' · <em>past flyer</em>' : ''}</div></div>
+        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(pname(d))}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${esc(rawPrice(d))}${esc(weightHint(d))}${d.expired ? ' · <em>past flyer</em>' : ''}</div></div>
           <div><div class="step"><button type="button" data-dec="${d.id}">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}">+</button></div><div class="pr">${money(lineCost(d, q))}</div></div>`;
         body.append(row);
       }
@@ -236,7 +239,7 @@ import { buildPrompt, catRank } from "/planner.js";
     for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       lines.push('', store.toUpperCase());
-      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)}${weightHint(d)} at ${rawPrice(d)} = ${money(lineCost(d, q))}`);
+      for (const [d, q] of rows) lines.push(`- ${pname(d)}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)}${weightHint(d)} at ${rawPrice(d)} = ${money(lineCost(d, q))}`);
     }
     lines.push('', `Total: ${money(cartTotal())}`);
     return lines.join('\n');
@@ -278,7 +281,7 @@ import { buildPrompt, catRank } from "/planner.js";
         S.cart = new Map((rec.cart || []).filter(([id, q]) => q > 0));
         S.fav = new Set(rec.fav || []); S.synced = rec.updated || Date.now();
         for (const id of [...S.cart.keys()]) if (!item(id)) S.cart.delete(id);
-        for (const id of S.cart.keys()) { const d = byId.get(id); if (d) S.snap[id] = { desc: d.desc, brand: d.brand, fmt: d.fmt, store: d.store, unit: d.unit, qty: d.qty, unit_price: d.unit_price, raw: d.raw }; }
+        for (const id of S.cart.keys()) { const d = byId.get(id); if (d) S.snap[id] = { desc: d.desc, desc_en: d.desc_en, brand: d.brand, fmt: d.fmt, store: d.store, unit: d.unit, qty: d.qty, unit_price: d.unit_price, raw: d.raw }; }
         if (rec.budget) $('budget').value = rec.budget; if (rec.people) $('people').value = rec.people;
       } else syncPush();                                          // local copy is newer → push it
       S.key = key; remember(); renderCart(); renderList(); renderSync(); st('Synced ✓'); return true;
@@ -320,11 +323,11 @@ import { buildPrompt, catRank } from "/planner.js";
   const SHOW = 10;
   function dealCard(d) {
     const sub = [d.brand, d.fmt].filter(Boolean).join(' · ');
-    const note = d.note && !/Voir variétés/i.test(d.note) ? `, ${d.note}` : '';
+    const note = d.note && !/Voir variétés/i.test(d.note) ? `, ${pnote(d)}` : '';
     const [pr, un] = priceBits(d);
     return `<div class="deal${cartQty(d.id) ? ' in-cart' : ''}" data-id="${d.id}">${thumb(d, 80, 'thumb')}
       <button class="fav" type="button" aria-label="Like" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="/icons.svg#i-heart"/></svg></button>
-      <span class="tag">${slogo(d.store)}${esc(d.store)}</span><div class="dn">${esc(d.desc)}</div><div class="ds">${esc(sub + note)}</div>
+      <span class="tag">${slogo(d.store)}${esc(d.store)}</span><div class="dn">${esc(pname(d))}</div><div class="ds">${esc(sub + note)}</div>
       <div class="dp"><b>${pr}</b><small>${un}</small></div>
       ${d.p100 != null ? `<div class="d100">${money(d.p100)} / 100 ${d.p100u}</div>` : ''}
       ${d.end && d.end !== wE ? `<div class="ends">Jusqu'au ${fmtDate(d.end)}</div>` : ''}
@@ -333,7 +336,7 @@ import { buildPrompt, catRank } from "/planner.js";
   function filtered() {
     const q = norm(S.q);
     const rows = deals.filter(d => (S.favOnly ? S.fav.has(d.id) : (S.stores.has(d.store) && S.cats.has(d.cat))) &&
-      (!q || norm(d.desc + ' ' + d.brand + ' ' + d.note).includes(q)));
+      (!q || norm(d.desc + ' ' + d.brand + ' ' + d.note + ' ' + (d.desc_en || '')).includes(q)));
     const by = {
       price: (a, b) => nz(a.unit_price) - nz(b.unit_price),
       p100: (a, b) => nz(a.p100) - nz(b.p100) || nz(a.unit_price) - nz(b.unit_price),
@@ -382,7 +385,7 @@ import { buildPrompt, catRank } from "/planner.js";
     if (!d) { $('best-price').textContent = '·'; $('best-name').textContent = 'Check a store'; $('best-store').textContent = ''; th.hidden = true; return; }
     const [pr, un] = priceBits(d);
     $('best-price').innerHTML = `${pr}<small> ${un}</small>`;
-    $('best-name').textContent = d.desc + (d.brand ? ` · ${d.brand}` : '');
+    $('best-name').textContent = pname(d) + (d.brand ? ` · ${d.brand}` : '');
     $('best-store').textContent = `${d.store} · ${money(d.p100)} / 100 ${d.p100u}` + (d.fmt ? ` · ${d.fmt}` : '');
     $('best-jump').onclick = () => jumpTo(d);
     if (A && d.img != null) { th.outerHTML = thumb(d, 150, 'pthumb').replace('class="pthumb', 'id="best-thumb" class="pthumb'); } else th.hidden = true;
@@ -509,7 +512,7 @@ import { buildPrompt, catRank } from "/planner.js";
       const dishes = p ? (DISHES.find(([re]) => re.test(p.d.desc)) || [null, ['Simple supper']])[1] : ['Pantry pasta'];
       const dish = dishes[Math.floor(i / Math.max(1, proteins.length)) % dishes.length];
       const side = produce.length ? produce[i % produce.length].d.desc : '';
-      meals.push({ day: DAYS[i % 7] + (i >= 7 ? ' (2)' : ''), dish, with: p ? `${p.d.desc} @ ${p.d.store}` : '', side });
+      meals.push({ day: DAYS[i % 7] + (i >= 7 ? ' (2)' : ''), dish, with: p ? `${pname(p.d)} @ ${p.d.store}` : '', side });
     }
     return { picks, total, meals, B, P };
   }
@@ -522,7 +525,7 @@ import { buildPrompt, catRank } from "/planner.js";
     for (const [store, rows] of [...groups].sort()) {
       const sub = rows.reduce((t, p) => t + p.cost, 0);
       h += `<div class="tbl"><table><thead><tr><th>${slogo(store)}${esc(store)}</th><th>Qty</th><th>Price</th><th></th></tr></thead><tbody>` +
-        rows.map(p => `<tr><td>${esc(p.d.desc)}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(rawPrice(p.d))}${esc(weightHint(p.d))}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Add</button></td></tr>`).join('') +
+        rows.map(p => `<tr><td>${esc(pname(p.d))}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(rawPrice(p.d))}${esc(weightHint(p.d))}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Add</button></td></tr>`).join('') +
         `</tbody><tfoot><tr><td colspan="2">Subtotal ${esc(store)}</td><td colspan="2">${money(sub)}</td></tr></tfoot></table></div>`;
     }
     h += `<p class="foot-note">Selection computed without AI from the best flyer prices per 100 g. Quantities are units or packages; for items sold by weight the cost assumes a typical package (weight shown). Staples (${(H.staples || []).slice(0, 6).join(', ')}…) are assumed to be on hand.</p>`;
