@@ -34,6 +34,9 @@ jobs:
       - name: Scrape supermarches.ca
         run: uv run --script scrape.py
 
+      - name: Translate new product names (offline opus-mt-fr-en, cached in data/translations)
+        run: uv run --script translate.py
+
       - name: Build site (deals.js, atlas sheets, hq, pages, GEO files)
         run: uv run --script web.py --no-refresh
 
@@ -43,7 +46,7 @@ jobs:
           # so a bot identity here would leave the live site stale (https://vercel.com/docs/git#deploying-private-git-repositories).
           git config user.name "panier-bot"
           git config user.email "70246751+arnaudbellemare@users.noreply.github.com"
-          git add data/deals web
+          git add data/deals data/translations web
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           git push

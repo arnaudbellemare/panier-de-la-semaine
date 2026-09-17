@@ -372,7 +372,7 @@ LANGS = {
     "fr": {"code": "fr-CA", "og_locale": "fr_CA", "path": "", "og_image": "og.png", "alt": "en", "alt_title": "English version"},
     "en": {"code": "en-CA", "og_locale": "en_CA", "path": "en/", "og_image": "og-en.png", "alt": "fr", "alt_title": "Version française"},
 }
-SITE_ASSETS = ("styles.css", "app.js", "deals.js", "planner.js", "hero-basket.webp", "logo-basket.webp", "sponsor-mark.webp")
+SITE_ASSETS = ("styles.css", "app.js", "deals.js", "deals-en.js", "planner.js", "hero-basket.webp", "logo-basket.webp", "sponsor-mark.webp")
 
 
 def absolutize(html: str, lang: str) -> str:
@@ -487,13 +487,16 @@ def export(snapshot: date) -> Path:
             old.unlink()
     flyers = {r["store"]: r["flyer_url"] for r in
               df.select("store", "flyer_url").drop_nulls().unique(subset=["store"]).iter_rows(named=True)}
-    rows = []
+    import translate as tr
+    en_cache = tr.load_cache()  # data/translations/fr-en.json, filled by translate.py in the daily job
+    rows, en_desc, en_note = [], [], []
     for r in df.iter_rows(named=True):
         p100 = per_100_value(r["unit_price"], r["unit"], r["format"], r["price_per_kg"])
         brand = r["brand"] if r["brand"] != "---" else ""
-        note = r["note"] or ""
-        if brand and note.startswith(brand):  # the sub-line usually repeats the brand
-            note = note[len(brand):].lstrip(" |")
+        note = tr.page_note(r["note"], r["brand"])
+        en_desc.append(en_cache.get((r["description"] or "").strip()))
+        segs = [(m, en_cache.get(t, t)) for m, t in tr.note_segments(note)]
+        en_note.append(" | ".join(m + t for m, t in segs) if any(en_cache.get(t) for _, t in tr.note_segments(note)) else None)
         rows.append([
             r["deal_id"], r["description"], note, brand,
             r["format"] if r["format"] != "---" else "", r["price_raw"], r["price"], r["qty"], r["unit"],
@@ -527,6 +530,9 @@ def export(snapshot: date) -> Path:
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.EPICERIE = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
+    # English product names, aligned with payload.deals; only the /en/ page loads it
+    (OUT.parent / "deals-en.js").write_text("window.EPICERIE_EN = " + json.dumps({"desc": en_desc, "note": en_note}, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    log.info("deals-en.js: %d / %d names translated", sum(1 for x in en_desc if x), len(en_desc))
     week = (start.isoformat() if start else None, end.isoformat() if end else None)
     mark, icons = brand_mark(site.get("url", ""))
     geo.PAGE_EXTRA = {"brand_mark": mark.replace('src="logo-basket.webp"', f'src="{site.get("url", "").rstrip("/")}/logo-basket.webp"'), "icons": icons}

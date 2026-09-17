@@ -215,6 +215,8 @@ EN: dict[str, str] = {
     '<p class="thinking">Claude réfléchit</p>': '<p class="thinking">Claude is thinking</p>',
     "`${p.n} spéciaux · ${p.stores.join(', ')}`": "`${p.n} deals · ${p.stores.join(', ')}`",
     "'Réponse coupée, réduis le nombre de magasins ou de repas.'": "'Answer cut short, reduce the number of stores or meals.'",
+    # ---- English product names (translate.py cache → web/deals-en.js), loaded by the English page only
+    '<script src="deals.js"></script>\n': '<script src="deals.js"></script>\n<script src="deals-en.js"></script>\n',
     # ---- sub-page template (templates/page.html)
     ">Accueil</a>": ">Home</a>",
     '<a class="brand" href="{{url}}/">': '<a class="brand" href="{{url}}/en/">',
