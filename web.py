@@ -91,6 +91,78 @@ def fetch_images(urls: list[str]) -> dict[str, Path]:
     return have
 
 
+MATCHES = ROOT / "data" / "image_matches.json"
+OFF_IMG = ROOT / "data" / "images_off"
+REAL_MARK = ROOT / "data" / "hq_real.json"
+OFF_PHOTOS = False  # set from site.toml → off_photos
+
+
+def clean_photo(path: Path) -> "Image.Image | None":
+    """A real product photo, if its background is uniform enough: knocked out (relative to the border colour),
+    cropped, padded to a square. Busy backgrounds return None so the storefront stays consistent."""
+    import numpy as np
+    from collections import deque
+    im = Image.open(path).convert("RGB")
+    if max(im.size) > 900:
+        im.thumbnail((900, 900), Image.LANCZOS)
+    a = np.array(im).astype(int); h, w = a.shape[:2]; m = max(4, int(min(h, w) * 0.05))
+    border = np.concatenate([a[:m].reshape(-1, 3), a[-m:].reshape(-1, 3), a[:, :m].reshape(-1, 3), a[:, -m:].reshape(-1, 3)])
+    med = np.median(border, axis=0)
+    if np.abs(border - med).mean() > 14 or med.mean() < 150:   # only studio-like shots: uniform light background
+        return None
+    close = (np.abs(a - med).sum(axis=2) < 110)
+    seen = np.zeros((h, w), bool); q = deque()
+    for y in range(h):
+        for x in (0, w - 1):
+            if close[y, x] and not seen[y, x]: seen[y, x] = True; q.append((y, x))
+    for x in range(w):
+        for y in (0, h - 1):
+            if close[y, x] and not seen[y, x]: seen[y, x] = True; q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and close[ny, nx] and not seen[ny, nx]: seen[ny, nx] = True; q.append((ny, nx))
+    if seen.mean() < 0.08 or seen.mean() > 0.97:  # no background found, or nothing but background
+        return None
+    rgba = np.dstack([a.astype(np.uint8), np.where(seen, 0, 255).astype(np.uint8)])
+    out = Image.fromarray(rgba, "RGBA"); out = out.crop(out.getbbox())
+    side = int(max(out.size) * 1.12); sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    sq.alpha_composite(out, ((side - out.width) // 2, (side - out.height) // 2))
+    return sq
+
+
+def real_photos(files: dict[str, Path]) -> dict[str, Path]:
+    """For products matched to an Open Food Facts photo, put the cleaned photo in the HQ cache (data/images_hq/<stem>.png)
+    in place of the super-resolved thumbnail. Tracks which stems are real so a later match replaces an upscale."""
+    if not MATCHES.exists():
+        return {}
+    matches = json.loads(MATCHES.read_text(encoding="utf-8"))
+    real = set(json.loads(REAL_MARK.read_text(encoding="utf-8"))) if REAL_MARK.exists() else set()
+    HQ_CACHE.mkdir(parents=True, exist_ok=True)
+    out, n_new, n_busy = {}, 0, 0
+    for u, p in files.items():
+        stem = p.stem; m = matches.get(stem)
+        if not m or not m.get("file"):
+            continue
+        hq = HQ_CACHE / (stem + ".png")
+        if stem in real and hq.exists():
+            out[u] = hq; continue
+        src = OFF_IMG / m["file"]
+        if not src.exists():
+            continue
+        try:
+            im = clean_photo(src)
+        except Exception as e:
+            log.debug("photo %s: %s", src.name, e); im = None
+        if im is None:
+            n_busy += 1; continue
+        bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); bg.convert("RGB").save(hq, "PNG")
+        real.add(stem); out[u] = hq; n_new += 1
+    REAL_MARK.write_text(json.dumps(sorted(real)), encoding="utf-8")
+    log.info("real photos: %d in use (%d new, %d rejected for busy background)", len(out), n_new, n_busy)
+    return out
+
+
 def upscale_images(files: dict[str, Path], enabled: bool) -> dict[str, Path]:
     """4× super-resolution (Real-ESRGAN general-v3 via spandrel/torch, CPU) of the 65 px thumbnails into
     data/images_hq, cached by name. Real detail can't be recovered; this gives clean, sharp edges instead of blur."""
@@ -152,7 +224,10 @@ def write_hq_files(files: dict[str, Path], ordered: list[str]) -> list[str]:
 
 def build_atlas(urls: list[str], super_res: bool = True) -> tuple[dict[str, int], list[str]]:
     """Pack every thumbnail into web/atlas.webp; return (url -> tile index, tile index -> hq name)."""
-    files = upscale_images(fetch_images(urls), super_res)
+    fetched = fetch_images(urls)
+    real = real_photos(fetched) if OFF_PHOTOS else {} # matched products: real photo in the HQ cache (off by default: crowd photos are uneven)
+    files = upscale_images(fetched, super_res)        # everyone else: super-resolved thumbnail
+    files.update(real)
     ordered = [u for u in urls if u in files]
     rows = max(1, math.ceil(len(ordered) / COLS))
     sheet = Image.new("RGB", (COLS * TILE, rows * TILE), "white")
@@ -296,6 +371,7 @@ def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: d
 
 def export(snapshot: date) -> Path:
     site = load_site()
+    global OFF_PHOTOS; OFF_PHOTOS = bool(site.get("off_photos", False))
     df = load_deals(snapshot).sort(["category", "unit_price"], nulls_last=True)
     start, end = flyer_week(df)
     if site.get("product_images", True):
@@ -350,6 +426,7 @@ def export(snapshot: date) -> Path:
     geo.PAGE_EXTRA = {"brand_mark": mark.replace('src="logo-basket.webp"', f'src="{site.get("url", "").rstrip("/")}/logo-basket.webp"'), "favicon": fav or FAVICON_DATA_URI}
     extra = geo.build_all(ROOT / "web", site, snapshot, df, week, ROOT / "data" / "deals", MODEL_DIR)
     extra["hero_illus"] = hero_illustration()
+    extra["photo_credit"] = ' Certaines photos de produits proviennent d\'<a href="https://fr.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (base ODbL, photos CC BY-SA).' if OFF_PHOTOS else ''
     extra["brand_mark"] = mark
     extra["favicon"] = fav or FAVICON_DATA_URI
     render_index(site, snapshot, week, df.height, extra)

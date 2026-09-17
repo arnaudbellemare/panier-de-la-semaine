@@ -8,3 +8,7 @@ node_modules/
 .dev.vars
 data/images_hq/
 data/models/
+data/sitemaps/
+data/off/
+data/images_off/
+data/hq_real.json

@@ -626,7 +626,7 @@
       </div>
     </div>
     <div class="ft-legal">
-      Les logos et images de produits appartiennent à leurs propriétaires.
+      Les logos et images de produits appartiennent à leurs propriétaires.{{photo_credit}}
       Le menu est généré par une IA : les quantités et les prix réguliers sont des estimations.
       Statistiques d'utilisation anonymes (budget, magasins, items choisis), aucune donnée personnelle ; respect du signal « Do Not Track ».
     </div>
@@ -694,7 +694,19 @@ import { buildPrompt, catRank } from "./planner.js";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nz = v => v == null ? Infinity : v;
   const unitCost = d => d.unit_price ?? d.price ?? 0;
-  const unitLabel = d => d.unit === 'lb' ? 'lb' : d.unit === 'kg' ? 'kg' : d.unit === 'ch' || !d.unit ? 'un.' : d.unit;
+  const byWeight = d => d.unit === 'lb' || d.unit === 'kg';
+  // People buy packages, not pounds: estimate the package weight (lb) from the format, else by category
+  const estLb = d => {
+    if (!byWeight(d)) return null;
+    const m = (d.fmt || '').match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?))?\s*(kg|g|lb)\b/i);
+    if (m) { const lo = +m[1].replace(',', '.'), hi = m[2] ? +m[2].replace(',', '.') : lo; let v = (lo + hi) / 2; if (/kg/i.test(m[3])) v *= 2.2046; else if (/^g$/i.test(m[3])) v = v / 1000 * 2.2046; return Math.max(0.25, Math.round(v * 4) / 4); }
+    if (/dind/i.test(d.desc)) return 12;
+    if (/entier|entière/i.test(d.desc)) return 4;
+    return { 'Viandes': 2.2, 'Volailles': 2.2, 'Fruits de mer - Poissons': 1, 'Charcuterie': 0.7, 'Fruits - Légumes - Noix': 1.1 }[d.cat] || 1;
+  };
+  const lineCost = (d, units) => units * (d.unit === 'lb' ? (d.price || 0) * estLb(d) : d.unit === 'kg' ? (d.price || 0) * estLb(d) / 2.2046 : unitCost(d));
+  const unitLabel = d => byWeight(d) ? 'pqt' : d.unit === 'ch' || !d.unit ? 'un.' : d.unit;
+  const weightHint = d => byWeight(d) ? ` (≈ ${String(estLb(d)).replace('.', ',')} lb)` : '';
   const LOGOS = D.logos || {};
   const slogo = store => { const src = LOGOS[store.toLowerCase().replace(/\s+/g, '')]; return src ? `<img class="slogo" src="${src}" alt="" loading="lazy">` : ''; };
   // wordmark logos already spell the name → show the text only for symbol-only marks (PJC, Super C)
@@ -839,7 +851,7 @@ import { buildPrompt, catRank } from "./planner.js";
 
   // ---------- cart ----------
   const cartQty = id => S.cart.get(id) || 0;
-  const cartTotal = () => [...S.cart].reduce((t, [id, q]) => t + unitCost(item(id)) * q, 0);
+  const cartTotal = () => [...S.cart].reduce((t, [id, q]) => t + lineCost(item(id), q), 0);
   function ctlHTML(d) {
     const q = cartQty(d.id);
     return q ? `<div class="step"><button type="button" data-dec="${d.id}" aria-label="Moins">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}" aria-label="Plus">+</button></div>`
@@ -847,8 +859,8 @@ import { buildPrompt, catRank } from "./planner.js";
   }
   function setCart(id, q, quiet) {
     const d = item(id); if (!d) return;
-    q = Math.max(0, Math.round(q * 2) / 2);
-    if (q > 0) { S.cart.set(id, q); if (byId.has(id)) S.snap[id] = { desc: d.desc, brand: d.brand, fmt: d.fmt, store: d.store, unit: d.unit, qty: d.qty, unit_price: d.unit_price, raw: d.raw }; }
+    q = Math.max(0, Math.round(q));
+    if (q > 0) { S.cart.set(id, q); if (byId.has(id)) S.snap[id] = { desc: d.desc, brand: d.brand, fmt: d.fmt, store: d.store, cat: d.cat, unit: d.unit, qty: d.qty, price: d.price, unit_price: d.unit_price, raw: d.raw }; }
     else { S.cart.delete(id); delete S.snap[id]; }
     if (!quiet) { S.synced = Date.now(); syncPush(); }
     for (const el of document.querySelectorAll(`.deal[data-id="${id}"]`)) { el.classList.toggle('in-cart', q > 0); el.querySelector('.cartctl').innerHTML = ctlHTML(d); }
@@ -866,12 +878,12 @@ import { buildPrompt, catRank } from "./planner.js";
     const groups = new Map();
     for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
-      const sub = rows.reduce((t, [d, q]) => t + unitCost(d) * q, 0);
+      const sub = rows.reduce((t, [d, q]) => t + lineCost(d, q), 0);
       const h = document.createElement('div'); h.className = 'dr-store'; h.innerHTML = `<span>${slogo(store)}${esc(store)}</span><span>${money(sub)}</span>`; body.append(h);
       for (const [d, q] of rows) {
         const row = document.createElement('div'); row.className = 'dr-row';
-        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${money(unitCost(d))}/${unitLabel(d)}${d.expired ? ' · <em>circulaire passée</em>' : ''}</div></div>
-          <div><div class="step"><button type="button" data-dec="${d.id}">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}">+</button></div><div class="pr">${money(unitCost(d) * q)}</div></div>`;
+        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${esc(d.raw)}${esc(weightHint(d))}${d.expired ? ' · <em>circulaire passée</em>' : ''}</div></div>
+          <div><div class="step"><button type="button" data-dec="${d.id}">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}">+</button></div><div class="pr">${money(lineCost(d, q))}</div></div>`;
         body.append(row);
       }
     }
@@ -882,7 +894,7 @@ import { buildPrompt, catRank } from "./planner.js";
     for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       lines.push('', store.toUpperCase());
-      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)} × ${money(unitCost(d))} = ${money(unitCost(d) * q)}`);
+      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)}${weightHint(d)} à ${d.raw} = ${money(lineCost(d, q))}`);
     }
     lines.push('', `Total : ${money(cartTotal())}`);
     return lines.join('\n');
@@ -894,7 +906,7 @@ import { buildPrompt, catRank } from "./planner.js";
   $('dr-clear').onclick = () => { for (const id of [...S.cart.keys()]) setCart(id, 0, true); S.synced = Date.now(); renderCart(); remember(); syncPush(); };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-add],[data-inc],[data-dec]'); if (!b) return;
-    if (b.dataset.add) { const d = byId.get(Number(b.dataset.add)); setCart(d.id, cartQty(d.id) + (Number(b.dataset.qty) || (d.unit === 'ch' && d.qty > 1 ? d.qty : 1))); }
+    if (b.dataset.add) { const d = byId.get(Number(b.dataset.add)); setCart(d.id, cartQty(d.id) + (Number(b.dataset.qty) || 1)); }
     else if (b.dataset.inc) { const id = Number(b.dataset.inc); setCart(id, cartQty(id) + 1); }
     else if (b.dataset.dec) { const id = Number(b.dataset.dec); setCart(id, cartQty(id) - 1); }
   });
@@ -1104,17 +1116,18 @@ import { buildPrompt, catRank } from "./planner.js";
   const kindKey = d => { const n = norm(d.desc).replace(/[^a-z\s]/g, ' '); const a = n.match(ANIMAL); if (a) return a[1].replace(/s$/, ''); return n.split(/\s+/).filter(w => w.length > 2 && !STOP.has(w))[0] || n; };
   // Realistic package sizes: 1.5 lb of meat for one person, scaling with the household.
   const r5 = x => Math.round(x * 2) / 2;
-  const WHOLE = /entier|dindon|dinde/i;
-  const planQty = (d, P) => d.unit === 'lb' ? Math.max(WHOLE.test(d.desc) ? (/dind/i.test(d.desc) ? 7 : 3.5) : 1.5, r5(1.25 * P)) : d.unit === 'kg' ? Math.max(.5, r5(.6 * P)) : (d.unit === 'ch' && d.qty > 1) ? d.qty : 1;
-  const stepOf = d => d.unit === 'lb' || d.unit === 'kg' ? .5 : (d.unit === 'ch' && d.qty > 1) ? d.qty : 1;
-  const maxQ = (d, P) => d.unit === 'lb' ? (WHOLE.test(d.desc) ? (/dind/i.test(d.desc) ? 8 : 4) * Math.ceil(P / 2) : 1.5 + 1.25 * P) : d.unit === 'kg' ? .5 + .6 * P : (d.unit === 'ch' && d.qty > 1) ? d.qty * Math.ceil(P / 2) : 1 + Math.ceil(P / 3);
+  const WHOLE = /entier|entière|dindon|dinde/i;
+  // quantities are packages / units; a weight-priced item is one package of estimated weight (estLb)
+  const planQty = (d, P) => (d.unit === 'ch' && d.qty > 1) ? d.qty : (byWeight(d) && !WHOLE.test(d.desc) && estLb(d) < 1.2 && P >= 3) ? 2 : 1;
+  const stepOf = d => (d.unit === 'ch' && d.qty > 1) ? d.qty : 1;
+  const maxQ = (d, P) => (d.unit === 'ch' && d.qty > 1) ? d.qty * Math.ceil(P / 2) : WHOLE.test(d.desc) ? Math.ceil(P / 3) : byWeight(d) ? Math.ceil(P / 2) + (estLb(d) < 1.2 ? 1 : 0) : 1 + Math.ceil(P / 3);
   const interleave = (a, b) => { const out = []; for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) out.push(a[i]); if (b[i]) out.push(b[i]); } return out; };
 
   function planBudget(o) {
     const B = o.budget, P = o.people, target = B * .95;
     const pool = deals.filter(d => S.stores.has(d.store) && !NON_FOOD.has(d.cat) && d.price != null);
     const picks = [], used = new Set(); let total = 0;
-    const take = (d, q, g) => { picks.push({ d, q, g, cost: unitCost(d) * q }); used.add(kindKey(d)); total += unitCost(d) * q; };
+    const take = (d, q, g) => { picks.push({ d, q, g, cost: lineCost(d, q) }); used.add(kindKey(d)); total += lineCost(d, q); };
     // must-haves first: cart + favourites at the chosen stores
     for (const id of new Set([...S.cart.keys(), ...S.fav])) { const d = byId.get(id); if (d && S.stores.has(d.store) && !used.has(kindKey(d))) take(d, S.cart.get(id) || planQty(d, P), 'Mes choix'); }
     const value = (a, b) => nz(a.p100) - nz(b.p100) || nz(a.unit_price) - nz(b.unit_price);
@@ -1125,22 +1138,22 @@ import { buildPrompt, catRank } from "./planner.js";
       const alloc = target * g.share; let spent = picks.filter(p => p.g === g.k).reduce((t, p) => t + p.cost, 0), n = 0;
       for (const d of cands(g)) {
         if (n >= g.max(P) || spent >= alloc * .9 || picks.length >= capItems) break;
-        const q = planQty(d, P), c = unitCost(d) * q;
+        const q = planQty(d, P), c = lineCost(d, q);
         if (used.has(kindKey(d)) || c > alloc * 1.25 || total + c > B) continue;
         take(d, q, g.k); spent += c; n++;
       }
     }
     // 1) grow quantities of what was picked, within realistic per-person caps, to use each group's allocation
     const grow = (gp, limit) => { for (let round = 0; round < 8; round++) { let grew = false;
-      for (const p of gp) { const st = stepOf(p.d), c = unitCost(p.d) * st;
-        if (p.q + st <= maxQ(p.d, P) && limit() >= c && total + c <= target) { p.q = r5(p.q + st); p.cost += c; total += c; grew = true; } }
+      for (const p of gp) { const st = stepOf(p.d), c = lineCost(p.d, st);
+        if (p.q + st <= maxQ(p.d, P) && limit() >= c && total + c <= target) { p.q += st; p.cost += c; total += c; grew = true; } }
       if (!grew) break; } };
     const growGroups = () => { for (const g of GROUPS) { const gp = picks.filter(p => p.g === g.k); const spent = () => gp.reduce((t, p) => t + p.cost, 0); grow(gp, () => target * g.share - spent()); } };
     growGroups();
     // 2) money left → more kinds (protein, produce, dairy, pantry, in that order), never a second of the same family
     if (total < target * .9) for (const g of GROUPS.slice(0, 4)) for (const d of cands(g)) {
       if (picks.length >= capItems || target - total < 3) break;
-      const q = planQty(d, P), c = unitCost(d) * q;
+      const q = planQty(d, P), c = lineCost(d, q);
       if (used.has(kindKey(d)) || total + c > target) continue;
       take(d, q, g.k);
     }
@@ -1169,10 +1182,10 @@ import { buildPrompt, catRank } from "./planner.js";
     for (const [store, rows] of [...groups].sort()) {
       const sub = rows.reduce((t, p) => t + p.cost, 0);
       h += `<div class="tbl"><table><thead><tr><th>${slogo(store)}${esc(store)}</th><th>Qté</th><th>Prix</th><th></th></tr></thead><tbody>` +
-        rows.map(p => `<tr><td>${esc(p.d.desc)}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(p.d.raw)}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Ajouter</button></td></tr>`).join('') +
+        rows.map(p => `<tr><td>${esc(p.d.desc)}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(p.d.raw)}${esc(weightHint(p.d))}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Ajouter</button></td></tr>`).join('') +
         `</tbody><tfoot><tr><td colspan="2">Sous-total ${esc(store)}</td><td colspan="2">${money(sub)}</td></tr></tfoot></table></div>`;
     }
-    h += `<p class="foot-note">Panier calculé sans IA à partir des meilleurs prix au 100 g des circulaires ; les quantités (≈ 1,5 lb de viande par personne, 1 unité sinon) sont des hypothèses. Les basiques (${(H.staples || []).slice(0, 6).join(', ')}…) sont supposés en réserve.</p>`;
+    h += `<p class="foot-note">Sélection calculée sans IA à partir des meilleurs prix au 100 g des circulaires. Les quantités sont en unités ou paquets ; pour les items vendus au poids, le coût suppose un paquet typique (poids indiqué). Les basiques (${(H.staples || []).slice(0, 6).join(', ')}…) sont supposés en réserve.</p>`;
     return h;
   }
   let lastPlan = null;
