@@ -335,15 +335,36 @@ def hero_illustration() -> str:
     return (ROOT / "templates" / "hero-fallback.svg.html").read_text(encoding="utf-8")
 
 
-def brand_mark() -> tuple[str, str]:
-    """(brand image markup, favicon href): assets/logo-basket.* (3-D basket) else the inline SVG mark."""
-    if asset_webp("logo-basket", "logo-basket.webp", 512, quality=90):
-        im = Image.open(ROOT / "web" / "logo-basket.webp").convert("RGBA")
-        side = max(im.size); sq = Image.new("RGBA", (side, side), (0, 0, 0, 0)); sq.alpha_composite(im, ((side - im.width) // 2, side - im.height))
-        for n in (32, 180, 192, 512):
-            sq.resize((n, n), Image.LANCZOS).save(ROOT / "web" / f"favicon-{n}.png", "PNG", optimize=True)
-        return '<img class="mark" src="logo-basket.webp" alt="" width="44" height="44">', "favicon-192.png"
-    return (ROOT / "templates" / "brand-fallback.svg.html").read_text(encoding="utf-8").strip(), None
+def brand_mark(site_url: str) -> tuple[str, str]:
+    """(brand image markup, <head> icon links): assets/logo-basket.* (3-D basket) else the inline SVG mark.
+    Icons: favicon.ico (16/32/48, what Google and old browsers fetch), sized PNGs (192 = 4 × 48, Google's rule),
+    an Apple touch icon on a solid background (iOS drops alpha to black) and a web manifest for Android."""
+    base = site_url.rstrip("/")
+    if not asset_webp("logo-basket", "logo-basket.webp", 512, quality=90):
+        return (ROOT / "templates" / "brand-fallback.svg.html").read_text(encoding="utf-8").strip(), f'<link rel="icon" href="{FAVICON_DATA_URI}">'
+    web = ROOT / "web"
+    im = Image.open(web / "logo-basket.webp").convert("RGBA")
+    side = max(im.size); sq = Image.new("RGBA", (side, side), (0, 0, 0, 0)); sq.alpha_composite(im, ((side - im.width) // 2, side - im.height))
+    for n in (32, 192, 512):
+        sq.resize((n, n), Image.LANCZOS).save(web / f"favicon-{n}.png", "PNG", optimize=True)
+    sq.resize((48, 48), Image.LANCZOS).save(web / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    touch = Image.new("RGBA", (180, 180), "#FFFFFF"); touch.alpha_composite(sq.resize((150, 150), Image.LANCZOS), (15, 18))
+    touch.convert("RGB").save(web / "apple-touch-icon.png", "PNG", optimize=True)
+    (web / "favicon-180.png").unlink(missing_ok=True)
+    (web / "site.webmanifest").write_text(json.dumps({
+        "name": "Panier de la semaine", "short_name": "Panier", "lang": "fr-CA", "start_url": "/", "display": "standalone",
+        "background_color": "#C8D3DB", "theme_color": "#F8BB2C",
+        "icons": [{"src": "/favicon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/favicon-512.png", "sizes": "512x512", "type": "image/png"}],
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    icons = "\n".join([
+        f'<link rel="icon" href="{base}/favicon.ico" sizes="48x48">',
+        f'<link rel="icon" href="{base}/favicon-32.png" sizes="32x32" type="image/png">',
+        f'<link rel="icon" href="{base}/favicon-192.png" sizes="192x192" type="image/png">',
+        f'<link rel="apple-touch-icon" href="{base}/apple-touch-icon.png" sizes="180x180">',
+        f'<link rel="manifest" href="{base}/site.webmanifest">',
+        '<meta name="theme-color" content="#F8BB2C">',
+    ])
+    return '<img class="mark" src="logo-basket.webp" alt="" width="44" height="44">', icons
 
 
 def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None) -> None:
@@ -451,13 +472,13 @@ def export(snapshot: date) -> Path:
     OUT.write_text("window.EPICERIE = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
     week = (start.isoformat() if start else None, end.isoformat() if end else None)
-    mark, fav = brand_mark()
-    geo.PAGE_EXTRA = {"brand_mark": mark.replace('src="logo-basket.webp"', f'src="{site.get("url", "").rstrip("/")}/logo-basket.webp"'), "favicon": fav or FAVICON_DATA_URI}
+    mark, icons = brand_mark(site.get("url", ""))
+    geo.PAGE_EXTRA = {"brand_mark": mark.replace('src="logo-basket.webp"', f'src="{site.get("url", "").rstrip("/")}/logo-basket.webp"'), "icons": icons}
     extra = geo.build_all(ROOT / "web", site, snapshot, df, week, ROOT / "data" / "deals", MODEL_DIR)
     extra["hero_illus"] = hero_illustration()
     extra["photo_credit"] = ' Certaines photos de produits proviennent d\'<a href="https://fr.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (base ODbL, photos CC BY-SA).' if OFF_PHOTOS else ''
     extra["brand_mark"] = mark
-    extra["favicon"] = fav or FAVICON_DATA_URI
+    extra["icons"] = icons
     render_index(site, snapshot, week, df.height, extra)
     skill_out = ROOT / "web" / "skill"; skill_out.mkdir(exist_ok=True)
     for f in (ROOT / "skills" / "panier").iterdir():  # the installable skill is served by the site

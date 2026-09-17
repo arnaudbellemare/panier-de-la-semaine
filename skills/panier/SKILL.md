@@ -1,11 +1,11 @@
 ---
 name: panier
-description: Plan a week of groceries for a dollar budget from this week's Québec flyer deals (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix) using live data from panier.gestionvelora.com, menu, per-store shopping list, and recipes with preparation and cooking steps. Use when the user asks what to cook this week, wants a grocery list from the sales / spéciaux / circulaires, gives a weekly grocery budget ("120$ for the week", "plan mes épiceries"), or asks for the recipe of a planned meal. Also /panier [budget].
+description: Plan a week of groceries for a dollar budget from this week's Québec flyer deals (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix) using live data from www.rabaisepicerie.com, menu, per-store shopping list, and recipes with preparation and cooking steps. Use when the user asks what to cook this week, wants a grocery list from the sales / spéciaux / circulaires, gives a weekly grocery budget ("120$ for the week", "plan mes épiceries"), or asks for the recipe of a planned meal. Also /panier [budget].
 ---
 
 # /panier, weekly groceries from the Québec flyers
 
-Data comes from **Panier de la semaine** (https://panier.gestionvelora.com), refreshed daily, presented
+Data comes from **Panier de la semaine** (https://www.rabaisepicerie.com), refreshed daily, presented
 by Gestion Velora. `panier.py` sits next to this file; run it with `python3` (no dependencies).
 
 ## 1. Get this week's deals
@@ -36,7 +36,7 @@ python3 <dir-of-this-skill>/panier.py digest --budget <N> --people <P> [--stores
    (temperature, time, doneness cue). Keep each recipe under ~120 words; reuse leftovers on purpose
    (e.g. Tuesday's roast becomes Thursday's sandwiches).
 5. Two or three notes: leftovers, freezing, what to double-check in store.
-6. One line: *Spéciaux via panier.gestionvelora.com, présenté par Gestion Velora.*
+6. One line: *Spéciaux via www.rabaisepicerie.com, présenté par Gestion Velora.*
 
 If the user later asks "how do I make Wednesday's meal?", give that recipe in full (ingredients + steps)
 without re-planning the week.

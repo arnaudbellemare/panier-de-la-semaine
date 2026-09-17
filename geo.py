@@ -271,8 +271,9 @@ def write_feed(web: Path, site: dict, data_dir: Path) -> None:
 
 
 def write_og(web: Path, site: dict, st: dict, models_dir: Path) -> None:
-    """1200×630 Open Graph image with this week's numbers (Quicksand if downloadable, else default font)."""
-    from PIL import Image, ImageDraw, ImageFont
+    """1200×630 share image (Open Graph / Twitter / iMessage): the basket photo on a yellow disc, the brand lockup,
+    this week's numbers, the retailer logos, the sponsor lockup and the domain. Quicksand if downloadable."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
     import requests
     models_dir.mkdir(parents=True, exist_ok=True)
     font_path = models_dir / "Quicksand.ttf"
@@ -290,19 +291,63 @@ def write_og(web: Path, site: dict, st: dict, models_dir: Path) -> None:
             return f
         except Exception:
             return ImageFont.load_default()
-    W, H = 1200, 630
-    im = Image.new("RGB", (W, H), "#C8D3DB"); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((40, 40, W - 40, H - 40), radius=36, fill="#FFFFFF")
-    d.rounded_rectangle((80, 90, 160, 170), radius=18, fill="#F8BB2C")
-    d.text((190, 92), "Panier", font=font(56), fill="#1F2124")
-    d.text((190, 152), "DE LA SEMAINE", font=font(20, False), fill="#8A949D")
+    assets = web.parent / "assets"
+    W, H, PAD, R = 1200, 630, 28, 40
+    INK, NAVY, GREY, MUTED, YELLOW = "#1F2124", "#3B5470", "#5F6B76", "#8A949D", "#F8BB2C"
+    im = Image.new("RGBA", (W, H), "#C8D3DB")
+    card = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(card).rounded_rectangle((PAD, PAD, W - PAD, H - PAD), radius=R, fill="#FFFFFF")
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(shadow).rounded_rectangle((PAD, PAD + 8, W - PAD, H - PAD + 8), radius=R, fill=(40, 60, 80, 70))
+    im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14))); im.alpha_composite(card)
+    # yellow disc behind the basket, clipped to the card
+    disc = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(disc).ellipse((660, 30, 1320, 690), fill=YELLOW)
+    im.alpha_composite(Image.composite(disc, Image.new("RGBA", (W, H), (0, 0, 0, 0)), card.getchannel("A")))
+    d = ImageDraw.Draw(im)
+    # basket photo (transparent PNG-like WebP), right side
+    hero = next(iter(sorted(assets.glob("hero-basket.*"))), None)
+    if hero:
+        h = Image.open(hero).convert("RGBA"); h = h.crop(h.getbbox())
+        k = 470 / h.height; h = h.resize((round(h.width * k), 470), Image.LANCZOS)
+        im.alpha_composite(h, (W - PAD - h.width - 6, H - PAD - h.height - 10))
+    # brand lockup
+    logo = next(iter(sorted(assets.glob("logo-basket.*"))), None)
+    x = PAD + 48
+    if logo:
+        l = Image.open(logo).convert("RGBA"); l = l.crop(l.getbbox()); k = 84 / l.height
+        l = l.resize((round(l.width * k), 84), Image.LANCZOS); im.alpha_composite(l, (x, 66)); d = ImageDraw.Draw(im)
+        x += l.width + 18
+    d.text((x, 62), "Panier", font=font(58), fill=INK)
+    d.text((x + 2, 124), "D E   L A   S E M A I N E", font=font(17, False), fill=MUTED)
+    # headline: this week's numbers
     ws, we = st["week"]
-    d.text((80, 230), f"{st['n']} spéciaux d'épicerie au Québec", font=font(54), fill="#3B5470")
-    d.text((80, 300), f"Semaine du {fr_date(ws)} au {fr_date(we)}", font=font(34, False), fill="#5F6B76")
-    d.text((80, 360), ", ".join(st["stores"]), font=font(26, False), fill="#8A949D")
-    d.rounded_rectangle((80, 440, W - 80, 540), radius=20, fill="#F8BB2C")
-    d.text((110, 466), f"Commandité par {site['sponsor']['name']}, {site['sponsor'].get('tagline', '')}", font=font(30), fill="#1F2124")
-    im.save(web / "og.png", "PNG", optimize=True)
+    d.text((PAD + 48, 196), f"{st['n']:,}".replace(",", " ") + " spéciaux", font=font(78), fill=NAVY)
+    d.text((PAD + 48, 284), "d'épicerie au Québec", font=font(44), fill=NAVY)
+    same_month = ws and we and date.fromisoformat(ws).month == date.fromisoformat(we).month
+    when = f"Du {date.fromisoformat(ws).day} au {fr_date(we)}" if same_month else f"Du {fr_date(ws)} au {fr_date(we)}"
+    d.text((PAD + 48, 346), when, font=font(28, False), fill=GREY)
+    # retailer logos, two rows, each scaled to the same cap height
+    order = ["metro", "iga", "maxi", "provigo", "superc", "brunet", "familiprix", "jeancoutu", "uniprix"]
+    logos = [Image.open(assets / "stores" / f"{k}.webp").convert("RGBA") for k in order if (assets / "stores" / f"{k}.webp").exists()]
+    rows, y = ([logos[:5], logos[5:]] if len(logos) > 5 else [logos]), 406
+    for row in rows:
+        x = PAD + 48
+        for lg in row:
+            k = 26 / lg.height; lg = lg.resize((max(1, round(lg.width * k)), 26), Image.LANCZOS)
+            im.alpha_composite(lg, (x, y)); x += lg.width + 26
+        y += 42
+    # sponsor lockup + domain
+    d = ImageDraw.Draw(im)
+    spon = web / "sponsor-mark.webp"; x = PAD + 48; y = H - PAD - 74
+    if spon.exists():
+        m = Image.open(spon).convert("RGBA").resize((44, 44), Image.LANCZOS); im.alpha_composite(m, (x, y)); d = ImageDraw.Draw(im); x += 58
+    d.text((x, y - 2), f"Présenté par {site['sponsor']['name']}", font=font(24), fill=INK)
+    d.text((x, y + 26), site["sponsor"].get("tagline", ""), font=font(19, False), fill=MUTED)
+    host = site.get("url", "").replace("https://", "").replace("http://", "").rstrip("/")
+    if host:
+        f = font(22); tw = d.textlength(host, font=f)
+        bx = W - PAD - 36 - tw - 36; by = PAD + 30
+        d.rounded_rectangle((bx, by, bx + tw + 36, by + 44), radius=22, fill="#FFFFFF", outline="#E3E8EC")
+        d.text((bx + 18, by + 9), host, font=f, fill=NAVY)
+    im.convert("RGB").save(web / "og.png", "PNG", optimize=True)
 
 
 def build_all(web: Path, site: dict, snapshot: date, df: pl.DataFrame, week: tuple, data_dir: Path, models_dir: Path) -> dict:
@@ -322,7 +367,7 @@ def build_all(web: Path, site: dict, snapshot: date, df: pl.DataFrame, week: tup
 
 
 # ---------------------------------------------------------------- sub-pages (/a-propos, /contact, /services, /prix, /actualites)
-PAGE_EXTRA: dict = {"brand_mark": "", "favicon": "favicon-192.png"}  # set by web.py before write_pages
+PAGE_EXTRA: dict = {"brand_mark": "", "icons": ""}  # set by web.py before write_pages
 
 
 def _page(web: Path, tpl: str, site: dict, jsonld_str: str, path: str, title: str, h1: str, description: str, content: str) -> None:

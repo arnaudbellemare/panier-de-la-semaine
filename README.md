@@ -76,8 +76,8 @@ Redis lists per week (`tel:<week>`, 10 000 most recent) plus a per-week counter 
 (`telitems:<week>`); read them with the owner key:
 
 ```bash
-curl "https://panier.gestionvelora.com/api/telemetry?key=$TELEMETRY_READ_KEY"            # latest week: records + top items
-curl "https://panier.gestionvelora.com/api/telemetry?key=$TELEMETRY_READ_KEY&week=2026-09-17"
+curl "https://www.rabaisepicerie.com/api/telemetry?key=$TELEMETRY_READ_KEY"            # latest week: records + top items
+curl "https://www.rabaisepicerie.com/api/telemetry?key=$TELEMETRY_READ_KEY&week=2026-09-17"
 ```
 
 (The Cloudflare variant in `functions/` writes to D1, `schema.sql`.)
@@ -132,17 +132,15 @@ curl "https://panier.gestionvelora.com/api/telemetry?key=$TELEMETRY_READ_KEY&wee
      `<id>+<login>@users.noreply.github.com`; commit locally with a verified GitHub email too
      (`git config user.email`), or you get "Deployment was blocked".
 
-3. **Domain** (`panier.gestionvelora.com`; the DNS lives at Squarespace, ex Google Domains):
-   - Vercel: *Project → Settings → Domains → Add* `panier.gestionvelora.com`. Vercel shows the CNAME
-     target for this project (`xxxxxxxx.vercel-dns-0xx.com`); use that value, not one from a tutorial.
-   - Squarespace: *Domains → gestionvelora.com → DNS → DNS Settings → Custom Records → Add Record*:
-     Type `CNAME`, Host `panier`, Data = the target Vercel showed, TTL default. Save.
-   - Back in Vercel the domain flips to *Valid Configuration* within minutes; the certificate is
-     automatic. Nothing else on the domain changes (`@` and `www` keep pointing at the company site).
+3. **Domain**: `rabaisepicerie.com` is registered at Squarespace and attached to the Vercel project
+   (apex `A 216.198.79.1` → 308 to `www`, `www CNAME <project>.vercel-dns-017.com`). To move or add a
+   host: Vercel *Project → Settings → Domains → Add*, then create the record Vercel shows in
+   Squarespace *Domains → DNS → DNS Settings → Custom Records* (Squarespace refuses a CNAME on `@`,
+   so the apex needs the A record). The certificate is automatic.
 
-4. **`site.toml`**, `url` must be the final domain (it feeds canonical/sitemap/robots/llms); push.
+4. **`site.toml`**, `url` must be the canonical host, `https://www.rabaisepicerie.com` (it feeds canonical, sitemap, robots, llms, og:image, the skill and installer); rebuild and push.
 
-5. **Search Console**, add the property, submit `https://panier.gestionvelora.com/sitemap.xml`.
+5. **Search Console**, add the property, submit `https://www.rabaisepicerie.com/sitemap.xml`.
 
 ### Staying inside the Vercel Hobby limits
 
