@@ -118,7 +118,7 @@ Put `ANTHROPIC_API_KEY=…` in `.dev.vars` (gitignored) to exercise the planner 
 `site.toml → [sponsor]` drives the "Présenté par" strip, the footer, and the JSON-LD `sponsor`/`publisher`
 — three do-follow links to gestionvelora.com. If the arrangement is a paid placement rather than
 self-ownership, Google's guidelines ask for `rel="sponsored"` on those anchors (templates/index.html).
-Drop `web/velora-logo.png` to show the logo in the strip.
+The V monogram is `web/sponsor-mark.webp` (from gestionvelora.com).
 
 ## Private preview (artifact) and the `/epicerie` skill
 

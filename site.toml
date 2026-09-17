@@ -19,4 +19,4 @@ name = "Gestion Velora"
 url = "https://www.gestionvelora.com/"
 tagline = "Votre tranquillité. Notre affaire."
 blurb = "Syndicat de copropriété et gestion locative à Montréal."
-logo = "velora-logo.png"      # optional: drop the file in web/ and it shows; otherwise a text wordmark
+logo = "sponsor-mark.webp"    # the V monogram from gestionvelora.com (256 px, transparent)

@@ -26,7 +26,7 @@
   "publisher": { "@type": "Organization", "name": "{{sponsor_name}}", "url": "{{sponsor_url}}" }
 }
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@500;700&display=swap">
 <style>
   :root {
     --frame: #C8D3DB; --sheet: #FFFFFF; --band: #E3E9EE; --yellow: #F8BB2C; --yellow-2: #E9A91E;
@@ -49,12 +49,19 @@
   @media (max-width: 720px) { body { padding: 0; } .sheet { border-radius: 0; } .pad { padding-inline: 16px; } }
 
   /* ---------- header ---------- */
-  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; min-height: 88px; padding-block: 14px; }
+  .top { position: sticky; top: 0; z-index: 40; background: var(--sheet); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 88px; padding-block: 12px;
+         box-shadow: 0 6px 18px rgba(20, 30, 40, .05); }
+  .vsep { width: 1px; height: 44px; background: var(--line); flex: none; }
+  .spon { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); flex: none; }
+  .spon img { width: 44px; height: 44px; object-fit: contain; }
+  .spon small { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .spon b { display: block; font-family: "Inter", var(--font); font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: #111; line-height: 1.15; margin-top: 2px; }
+  .spon:hover b { color: #d71921; }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand svg { width: 44px; height: 44px; }
   .brand b { display: block; font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1; }
   .brand small { display: block; font-size: 10px; letter-spacing: .14em; color: var(--muted); font-weight: 600; margin-top: 3px; }
-  .search { flex: 1 1 300px; max-width: 520px; height: 44px; display: flex; align-items: center; border: 1px solid #E3E6EA; border-radius: 6px; background: #fff; }
+  .search { flex: 1 1 220px; max-width: 460px; height: 44px; display: flex; align-items: center; border: 1px solid #E3E6EA; border-radius: 6px; background: #fff; }
   .search select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; height: 100%; padding: 0 30px 0 18px; font-weight: 700; font-size: 12px;
                    letter-spacing: .03em; text-transform: uppercase; color: var(--ink); max-width: 48%; cursor: pointer;
                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A949D' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -67,7 +74,7 @@
   .phone { margin-left: auto; text-align: right; line-height: 1.2; }
   .phone b { display: block; font-size: 19px; font-weight: 700; color: var(--ink); }
   .phone small { display: block; font-size: 11px; color: var(--muted); }
-  .icons { display: flex; align-items: center; gap: 28px; }
+  .icons { display: flex; align-items: center; gap: 24px; flex: none; }
   .ico { position: relative; border: 0; background: none; padding: 0; color: var(--ink); display: flex; align-items: center; gap: 10px; }
   .ico svg { width: 22px; height: 22px; stroke-width: 1.6; }
   .ico[aria-pressed="true"] svg { fill: var(--red); stroke: var(--red); }
@@ -76,22 +83,18 @@
   .ico .txt { text-align: left; line-height: 1.15; }
   .ico .txt small { display: block; font-size: 11px; color: var(--muted); }
   .ico .txt b { font-size: 15px; font-weight: 700; color: var(--ink); }
-  @media (max-width: 1100px) { .phone { display: none; } }
+  @media (max-width: 1320px) { .phone { display: none; } }
   @media (max-width: 720px) { .search { order: 3; flex-basis: 100%; max-width: none; } .icons { margin-left: auto; gap: 20px; } }
 
   /* ---------- store bar ---------- */
-  .bar { position: sticky; top: 0; z-index: 30; background: var(--sheet); display: flex; align-items: center; gap: 8px 18px; min-height: 64px; padding-block: 10px;
-         border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(20, 30, 40, .04); }
+  .bar { display: flex; align-items: center; gap: 8px 18px; min-height: 64px; padding-block: 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .pill { display: inline-flex; align-items: center; gap: 12px; height: 40px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--yellow); color: var(--ink);
           font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .02em; }
   .pill svg { width: 18px; height: 18px; }
   .links { display: flex; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .links::-webkit-scrollbar { display: none; }
-  .spon-mini { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; background: var(--yellow);
-               color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-  .spon-mini b { font-size: 14px; font-weight: 700; }
-  .spon-mini:hover { background: var(--ink); color: #fff; }
-  @media (max-width: 720px) { .pill span { display: none; } .pill { padding: 0 12px; } .spon-mini span { display: none; } }
+  .bar .right { margin-left: auto; flex: none; }
+  @media (max-width: 720px) { .pill span { display: none; } .pill { padding: 0 12px; } .bar .right { display: none; } }
   .nl { border: 0; background: none; padding: 6px 9px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
   .nl::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
   .nl[aria-pressed="false"] { color: var(--muted); }
@@ -277,7 +280,8 @@
   .sponsor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: 30px 36px; border-radius: 8px;
              background: var(--t3); color: var(--ink); text-decoration: none; }
   .sponsor .k { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7A8794; }
-  .sponsor .sp-logo { display: block; max-height: 44px; max-width: 200px; margin: 8px 0 4px; }
+  .sponsor .sp-logo { display: block; height: 64px; width: 64px; object-fit: contain; margin: 8px 0 4px; }
+  .sponsor .sp-name { font-family: "Inter", var(--font); }
   .sponsor .sp-name { font-size: 24px; font-weight: 700; margin-top: 4px; }
   .sponsor .sp-tag { font-size: 15px; font-weight: 600; color: var(--slate); }
   .sponsor .sp-blurb { font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -297,6 +301,13 @@
   .ft-h { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); margin-bottom: 8px; }
   .ft-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 600; }
   .ft-legal { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; }
+  @media (max-width: 720px) {
+    .top { gap: 10px 14px; min-height: 64px; padding-block: 10px; }
+    .brand svg { width: 36px; height: 36px; } .brand b { font-size: 18px; } .brand small { display: none; }
+    .vsep { height: 34px; } .spon img { width: 34px; height: 34px; } .spon small { display: none; } .spon b { font-size: 14px; }
+    .top.compact .search { display: none; }
+  }
+  @media (max-width: 720px) { .bar .right { display: none; } .links { padding-right: 8px; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -360,6 +371,11 @@
       </svg>
       <div><b>Panier</b><small>DE LA SEMAINE</small></div>
     </div>
+    <span class="vsep" aria-hidden="true"></span>
+    <a class="spon" href="{{sponsor_url}}" target="_blank" rel="noopener" title="{{sponsor_tagline}}">
+      <img src="{{sponsor_logo}}" alt="" width="44" height="44">
+      <span><small>Commandité par</small><b>{{sponsor_name}}</b></span>
+    </a>
     <form class="search" id="search-form">
       <select id="aisle" aria-label="Rayon">
         <option value="food">Tous les rayons</option>
@@ -388,7 +404,7 @@
   <nav class="bar pad" id="bar" aria-label="Magasins">
     <button class="pill" id="stores-toggle" type="button"><svg class="i"><use href="#i-menu"/></svg> <span>Magasins</span></button>
     <div class="links" id="stores"></div>
-    <a class="spon-mini" href="{{sponsor_url}}" target="_blank" rel="noopener"><span>Commandité par</span> <b>{{sponsor_name}}</b></a>
+    <div class="right"><svg class="i"><use href="#i-refresh-cw"/></svg> <span id="updated-bar"></span></div>
   </nav>
 
   <section class="hero pad">
@@ -561,7 +577,7 @@
     <div class="dr-tot"><span>Total</span><b id="dr-total">0 $</b></div>
     <div class="dr-rest" id="dr-rest"></div>
     <div class="dr-act"><button class="btn" id="dr-copy" type="button">Copier la liste</button><button class="btn flat" id="dr-clear" type="button">Vider</button></div>
-    <a class="spon-mini" href="{{sponsor_url}}" target="_blank" rel="noopener"><span>Commandité par</span> <b>{{sponsor_name}}</b></a>
+    <a class="spon" href="{{sponsor_url}}" target="_blank" rel="noopener"><img src="{{sponsor_logo}}" alt="" width="44" height="44"><span><small>Commandité par</small><b>{{sponsor_name}}</b></span></a>
   </div>
 </aside>
 
@@ -610,7 +626,10 @@ import { buildPrompt, catRank } from "./planner.js";
   // ---------- header ----------
   const [wS, wE] = D.week;
   $('week-b').textContent = wS ? `${fmtDate(wS)} → ${fmtDate(wE)}` : '';
-  $('updated').textContent = `Circulaires de la semaine · mis à jour le ${fmtDate(D.snapshot)}`;
+  $('updated').textContent = 'Circulaires de la semaine';
+  $('updated-bar').textContent = `Mis à jour le ${fmtDate(D.snapshot)}`;
+  // on phones, tuck the search row away once the page scrolls so the sticky header stays short
+  addEventListener('scroll', () => document.querySelector('.top').classList.toggle('compact', scrollY > 120), { passive: true });
   $('foot-meta').textContent = `${deals.length} spéciaux · relevé du ${D.snapshot}`;
   const flyers = $('flyers');
   for (const [store, url] of Object.entries(D.flyers || {}).sort()) {
