@@ -209,9 +209,10 @@
   .sortsel { margin-left: auto; height: 36px; padding: 0 12px; border: 1px solid #E3E6EA; border-radius: 4px; background: #fff; color: var(--ink); font-weight: 600; font-size: 13px; }
 
   /* aisle cards */
-  .cats { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 4px 30px; scrollbar-width: none; }
+  /* --n cards fill the row exactly at every width (no card cut at the edge); the arrows and swipes page by whole rows */
+  .cats { --n: 7; --g: 20px; display: flex; gap: var(--g); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; padding: 10px 4px 30px; scrollbar-width: none; }
   .cats::-webkit-scrollbar { display: none; }
-  .cat-card { flex: 0 0 150px; height: 176px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 6px; background: #fff; position: relative;
+  .cat-card { flex: 0 0 calc((100% - (var(--n) - 1) * var(--g)) / var(--n)); min-height: 176px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 6px; background: #fff; position: relative;
               display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 14px 8px;
               transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease; }
   .cat-card svg { width: 52px; height: 52px; fill: var(--yellow); stroke: #25292E; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -219,7 +220,18 @@
   .cat-card .n { position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 700; color: #B0B8BF; }
   .cat-card[aria-pressed="false"] { opacity: .38; }
   .cat-card[aria-pressed="false"] svg { fill: #DDE2E6; }
-  .cat-card:hover { transform: translateY(-8px); box-shadow: var(--lift); border-color: transparent; opacity: 1; }
+  @media (hover: hover) { .cat-card:hover { transform: translateY(-8px); box-shadow: var(--lift); border-color: transparent; opacity: 1; } }
+  @media (max-width: 1319px) { .cats { --n: 6; } }
+  @media (max-width: 1099px) { .cats { --n: 5; --g: 16px; } }
+  @media (max-width: 899px) { .cats { --n: 4; } }
+  @media (max-width: 720px) {
+    .sec-h:has(.arrows) { gap: 8px 16px; margin-bottom: 18px; }  /* phones: title + arrows on one row, the two links on the next */
+    .sec-h:has(.arrows) .arrows { order: 1; } .sec-h:has(.arrows)::after { content: ""; order: 1; flex-basis: 100%; height: 0; } .sec-h:has(.arrows) .lnk { order: 2; }
+    .cats { --n: 3; --g: 12px; padding: 8px 2px 24px; scroll-padding-inline: 2px; }
+    .cat-card { min-height: 148px; gap: 12px; padding: 12px 6px; }
+    .cat-card svg { width: 44px; height: 44px; }
+    .cat-card .t { font-size: 13px; }
+  }
   @media (prefers-reduced-motion: reduce) { .cat-card, .deal { transition: none; } .cat-card:hover { transform: none; } }
 
   /* picks (featured) */
@@ -802,8 +814,8 @@ import { buildPrompt, catRank } from "./planner.js";
   }
   $('cats-food').onclick = () => { S.cats = new Set(FOOD); refresh(); };
   $('cats-all').onclick = () => { S.cats = new Set(cats); refresh(); };
-  $('cats-prev').onclick = () => $('cats').scrollBy({ left: -$('cats').clientWidth * .8, behavior: 'smooth' });
-  $('cats-next').onclick = () => $('cats').scrollBy({ left: $('cats').clientWidth * .8, behavior: 'smooth' });
+  $('cats-prev').onclick = () => $('cats').scrollBy({ left: -$('cats').clientWidth, behavior: 'smooth' });  // one full row; snap lands on a card edge
+  $('cats-next').onclick = () => $('cats').scrollBy({ left: $('cats').clientWidth, behavior: 'smooth' });
 
   // custom aisle dropdown: grouped Bouffe / Maison, icons, counts, multi-select mirroring the cards
   const ddBtn = $('aisle-btn'), dd = $('aisle-dd'), groupsBox = $('aisle-groups');

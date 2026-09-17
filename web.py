@@ -375,12 +375,17 @@ LANGS = {
 SITE_ASSETS = ("styles.css", "app.js", "deals.js", "deals-en.js", "planner.js", "hero-basket.webp", "logo-basket.webp", "sponsor-mark.webp")
 
 
+def stamp(text: str) -> str:
+    """Content hash for a cache-busting ?v=: shared assets are cached an hour, a UI fix must still reach phones on the next load."""
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
+
+
 def absolutize(html: str, lang: str) -> str:
     """Site copies reference shared assets from the root, so /en/ can use the same CSS, sprite, data and photos."""
     for a in SITE_ASSETS:
         html = html.replace(f'src="{a}"', f'src="/{a}"').replace(f'href="{a}"', f'href="/{a}"')
-    # the inline sprite is stripped from the site copies: every <use href="#i-…"> must point at the external file
-    return html.replace('href="#i-', 'href="/icons.svg#i-').replace('from "./planner.js"', 'from "/planner.js"')
+    planner = stamp((INDEX.parent / "planner.js").read_text(encoding="utf-8"))
+    return html.replace('from "./planner.js"', f'from "/planner.js?v={planner}"')
 
 
 def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None, lang: str = "fr") -> None:
@@ -411,24 +416,26 @@ def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: d
         # claude.ai artifact copy: same page without the document wrapper (the viewer supplies it), everything inline, relative paths
         body = html.split("<head>", 1)[1].replace("</head>\n<body>\n", "", 1).replace("</body>\n</html>", "", 1).replace("{{root}}", "")
         (web / "artifact.html").write_text(body, encoding="utf-8")
-    # site copy: CSS, icon sprite and app script as separate cacheable files → lean HTML (better text ratio, faster repeat visits)
+    # site copy: CSS and app script as separate cacheable files (content-stamped URLs) → lean HTML, instant updates on repeat visits.
+    # The icon sprite stays inline: <use> on an external file is one fetch, one cache and one browser quirk too many (phones
+    # showed empty aisle cards and menu rows for an hour after a build); the 10 KB of <symbol>s cost nothing gzipped.
     html = html.replace("{{root}}", "/")
     out_dir = web / L["path"] if L["path"] else web
     out_dir.mkdir(parents=True, exist_ok=True)
     m = re.search(r"<style>\n(.*?)</style>", html, re.S)
     if lang == "fr":
         (web / "styles.css").write_text(m.group(1), encoding="utf-8")
-    html = html.replace(m.group(0), '<link rel="stylesheet" href="/styles.css">')
+    html = html.replace(m.group(0), f'<link rel="stylesheet" href="/styles.css?v={stamp(m.group(1))}">')
     m = re.search(r"<!-- Lucide icons.*?<svg width=\"0\" height=\"0\"[^>]*>\n(.*?)\n</svg>", html, re.S)
-    if lang == "fr":
+    if lang == "fr":  # still published for pages cached before the sprite went back inline (their app.js points at it)
         (web / "icons.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg">\n' + m.group(1) + "\n</svg>\n", encoding="utf-8")
-    html = html.replace(m.group(0), "")
     m = re.search(r"<script type=\"module\">\n(.*?)</script>", html, re.S)
-    (out_dir / "app.js").write_text(absolutize(m.group(1), lang), encoding="utf-8")
-    html = html.replace(m.group(0), f'<script type="module" src="/{L["path"]}app.js"></script>')
+    app = absolutize(m.group(1), lang)
+    (out_dir / "app.js").write_text(app, encoding="utf-8")
+    html = html.replace(m.group(0), f'<script type="module" src="/{L["path"]}app.js?v={stamp(app)}"></script>')
     html = absolutize(html, lang)
-    if 'href="#i-' in html or 'href="#i-' in (out_dir / "app.js").read_text(encoding="utf-8"):
-        raise SystemExit(f"{out_dir}: icon references still point at the removed inline sprite")
+    if '<symbol id="i-' not in html or 'href="#i-' not in html or 'href="#i-' not in app:
+        raise SystemExit(f"{out_dir}: the icon sprite must be inline and every <use> must point at it")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
 
 
