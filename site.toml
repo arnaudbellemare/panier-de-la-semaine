@@ -8,13 +8,10 @@ lang = "fr-CA"
 plan_api = "/api/plan"        # "" hides the "Menu détaillé par Claude" button (the no-AI planner always works)
 telemetry_api = "/api/telemetry"  # "" disables anonymous usage records
 cart_api = "/api/cart"            # "" disables cart sync (clé de panier, QR, lien par courriel)
-product_images = true         # false = no thumbnails (skips atlas.webp; safer if supermarches.ca hasn't approved image reuse)
+product_images = true         # false = no thumbnails (skips the atlas sheets)
 super_resolution = true       # 4× Real-ESRGAN upscale of the 65 px source thumbnails (≈0.03 s/image, cached in data/images_hq)
 off_photos = false            # use Open Food Facts photos (images.py) for matched branded products; crowd photos are uneven, off by default
 
-[source]
-name = "supermarches.ca"
-url = "https://supermarches.ca/epicerie.asp"
 
 [sponsor]
 name = "Gestion Velora"

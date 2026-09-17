@@ -736,7 +736,7 @@ import { buildPrompt, catRank } from "./planner.js";
   $('foot-meta').textContent = `${deals.length} spéciaux · relevé du ${D.snapshot}`;
   const flyers = $('flyers');
   for (const [store, url] of Object.entries(D.flyers || {}).sort()) {
-    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = store; flyers.append(a);
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'nofollow noopener'; a.textContent = store; flyers.append(a);  // nofollow: no link equity leaves the site
   }
 
   // ---------- state ----------

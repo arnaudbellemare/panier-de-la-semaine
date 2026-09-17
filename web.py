@@ -368,8 +368,8 @@ def brand_mark(site_url: str) -> tuple[str, str]:
 
 
 def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None) -> None:
-    """Fill the template's {{placeholders}} (SEO, sponsor, source, GEO blocks) and write web/index.html."""
-    sp, src = site.get("sponsor", {}), site.get("source", {})
+    """Fill the template's {{placeholders}} (SEO, sponsor, GEO blocks) and write web/index.html."""
+    sp = site.get("sponsor", {})
     url = site.get("url", "").rstrip("/")
     desc = site.get("description", "")
     if week[0] and week[1]:
@@ -379,7 +379,6 @@ def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: d
         "description": desc, "snapshot": snapshot.isoformat(),
         "sponsor_name": sp.get("name", ""), "sponsor_url": sp.get("url", "#"), "sponsor_tagline": sp.get("tagline", ""),
         "sponsor_blurb": sp.get("blurb", ""), "sponsor_logo": sp.get("logo", ""),
-        "source_name": src.get("name", "supermarches.ca"), "source_url": src.get("url", "https://supermarches.ca/"),
         **(extra or {}),
     }
     html = TEMPLATE.read_text(encoding="utf-8")
@@ -416,6 +415,21 @@ def image_priority(df: pl.DataFrame) -> list[str]:
                 .with_columns(pl.col("category").map_elements(lambda c: CATEGORY_ORDER.index(c) if c in CATEGORY_ORDER else 99, return_dtype=pl.Int64).alias("_cat"))
                 .sort(["_rank", "_cat", "image_url"]))
     return ranked["image_url"].to_list()
+
+
+UPSTREAM_HOSTS = ("supermarches.ca",)  # the flyer aggregator the scraper reads; the site must never link to or cite it
+
+
+def check_no_upstream_refs(web: Path) -> None:
+    """Fail the build if any crawlable file (HTML, text, JSON, XML, feed, skill) mentions an upstream host:
+    SEO/GEO signals from this site go only to rabaisepicerie.com and gestionvelora.com."""
+    bad = []
+    for f in web.rglob("*"):
+        if f.suffix in {".html", ".txt", ".json", ".xml", ".md", ".sh", ".webmanifest"} and f.is_file():
+            text = f.read_text(encoding="utf-8", errors="ignore").lower()
+            bad += [f"{f.relative_to(web)}: {h}" for h in UPSTREAM_HOSTS if h in text]
+    if bad:
+        raise SystemExit("upstream host referenced in crawlable output, fix the template/geo text:\n  " + "\n  ".join(bad))
 
 
 def export(snapshot: date) -> Path:
@@ -461,7 +475,7 @@ def export(snapshot: date) -> Path:
         "logos": logos,
         "site": {"name": site.get("name"), "url": site.get("url"), "plan_api": site.get("plan_api", ""),
                  "telemetry_api": site.get("telemetry_api", ""), "cart_api": site.get("cart_api", ""),
-                 "sponsor": site.get("sponsor", {}), "source": site.get("source", {})},
+                 "sponsor": site.get("sponsor", {})},
         "household": {k: hh.get(k) for k in
                       ("people", "budget", "meals", "diet", "avoid", "likes", "staples", "stores")},
         "columns": ["id", "desc", "note", "brand", "fmt", "raw", "price", "qty", "unit", "unit_price",
@@ -480,6 +494,7 @@ def export(snapshot: date) -> Path:
     extra["brand_mark"] = mark
     extra["icons"] = icons
     render_index(site, snapshot, week, df.height, extra)
+    check_no_upstream_refs(ROOT / "web")
     skill_out = ROOT / "web" / "skill"; skill_out.mkdir(exist_ok=True)
     for f in (ROOT / "skills" / "panier").iterdir():  # the installable skill is served by the site
         (skill_out / f.name).write_bytes(f.read_bytes())
