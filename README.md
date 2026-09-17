@@ -59,6 +59,16 @@ survives in the English output (`check_english`), so a new string cannot ship un
 Each page links its twin (`hreflang`, the FR/EN switch in the header), the sitemap lists both, `og-en.png` is the
 English share image, and the AI menu follows the page language.
 
+### English product names
+
+`translate.py` runs after each scrape and translates the new product descriptions and note segments into
+`data/translations/fr-en.json` (committed; only new strings are translated). With the repository secret
+`ANTHROPIC_API_KEY` (*Settings → Secrets and variables → Actions*) it uses Claude Haiku, which knows Québec
+grocery vocabulary, for about 0,20 $ a week; strings translated before the key existed are upgraded on the
+next runs (`mt.json` lists them). Without the key it runs the offline Helsinki-NLP opus-mt-fr-en model on the
+runner (free, decent, with a glossary for its known slips). `web.py` ships the names in `web/deals-en.js`,
+loaded by the English page only; matching, search and the planner keep working on the French text.
+
 ## SEO / GEO (AI search)
 
 Audited with the local GEO Optimizer engine (`~/GEOoptimization`, same checks as `geosition run`):
@@ -104,6 +114,7 @@ curl "https://www.rabaisepicerie.com/api/telemetry?key=$TELEMETRY_READ_KEY&week=
 | `web/planner.js` | prompt builder shared by the page and the API |
 | `geo.py`, `templates/page.html` | GEO files (robots, llms, ai json, feed, og.png, JSON-LD, FAQ) and the sub-pages, both languages |
 | `i18n.py` | French → English dictionary for the page, aisle labels, and the leftover check |
+| `translate.py` | product names FR → EN (Claude or offline opus-mt), cache in `data/translations/` |
 | `web/install.sh` | one-line installer for the `panier` skill |
 | `skills/panier/` | the installable skill (`SKILL.md` + dependency-free `panier.py`) |
 | `api/plan.js` | Vercel function: `GET` capability probe (CDN-cached), `POST` streams a menu from Claude |

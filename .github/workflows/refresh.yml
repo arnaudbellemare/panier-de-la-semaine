@@ -34,7 +34,9 @@ jobs:
       - name: Scrape supermarches.ca
         run: uv run --script scrape.py
 
-      - name: Translate new product names (offline opus-mt-fr-en, cached in data/translations)
+      - name: Translate new product names (Claude if ANTHROPIC_API_KEY is set, else offline opus-mt-fr-en)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: uv run --script translate.py
 
       - name: Build site (deals.js, atlas sheets, hq, pages, GEO files)

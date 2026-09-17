@@ -13,16 +13,22 @@
 # ///
 """English product names for the /en/ page.
 
-Product descriptions and notes are French flyer text (≈2,000 a week, ≈100 new a day). They are translated once, offline,
-with the Helsinki-NLP opus-mt-fr-en model (MarianMT, ~300 MB, CPU, no API key, no cost) and cached in
-data/translations/fr-en.json, which is committed so a run only translates what is new. web.py reads the cache
+Product descriptions and notes are French flyer text (≈2,000 a week, ≈100 new a day). They are translated once and
+cached in data/translations/fr-en.json (committed, so a run only translates what is new); web.py reads the cache
 (no ML dependency) and ships the names in web/deals-en.js.
+
+Two backends:
+- Claude (claude-haiku-4-5, ≈0,20 $ a week) when ANTHROPIC_API_KEY is set: knows Québec grocery vocabulary
+  (gruau = oats, créneux = crunchy, sous-vide = vacuum-packed). Strings first translated offline are upgraded when
+  the key appears (data/translations/mt.json lists them).
+- Offline Helsinki-NLP opus-mt-fr-en (MarianMT, ~300 MB, CPU, no key, no cost) otherwise, with a glossary of
+  flyer terms and a few output fixes for its known slips.
 
     uv run --script translate.py            # translate the latest snapshot's new strings
     uv run --script translate.py --dry-run  # only report what is missing
 
-Guards: numbers, units and brands come out of MarianMT unchanged in practice; a translation that is empty,
-three times longer than the source or identical modulo case is dropped so the page falls back to the French name.
+Guards: a translation that is empty, three times longer than the source or identical modulo case is dropped so the
+page falls back to the French name.
 """
 from __future__ import annotations
 
@@ -36,9 +42,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "data" / "translations" / "fr-en.json"
+MT_LIST = ROOT / "data" / "translations" / "mt.json"   # sources translated offline, to upgrade when Claude is available
 MODEL = "Helsinki-NLP/opus-mt-fr-en"
 MODEL_DIR = ROOT / "data" / "models" / "hf"
+CLAUDE_MODEL = os.environ.get("TRANSLATE_MODEL", "claude-haiku-4-5-20251001")
 log = logging.getLogger("translate")
+
+# exact strings the offline model gets wrong (case-insensitive on the whole string)
+GLOSSARY = {"gruau": "Oats", "confiture": "Jam", "galettes": "Cookies", "grignotines": "Snacks", "emballage sous-vide": "Vacuum-packed",
+            "gel à raser": "Shaving gel", "crème de champignons": "Cream of mushroom", "coeurs de laitue romaine": "Romaine lettuce hearts",
+            "cœurs de laitue romaine": "Romaine lettuce hearts", "beurre d'arachide créneux": "Crunchy peanut butter",
+            "beurre d'arachide crémeux": "Creamy peanut butter", "tourtière": "Tourtière (meat pie)", "poutine": "Poutine",
+            "pain de ménage": "Homestyle bread", "crème sure": "Sour cream", "fromage en grains": "Cheese curds", "pâté chinois": "Shepherd's pie"}
+# (source pattern, output pattern, replacement): word-level slips of the offline model, applied only when the source matches
+FIXES = [(r"biologique", r"\b[Bb]iological\b", lambda m: "Organic" if m.group(0)[0] == "B" else "organic"),
+         (r"arachide", r"\b[Gg]roundnut", lambda m: "Peanut" if m.group(0)[0] == "G" else "peanut"),
+         (r"filets? de", r"\bnet\b", lambda m: "fillet"), (r"filets? de", r"\bnets\b", lambda m: "fillets"),
+         (r"rôti", r"\brôti\b", lambda m: "roast"), (r"simili", r"\b[Ss]imili\b", lambda m: "Imitation" if m.group(0)[0] == "S" else "imitation"),
+         (r"nature", r"\bnature\b", lambda m: "plain"), (r"antisudorifique", r"\b[Aa]nti-sudorific\b", lambda m: "Antiperspirant" if m.group(0)[0] == "A" else "antiperspirant"),
+         (r"romaine", r"\bRoman lettuce\b", lambda m: "Romaine lettuce"), (r"pêche", r"\bfishing\b", lambda m: "the catch")]
 
 # flyer shorthands the model does not know; expanded before translation, so "Longe de porc dés." reads right
 PRE = [(re.compile(r"\bdés\.", re.I), "désossée"), (re.compile(r"\bpqt\b", re.I), "paquet"), (re.compile(r"\bch\.", re.I), "chacun"),
@@ -53,9 +75,14 @@ def load_cache() -> dict[str, str]:
     return {}
 
 
-def save_cache(cache: dict[str, str]) -> None:
+def save_cache(cache: dict[str, str], mt_sources: set[str]) -> None:
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    MT_LIST.write_text(json.dumps(sorted(mt_sources & set(cache)), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+
+
+def load_mt_sources() -> set[str]:
+    return set(json.loads(MT_LIST.read_text(encoding="utf-8"))) if MT_LIST.exists() else set()
 
 
 def page_note(note: str | None, brand: str | None) -> str:
@@ -99,6 +126,13 @@ def clean(src: str, out: str) -> str | None:
     return out
 
 
+def fix_mt(src: str, out: str) -> str:
+    for src_pat, out_pat, repl in FIXES:
+        if re.search(src_pat, src, re.I):
+            out = re.sub(out_pat, repl, out)
+    return out
+
+
 def translate_batch(model, tok, batch: list[str]) -> list[str]:
     import torch
     src = []
@@ -112,21 +146,69 @@ def translate_batch(model, tok, batch: list[str]) -> list[str]:
     return tok.batch_decode(gen, skip_special_tokens=True)
 
 
-def translate_all(missing: list[str], batch_size: int = 32) -> dict[str, str]:
+def translate_offline(missing: list[str], batch_size: int = 32) -> dict[str, str]:
+    """Helsinki-NLP opus-mt-fr-en on CPU; glossary first, model for the rest, then the known-slip fixes."""
+    out: dict[str, str] = {}
+    todo = []
+    for s in missing:
+        g = GLOSSARY.get(s.lower())
+        (out.__setitem__(s, g) if g else todo.append(s))
+    if not todo:
+        return out
+    import transformers
     from transformers import MarianMTModel, MarianTokenizer
     import torch
+    transformers.logging.set_verbosity_error()
     torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     tok = MarianTokenizer.from_pretrained(MODEL, cache_dir=str(MODEL_DIR))
     model = MarianMTModel.from_pretrained(MODEL, cache_dir=str(MODEL_DIR)).eval()
+    for i in range(0, len(todo), batch_size):
+        batch = todo[i:i + batch_size]
+        for src, tr in zip(batch, translate_batch(model, tok, batch)):
+            en = clean(src, fix_mt(src, tr))
+            if en:
+                out[src] = en
+        log.info("offline: translated %d / %d", min(i + batch_size, len(todo)), len(todo))
+    return out
+
+
+CLAUDE_SYSTEM = """You translate product names and promo notes from Québec grocery and pharmacy flyers (French) into Canadian English for a deals website.
+Rules: keep brand names, formats, numbers, units and dollar amounts exactly as written (but write prices as $3.99); use everyday grocery-store English
+(gruau = oats, créneux = crunchy, crémeux = creamy, sous-vide = vacuum-packed, dés./désossé = boneless, avec os = bone-in, entier = whole,
+biologique = organic, surgelé = frozen, en grains = curds, pour les membres = for members, points en prime = bonus points, du Québec = from Québec);
+keep Québec dish names (tourtière, poutine) as is; no explanations, no quotes.
+Answer with a JSON array of strings, same length and order as the input array, nothing else."""
+
+
+def translate_claude(missing: list[str], batch_size: int = 80) -> dict[str, str]:
+    """Claude Haiku through the Messages API; a batch that fails twice is left for the offline model."""
+    import requests
+    key = os.environ["ANTHROPIC_API_KEY"]
     out: dict[str, str] = {}
     for i in range(0, len(missing), batch_size):
         batch = missing[i:i + batch_size]
-        for src, tr in zip(batch, translate_batch(model, tok, batch)):
-            en = clean(src, tr)
-            if en:
-                out[src] = en
-        log.info("translated %d / %d", min(i + batch_size, len(missing)), len(missing))
+        body = {"model": CLAUDE_MODEL, "max_tokens": 4000, "system": CLAUDE_SYSTEM,
+                "messages": [{"role": "user", "content": json.dumps(batch, ensure_ascii=False)}]}
+        for attempt in (1, 2):
+            try:
+                r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
+                                  headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}, json=body)
+                if r.status_code in (429, 500, 502, 503, 529):
+                    raise RuntimeError(f"HTTP {r.status_code}")
+                r.raise_for_status()
+                text = "".join(b.get("text", "") for b in r.json()["content"])
+                arr = json.loads(text[text.index("["):text.rindex("]") + 1])
+                if len(arr) != len(batch):
+                    raise ValueError(f"{len(arr)} answers for {len(batch)} strings")
+                for src, tr in zip(batch, arr):
+                    en = clean(src, str(tr))
+                    if en:
+                        out[src] = en
+                break
+            except Exception as e:
+                log.warning("claude batch %d attempt %d: %s", i // batch_size, attempt, e)
+        log.info("claude: translated %d / %d", min(i + batch_size, len(missing)), len(missing))
     return out
 
 
@@ -145,17 +227,28 @@ def main() -> int:
         df = pl.read_parquet(str(ROOT / "data" / "deals" / "**" / "*.parquet"), hive_partitioning=True)
     else:
         df = load_deals(date.fromisoformat(a.date) if a.date else latest_snapshot())
-    cache = load_cache()
+    cache = load_cache(); mt_sources = load_mt_sources()
     wanted = strings_to_translate(df)
+    claude = bool(os.environ.get("ANTHROPIC_API_KEY"))
     missing = [s for s in wanted if s not in cache]
-    log.info("%d distinct strings, %d cached, %d to translate", len(wanted), len(wanted) - len(missing), len(missing))
-    if a.dry_run or not missing:
+    upgrade = [s for s in wanted if s in cache and s in mt_sources] if claude else []
+    log.info("%d distinct strings, %d cached, %d to translate, %d offline ones to upgrade with Claude", len(wanted), len(wanted) - len(missing), len(missing), len(upgrade))
+    if a.dry_run or not (missing or upgrade):
         for s in missing[:20]:
             print(s)
         return 0
-    cache.update(translate_all(missing))
-    save_cache(cache)
-    log.info("cache: %d entries → %s", len(cache), CACHE.relative_to(ROOT))
+    todo = missing + upgrade[:1500]
+    done: dict[str, str] = {}
+    if claude:
+        done = translate_claude(todo)
+        mt_sources -= set(done)
+    left = [s for s in todo if s not in done and s not in cache]
+    if left:
+        offline = translate_offline(left)
+        mt_sources |= set(offline); done.update(offline)
+    cache.update(done)
+    save_cache(cache, mt_sources)
+    log.info("cache: %d entries (%d offline) → %s", len(cache), len(mt_sources & set(cache)), CACHE.relative_to(ROOT))
     return 0
 
 
