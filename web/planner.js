@@ -48,7 +48,8 @@ Réponds en français, en Markdown, exactement dans cet ordre :
 1. Une ligne de résumé : total vs budget, magasins, dates.
 2. **Menu** — tableau : Jour | Plat | Spéciaux utilisés | Coût est.
 3. **Liste d'épicerie** — par magasin, une ligne par item « item — qté — prix (circulaire | rég., est.) », sous-total par magasin, total, marge.
-4. Deux ou trois notes : restes, à congeler, à vérifier en magasin.`,
+4. **Recettes** — une par souper : portions, temps total, ingrédients avec quantités, puis 4 à 7 étapes numérotées de préparation et de cuisson (température, durée, indice de cuisson). Max ~120 mots par recette.
+5. Deux ou trois notes : restes, à congeler, à vérifier en magasin.`,
   en: `You are a meal planner for a Québec household. You build a week's menu from the flyer deals provided.
 
 Rules:
@@ -63,7 +64,8 @@ Answer in English, in Markdown, exactly in this order:
 1. One summary line: total vs budget, stores, dates.
 2. **Menu** — table: Day | Dish | Deals used | Est. cost
 3. **Shopping list** — grouped by store, one line per item "item — qty — price (flyer | reg., est.)", subtotal per store, total, headroom.
-4. Two or three notes: leftovers, what to freeze, what to double-check in store.`,
+4. **Recipes** — one per dinner: servings, total time, ingredients with quantities, then 4–7 numbered preparation and cooking steps (temperature, time, doneness cue). Max ~120 words each.
+5. Two or three notes: leftovers, what to freeze, what to double-check in store.`,
 };
 
 /**

@@ -45,7 +45,8 @@ most exposed part); prices themselves are facts. The footer links to every retai
   plain Lanczos; `product_images = false` → no photos.
 - **Install in your own assistant** — `curl -fsSL <site>/install.sh | sh` installs the `panier` skill
   for Claude Code and Codex (`~/.claude/skills/panier`, `~/.codex/skills/panier`); it reads the site's
-  `deals.js`, plans, and reports the chosen items.
+  `deals.js`, plans the week (menu, per-store list, and recipes with prep and cooking steps), and
+  reports the chosen items.
 
 ## Telemetry
 

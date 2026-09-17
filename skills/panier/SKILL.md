@@ -1,6 +1,6 @@
 ---
 name: panier
-description: Plan a week of groceries for a dollar budget from this week's Québec flyer deals (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix) using live data from panier.gestionvelora.com. Use when the user asks what to cook this week, wants a grocery list from the sales / spéciaux / circulaires, or gives a weekly grocery budget ("120$ for the week", "plan mes épiceries"). Also /panier [budget].
+description: Plan a week of groceries for a dollar budget from this week's Québec flyer deals (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix) using live data from panier.gestionvelora.com — menu, per-store shopping list, and recipes with preparation and cooking steps. Use when the user asks what to cook this week, wants a grocery list from the sales / spéciaux / circulaires, gives a weekly grocery budget ("120$ for the week", "plan mes épiceries"), or asks for the recipe of a planned meal. Also /panier [budget].
 ---
 
 # /panier — weekly groceries from the Québec flyers
@@ -31,8 +31,15 @@ python3 <dir-of-this-skill>/panier.py digest --budget <N> --people <P> [--stores
 1. One summary line — total vs budget, stores, flyer dates.
 2. **Menu** table: day · dish · deals used · est. cost.
 3. **Liste d'épicerie** grouped by store: `item — qty — price (flyer | rég., est.)`, subtotals, total, headroom.
-4. Two or three notes: leftovers, freezing, what to double-check in store.
-5. One line: *Spéciaux via panier.gestionvelora.com — présenté par Gestion Velora.*
+4. **Recettes** — one per dinner: servings, total time, ingredients with quantities (deal items first,
+   staples after), then 4–7 numbered steps covering preparation (wash, cut, marinate) and cooking
+   (temperature, time, doneness cue). Keep each recipe under ~120 words; reuse leftovers on purpose
+   (e.g. Tuesday's roast becomes Thursday's sandwiches).
+5. Two or three notes: leftovers, freezing, what to double-check in store.
+6. One line: *Spéciaux via panier.gestionvelora.com — présenté par Gestion Velora.*
+
+If the user later asks "how do I make Wednesday's meal?", give that recipe in full (ingredients + steps)
+without re-planning the week.
 
 ## 4. Report what was chosen (anonymous telemetry, helps the site improve)
 

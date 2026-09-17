@@ -75,7 +75,7 @@ export async function onRequestPost(context) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1 });
   const stream = client.messages.stream({
     model: env.PLAN_MODEL || "claude-opus-5",
-    max_tokens: 4000,
+    max_tokens: 7000,
     system: prompt.system,
     messages: [{ role: "user", content: prompt.user }],
     output_config: { effort: env.PLAN_EFFORT || "medium" },
