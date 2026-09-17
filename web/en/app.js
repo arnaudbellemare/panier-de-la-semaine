@@ -28,7 +28,7 @@ import { buildPrompt, catRank } from "/planner.js";
   const catLabel = c => CAT_LABEL[c] || c;
   const short = c => catLabel(c).replace(/ - /g, ' · ');
   const fmtDate = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-CA' : 'fr-CA', { day: 'numeric', month: 'short' }) : '';
-  const money = x => x == null ? '' : LANG === 'en' ? '$' + x.toFixed(2) : x.toFixed(2).replace('.', ',') + ' $';
+  const money = x => x == null ? '' : LANG === 'en' ? '$' + x.toFixed(2) : x.toFixed(2).replace('.', ',') + '\u00a0$';
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nz = v => v == null ? Infinity : v;
