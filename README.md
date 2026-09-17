@@ -48,6 +48,25 @@ most exposed part); prices themselves are facts. The footer links to every retai
   `deals.js`, plans the week (menu, per-store list, and recipes with prep and cooking steps), and
   reports the chosen items.
 
+## SEO / GEO (AI search)
+
+Audited with the local GEO Optimizer engine (`~/GEOoptimization`, same checks as `geosition run`):
+supermarches.ca scores **20/100** (critical); this site scores **89/100** (excellent) on the local
+build, ~92 once the domain is live. `geo.py` regenerates everything on each build so numbers stay fresh:
+
+- `robots.txt` with explicit allows for AI citation bots (OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended…)
+- `llms.txt` (+ `llms-full.txt` with this week's best deals per aisle and the FAQ)
+- `/ai/summary.json`, `/ai/faq.json`, `/ai/service.json`, `/.well-known/ai.txt`
+- `feed.xml` — Atom, one entry per flyer week; `og.png` — 1200×630 with the week's numbers
+- JSON-LD graph: Organization (Gestion Velora's real entity data from `site.toml → [sponsor.entity]`),
+  WebSite, WebApplication, Dataset, FAQPage, BreadcrumbList
+- On-page: H1, "Comment ça marche", visible FAQ (question headings with ids), À propos; sub-pages
+  `/a-propos/`, `/contact/`, `/services/`, `/prix/`, `/actualites/` (weekly recap from the parquet history)
+- `_redirects` for `/about`, `/pricing`, `/blog`; CSS / JS / icon sprite as separate cached files
+
+Re-audit locally: run `wrangler pages dev` then `geosition run` against the deployed domain (the CLI refuses
+private addresses; for localhost, call `geo_optimizer.core.audit.run_full_audit` with the SSRF validator relaxed).
+
 ## Telemetry
 
 `POST /api/telemetry` records what people plan (source site/artifact/skill, kind basket/ai/cart,
@@ -70,6 +89,7 @@ npx wrangler d1 execute panier --remote --command "SELECT desc, store, count(*) 
 | `templates/index.html` | the page template (`{{placeholders}}` from `site.toml`) |
 | `assets/stores/*.webp` | retailer logos (from the retailers' sites / Wikimedia Commons), embedded into `deals.js` as data URIs |
 | `web/planner.js` | prompt builder shared by the page and the API |
+| `geo.py`, `templates/page.html` | GEO files (robots, llms, ai json, feed, og.png, JSON-LD, FAQ) and the sub-page template |
 | `web/install.sh` | one-line installer for the `panier` skill |
 | `skills/panier/` | the installable skill (`SKILL.md` + dependency-free `panier.py`) |
 | `functions/api/plan.js` | Pages Function: `GET` health, `POST` streams a menu from Claude |

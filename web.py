@@ -26,6 +26,7 @@ import json
 import logging
 import math
 import os
+import re
 import sys
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
@@ -37,6 +38,7 @@ from PIL import Image, ImageFilter
 
 from menu import (HOUSEHOLD, ROOT, flyer_week, latest_snapshot, load_deals,
                   load_household, per_100_value, refresh)
+import geo
 
 OUT = ROOT / "web" / "deals.js"
 SITE_TOML = ROOT / "site.toml"
@@ -173,8 +175,8 @@ def load_site() -> dict:
         return tomllib.load(f)
 
 
-def render_index(site: dict, snapshot: date, week: tuple, n_deals: int) -> None:
-    """Fill the template's {{placeholders}} (SEO, sponsor, source) and write web/index.html."""
+def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None) -> None:
+    """Fill the template's {{placeholders}} (SEO, sponsor, source, GEO blocks) and write web/index.html."""
     sp, src = site.get("sponsor", {}), site.get("source", {})
     url = site.get("url", "").rstrip("/")
     desc = site.get("description", "")
@@ -186,18 +188,31 @@ def render_index(site: dict, snapshot: date, week: tuple, n_deals: int) -> None:
         "sponsor_name": sp.get("name", ""), "sponsor_url": sp.get("url", "#"), "sponsor_tagline": sp.get("tagline", ""),
         "sponsor_blurb": sp.get("blurb", ""), "sponsor_logo": sp.get("logo", ""),
         "source_name": src.get("name", "supermarches.ca"), "source_url": src.get("url", "https://supermarches.ca/"),
+        **(extra or {}),
     }
     html = TEMPLATE.read_text(encoding="utf-8")
     for k, v in values.items():
         html = html.replace("{{" + k + "}}", str(v).replace('"', "&quot;") if k == "description" else str(v))
-    INDEX.write_text(html, encoding="utf-8")
-    # claude.ai artifact copy: same page without the document wrapper (the viewer supplies it)
+    # claude.ai artifact copy: same page without the document wrapper (the viewer supplies it), everything inline
     body = html.split("<head>", 1)[1].replace("</head>\n<body>\n", "", 1).replace("</body>\n</html>", "", 1)
     (INDEX.parent / "artifact.html").write_text(body, encoding="utf-8")
+    # site copy: CSS, icon sprite and app script as separate cacheable files → lean HTML (better text ratio, faster repeat visits)
+    web = INDEX.parent
+    m = re.search(r"<style>\n(.*?)</style>", html, re.S); (web / "styles.css").write_text(m.group(1), encoding="utf-8")
+    html = html.replace(m.group(0), '<link rel="stylesheet" href="styles.css">')
+    m = re.search(r"<!-- Lucide icons.*?<svg width=\"0\" height=\"0\"[^>]*>\n(.*?)\n</svg>", html, re.S)
+    (web / "icons.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg">\n' + m.group(1) + "\n</svg>\n", encoding="utf-8")
+    html = html.replace(m.group(0), "").replace('href="#i-', 'href="icons.svg#i-')
+    m = re.search(r"<script type=\"module\">\n(.*?)</script>", html, re.S)
+    (web / "app.js").write_text(m.group(1).replace("href=\"#i-", "href=\"icons.svg#i-"), encoding="utf-8")
+    html = html.replace(m.group(0), '<script type="module" src="app.js"></script>')
+    INDEX.write_text(html, encoding="utf-8")
+    entries = [("", "daily", "1.0"), ("actualites/", "weekly", "0.7"), ("services/", "monthly", "0.6"), ("a-propos/", "monthly", "0.5"),
+               ("prix/", "monthly", "0.4"), ("contact/", "monthly", "0.4")]
     SITEMAP.write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"  <url><loc>{url}/</loc><lastmod>{snapshot.isoformat()}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n"
-        "</urlset>\n", encoding="utf-8")
+        + "".join(f"  <url><loc>{url}/{p}</loc><lastmod>{snapshot.isoformat()}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n" for p, c, pr in entries)
+        + "</urlset>\n", encoding="utf-8")
 
 
 def export(snapshot: date) -> Path:
@@ -251,7 +266,9 @@ def export(snapshot: date) -> Path:
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.EPICERIE = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
-    render_index(site, snapshot, (start.isoformat() if start else None, end.isoformat() if end else None), df.height)
+    week = (start.isoformat() if start else None, end.isoformat() if end else None)
+    extra = geo.build_all(ROOT / "web", site, snapshot, df, week, ROOT / "data" / "deals", MODEL_DIR)
+    render_index(site, snapshot, week, df.height, extra)
     skill_out = ROOT / "web" / "skill"; skill_out.mkdir(exist_ok=True)
     for f in (ROOT / "skills" / "panier").iterdir():  # the installable skill is served by the site
         (skill_out / f.name).write_bytes(f.read_bytes())

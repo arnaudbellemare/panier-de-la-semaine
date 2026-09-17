@@ -1,0 +1,407 @@
+# Panier de la semaine
+
+> Tous les spéciaux d'épicerie et de pharmacie du Québec (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX), mis à jour chaque jour, avec un planificateur de panier selon un budget, des idées de repas et une liste par magasin. Semaine du 2026-09-10 au 2026-09-16 : 1953 produits en promotion. Commandité par Gestion Velora.
+
+## Pages
+
+- [Accueil — spéciaux de la semaine](https://panier.gestionvelora.com/): 1953 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
+- [Planificateur de panier](https://panier.gestionvelora.com/#planifier): remplit un budget avec les meilleurs prix, idées de repas, liste par magasin
+- [Questions fréquentes](https://panier.gestionvelora.com/#faq): fonctionnement, magasins couverts, mise à jour, panier synchronisé
+- [À propos](https://panier.gestionvelora.com/a-propos/): qui fait le site, d'où viennent les données
+- [Services](https://panier.gestionvelora.com/services/): spéciaux, planificateur selon un budget, liste synchronisée, skill pour assistants IA
+- [Prix](https://panier.gestionvelora.com/prix/): gratuit, sans compte — pourquoi
+- [Actualités](https://panier.gestionvelora.com/actualites/): résumé daté de chaque semaine de circulaires
+- [Contact](https://panier.gestionvelora.com/contact/): courriel, téléphone, adresse de Gestion Velora
+- [Installer le skill pour Claude Code / Codex](https://panier.gestionvelora.com/#assistant): `curl -fsSL https://panier.gestionvelora.com/install.sh | sh`
+
+## Données
+
+- [Spéciaux de la semaine, texte complet](https://panier.gestionvelora.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-09-16
+- [deals.js](https://panier.gestionvelora.com/deals.js): jeu de données complet (JSON) — prix, format, prix au 100 g, magasin, dates
+- [Flux Atom](https://panier.gestionvelora.com/feed.xml): une entrée par semaine de circulaires
+- [Plan du site](https://panier.gestionvelora.com/sitemap.xml)
+
+## Faits marquants cette semaine
+
+- 1953 produits en promotion, 9 bannières, 24 rayons
+- Protéine la moins chère au kilo : Dindon surgelé à 1.78 / lb 3.92 / kg chez MAXI
+- BRUNET : 132 spéciaux
+- FAMILIPRIX : 108 spéciaux
+- IGA : 272 spéciaux
+- JEAN COUTU : 118 spéciaux
+- MAXI : 342 spéciaux
+- METRO : 368 spéciaux
+- PROVIGO : 207 spéciaux
+- SUPER C : 305 spéciaux
+- UNIPRIX : 101 spéciaux
+
+## Commanditaire
+
+- [Gestion Velora](https://www.gestionvelora.com/): Syndicat de copropriété et gestion locative à Montréal. Votre tranquillité. Notre affaire.
+
+## Optional
+
+- [Skill panier (SKILL.md)](https://panier.gestionvelora.com/skill/SKILL.md)
+- [robots.txt](https://panier.gestionvelora.com/robots.txt)
+
+# Spéciaux de la semaine du 2026-09-10 au 2026-09-16 (relevé du 2026-09-16)
+
+Format : produit · marque · format — prix chez MAGASIN. Les prix sont ceux des circulaires ; vérifier en magasin.
+
+## Viandes (68 spéciaux)
+
+- Demi longe de porc frais désossée — 1.98 / lb 4.37 / kg chez MAXI
+- Rôti d'épaule de porc frais — 2.49 / lb 5.49 / kg chez IGA
+- Demi-longe de porc frais désossée — 2.77 / lb 6.11 / kg chez SUPER C
+- Côtelettes de porc frais désossées · Format écono — 2.77 / lb 6.11 / kg chez SUPER C
+- Demi-longe de bout de côtes de porc désossée · Format écono — 2.77 / lb 6.11 / kg chez SUPER C
+- Épaule picnic de porc fumée · Lévesque — 2.94 / lb 6.48 / kg chez SUPER C
+- Côtelettes de longe de porc — 3.00 / lb 6.61 / kg chez PROVIGO
+- Saucisses · La Fernandière · 375 g — 3 / 10.00 ou 4.99 / ch. chez METRO
+- Épaule de porc picnic frais, avec os · Format écono — 3.49 / lb 7.69 / kg chez SUPER C
+- Saucisses fumées · Lafleur · 375 g — 3.49 / ch. chez METRO
+- Saucisses fumées · Lafleur · 450 g — 3.49 / ch. chez METRO
+- Saucisses · Lafleur · 375 g — 3.50 / ch. chez MAXI
+- Saucisses · Lafleur · 375 g — 3.50 / ch. chez PROVIGO
+- Filets de porc frais · Olymel · Env. 900 g — 3.99 / lb 8.80 / kg chez METRO
+- Filets de porc assaisonnées, marinés · Format écono — 4.99 / lb 11.00 / kg chez METRO
+
+## Volailles (14 spéciaux)
+
+- Dindon surgelé · Flamingo · 3-9 kg — 1.78 / lb 3.92 / kg chez MAXI
+- Poulets entiers frais — 2.49 / lb 5.49 / kg chez PROVIGO
+- Pilons de poulet frais · Format écono — 3.79 / lb 8.36 / kg chez SUPER C
+- Hauts de cuisse de poulet · Format Club — 3.88 / lb 8.55 / kg chez MAXI
+- Cuisses de poulet frais avec dos · Format écono — 3.99 / lb 8.80 / kg chez METRO
+- Pilons de poulet frais — 4.29 / lb 9.46 / kg chez SUPER C
+- Poulet de grain entier, catégorie A · Mieux-être · Env. 2 kg — 4.99 / lb 11.00 / kg chez METRO
+- Pilons de poulet frais · Maple Leaf · 872 g — 6.00 / ch. chez MAXI
+- Bacon de dinde · Butterball · 375 g — 6.88 / ch. chez MAXI
+- Poulet au beurre · Plaisirs Gastronomiques · 420 g — 7.99 / ch. chez METRO
+- Poulet cuit effiloché · Maple Leaf · 250 g — 7.99 / ch. chez SUPER C
+- Lanières de poulet · Format écono — 10.99 / lb 24.23 / kg chez SUPER C
+- Cuisses de canard confites · Plaisirs Gastronomiques · 500 g — 14.99 / ch. chez METRO
+- Cuisses de canard confites · Lac Brome · 550 g — 18.99 / ch. chez IGA
+
+## Fruits de mer - Poissons (38 spéciaux)
+
+- Bâtonnets de goberge à saveur de crabe · SeaQuest · 227 g — 3.50 / ch. chez PROVIGO
+- Goberge à saveur de homard · SeaQuest · 227 g — 3.50 / ch. chez PROVIGO
+- Goberge à saveur de crabe · SeaQuest · 227 g — 3.50 / ch. chez PROVIGO
+- Saumon fumé surgelé en tranches · DOM · 50 g — 3.78 / ch. chez MAXI
+- Flocons de goberge à saveur de crabe · Selection · 227 g — 4.49 / ch. chez METRO
+- Bâtonnets de goberge à saveur de crabe · Selection · 227 g — 4.49 / ch. chez METRO
+- Filets de sole sauvage du Paicifique surgelés · High Liner · 227 g — 4.99 / ch. chez METRO
+- Filets de saumon sauvage du Pacifique surgelées · High Liner · 227 g — 4.99 / ch. chez METRO
+- Saumon coho fumé tranché, surgelé · Nanuk · 85 g — 6.48 / ch. chez MAXI
+- Filets de sole surgelés · SeaQuest · 400 g — 6.48 / ch. chez MAXI
+- Couronne de crevettes cuites surgelées · SeaQuest · 227 g — 7.00 / ch. chez PROVIGO
+- Pétoncles de baie non cuits surgelés · SeaQuest · 400 g — 7.00 / ch. chez PROVIGO
+- Pétoncles surgelés · Blue Tide · 340 g — 7.99 / ch. chez IGA
+- Darnes de pangasius surgelés · 1 kg — 8.00 / ch. chez MAXI
+- Crevettes blanches colossales du Pacifique crues, à décorticage éclair surgelées · SeaQuest · 300 g — 8.00 / ch. chez PROVIGO
+
+## Charcuterie (38 spéciaux)
+
+- Pâté · La Belle Bretagne · 150 g — 2.00 / ch. chez MAXI
+- Trousse-repas · Schneiders · 75-120 g — 2.50 / ch. chez MAXI
+- Esemble-repas · Schneiders · 75-120 g — 2 / 6.00 ou 4.00 / ch. chez PROVIGO
+- Poitrine de dinde cuite · Olymel · 150 g — 3.88 / ch. chez MAXI
+- Charcuterie tranchées · Olymel · 175 g — 3.88 / ch. chez MAXI
+- Bologne · Lafleur · 675 g — 3.88 / ch. chez MAXI
+- Cretons · Gaspésien · 175 g — 3.99 / ch. chez SUPER C
+- Esemble-repas · Schneiders · 75-120 g — 3.99 / ch. chez SUPER C
+- Pepperoni tranché · Roma · 250 g — 3.99 / ch. chez IGA
+- Émincé de jambon · Olymel · 175 g — 4.00 / ch. chez METRO
+- Émincé de poitrine de dinde · Olymel · 175 g — 4.00 / ch. chez METRO
+- Salami · Mastro · 125 g — 4.47 / ch. chez IGA
+- Prosciutto en tranches · San Daniele · 100 g — 4.47 / ch. chez IGA
+- Salami · Mastro · 150 g — 4.47 / ch. chez IGA
+- Mortadelle · San Daniele · 175 g — 5.00 / ch. chez PROVIGO
+
+## Fruits - Légumes - Noix (205 spéciaux)
+
+- Maïs en épi deux couleurs — 5 / 1.95 ou 0.39 / ch. chez SUPER C
+- Courge poivré — 0.88 / lb 1.94 / kg chez SUPER C
+- Citrons · Gr. 88 — 0.88 / ch. chez METRO
+- Radis — 0.88 / ch. chez MAXI
+- Courge Delicata — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge spaghetti — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge ambercup — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge Stripetti — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge buttercup — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge musquée — 0.88 / lb 1.94 / kg chez SUPER C
+- Pommes Paula Red — 0.88 / lb 1.94 / kg chez MAXI
+- Aubergine — 0.88 / lb 1.94 / kg chez SUPER C
+- Oignons verts — 0.88 / ch. chez MAXI
+- Courge dumpling — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge Sweet Mama — 0.88 / lb 1.94 / kg chez SUPER C
+
+## Produits laitiers - Glaces (189 spéciaux)
+
+- Yogourt à boire · Yoplait · 200 ml — 0.97 / ch. chez METRO
+- Yogourt à boire · Yoplait · 200 ml — 1.25 / ch. chez PROVIGO
+- Lait au chocolat · Québon · 1 L — 1.68 / ch. chez MAXI
+- Lait évaporé · Carnation · 354 ml — 2.49 / ch. chez METRO
+- Tartinade · Lactantia · 427 g — 2.49 / ch. chez SUPER C
+- Margarine à l'ail · Lactantia · 227 g — 2.49 / ch. chez SUPER C
+- Yogourt au fromage frais · Yoplait · 6 x 60 g — 2.88 / ch. chez MAXI
+- Crème 5 % · Québon · 473 ml — 2.88 / ch. chez MAXI
+- Crème sure · Sealtest · 500 ml — 2.88 / ch. chez MAXI
+- Yogourt · Yoplait · 8 un. — 2.88 / ch. chez MAXI
+- Crème 15 % · Québon · 473 ml — 2.88 / ch. chez MAXI
+- Fromage · La vache qui rit · 133 g — 2.88 / ch. chez MAXI
+- Crème 35 % · Québon · 237 ml — 2.88 / ch. chez MAXI
+- Crème 10 % · Québon · 473 ml — 2.88 / ch. chez MAXI
+- Yogourt grec à boire · Danone · 300 ml — 2.99 / ch. chez SUPER C
+
+## Pâtes - Farines - Oeufs (27 spéciaux)
+
+- Nouilles instantanées · Mr. Noodles · 85 g — 5 / 2.00 ou 0.40 / ch. chez SUPER C
+- Pâtes alimentaires · Catelli · 454 g — 1.48 / ch. chez MAXI
+- Pâtes alimentaires · Barilla · 410 g — 1.67 / ch. chez PROVIGO
+- Pâtes alimentaires · Barilla · 340 g — 1.67 / ch. chez PROVIGO
+- Pâtes alimentaires · Barilla · 340-454 g — 3 / 5.00 ou 1.67 / ch. chez SUPER C
+- Macaroni au fromage · Annie's · 170 g — 1.88 / ch. chez MAXI
+- Pâtes alimentaires · Barilla · 340 g — 1.99 / ch. chez IGA
+- Pâtes alimentaires · Barilla · 340 g — 1.99 / ch. chez IGA
+- Pâtes alimentaires · Barilla · 340 g — 1.99 / ch. chez IGA
+- Pâtes alimentaires · Selection · 900 g — 2 / 4.00 ou 2.99 / ch. chez METRO
+- Nouilles · Haiku · 300 g — 2.49 / ch. chez IGA
+- Pâte alimentaire · Primo · 750 g — 2 / 5.00 ou 3.00 / ch. chez PROVIGO
+- Pâtes fraîches · Ziggy's · 350-360 g — 2.88 / ch. chez MAXI
+- Pâtes alimentaires · Catelli · 340 g — 3.00 / ch. chez MAXI
+- Pâtes alimentaires · Catelli · 340 g — 3.49 / ch. chez METRO
+
+## Céréales - Gruau - Riz (18 spéciaux)
+
+- Riz · Ben's Original · 132 g — 1.69 / ch. chez SUPER C
+- Céréale · General Mills — 3.33 / ch. chez SUPER C
+- Céréale · General Mills · 300-437 g — 3.48 / ch. chez MAXI
+- Céréale · Kellogg's · 210-525 g — 3.87 / ch. chez IGA
+- Céréale · General Mills — 4.87 / ch. chez METRO
+- Céréales granola · La Fourmi · 180 g — 4.99 / ch. chez IGA
+- Céréales granola · La Fourmi · 283 g — 4.99 / ch. chez IGA
+- Céréale · General Mills · 317-778 g — 5.00 / ch. chez PROVIGO
+- Céréale · Kellogg's — 5.47 / ch. chez SUPER C
+- Céréale · General Mills · 455-778 g — 5.99 / ch. chez IGA
+- Céréale · Kellogg's · 480-650 g — 7.99 / ch. chez PROVIGO
+- Céréale · Kellogg's · 700 g-1,05 kg — 8.99 / ch. chez IGA
+- Céréale · Nature's Path · 225 g — 9.99 / ch. chez METRO
+- Riz basmati · Dainty · 1,6 kg — 10.99 / ch. chez IGA
+- Riz · Dainty · 1,6 kg — 10.99 / ch. chez IGA
+
+## Boulangerie - Pâtisserie (51 spéciaux)
+
+- Glaçage à gâteau · Betty Crocker · 340 g — 1.87 / ch. chez MAXI
+- Glaçage à gâteau · Betty Crocker · 450 g — 1.87 / ch. chez MAXI
+- Mélange à gâteau · Betty Crocker · 375 g — 1.87 / ch. chez MAXI
+- Mélange à gâteau · Betty Crocker · 404 g — 1.87 / ch. chez MAXI
+- Pita · Adonis · 225 g — 1.99 / ch. chez METRO
+- Bagels tranchés · Selection · 340 g — 2.49 / ch. chez SUPER C
+- Bagels · Selection · 6 un. — 2.49 / ch. chez SUPER C
+- Gâteaux · Vachon · 250-336 g — 2.95 / ch. chez PROVIGO
+- Coquilles à taco · Old El Paso · 125 g — 2.99 / ch. chez IGA
+- Beignes glacés · Selection · 552 g-12 un. — 2.99 / ch. chez SUPER C
+- Pain tranché · Première Moisson · 475 g — 2 / 6.00 ou 3.99 / ch. chez METRO
+- Bagels · 452 g-4 un. — 3.49 / ch. chez METRO
+- Pain aux raisins · Sun-Maid · 450 g — 3.49 / ch. chez SUPER C
+- Shortening · Crisco · 454 g — 3.50 / ch. chez MAXI
+- Pains à hot dog · POM · 6 un. — 2 / 7.00 ou 4.79 / ch. chez METRO
+
+## Conserves - Prêt-à-manger - Soupes (72 spéciaux)
+
+- Pâte de tomates · Unico · 156 ml — 0.88 / ch. chez MAXI
+- Soupe · Campbell's · 284 ml — 0.99 / ch. chez SUPER C
+- Pâte de tomates · Unico · 156 ml — 1.25 / ch. chez PROVIGO
+- Fèves · Clark · 398 ml — 1.28 / ch. chez MAXI
+- Légumineuses · Unico · 540 ml — 1.33 / ch. chez MAXI
+- Tomates · Unico · 796 ml — 1.33 / ch. chez MAXI
+- Thon pâle · Clover Leaf · 170 g — 1.48 / ch. chez MAXI
+- Thon aromatisé · Clover Leaf · 85 g — 1.48 / ch. chez MAXI
+- Soupe prête à servir · Campbell's · 515 ml — 1.50 / ch. chez MAXI
+- Soupe · Habitant · 796 ml — 1.50 / ch. chez MAXI
+- Tomates · Pastene · 796 ml — 3 / 5.00 ou 1.67 / ch. chez SUPER C
+- Bouillon · Sans nom · 900 ml — 2 / 3.50 ou 2.29 / ch. chez PROVIGO
+- Plat d'accompagnement · Knorr · 120-167 g — 1.75 / ch. chez IGA
+- Bouillon sans sel ajouté · Campbell's · 900 ml — 1.77 / ch. chez SUPER C
+- Bouillon de boeuf · Campbell's · 900 ml — 1.77 / ch. chez SUPER C
+
+## Condiments - Huiles - Sauces (79 spéciaux)
+
+- Sauce · Cordon Bleu · 398 ml — 1.28 / ch. chez MAXI
+- Sauce · Esta · 398 ml — 1.28 / ch. chez MAXI
+- Sauce · Cordon Bleu · 284 ml — 1.28 / ch. chez MAXI
+- Mélange de sauce · Cordon Bleu · 26 g — 1.48 / ch. chez MAXI
+- Assaisonnement · Taco Bell · 28 g — 1.49 / ch. chez METRO
+- Mélange à sauce · Knorr — 3 / 5.00 ou 1.67 / ch. chez SUPER C
+- Mélange à sauce · Pacini · 45 g — 1.69 / ch. chez METRO
+- Mélange à sauce · The Keg · 22-31 g — 1.69 / ch. chez METRO
+- Mélange à sauce · St-Hubert · 21-52 g — 1.69 / ch. chez METRO
+- Sauce pour pâtes · Catelli · 600-640 ml — 1.88 / ch. chez SUPER C
+- Sucre granulé · Lantic · 2 kg — 1.98 / ch. chez MAXI
+- Sauce soya · Selection · 450 ml — 1.99 / ch. chez SUPER C
+- Sauce tomate · Hunt's · 680 ml — 1.99 / ch. chez SUPER C
+- Sauce soya · Lucky Koi · 450 ml — 1.99 / ch. chez SUPER C
+- Mélange à sauce · The Keg · 22-31 g — 2.00 / ch. chez PROVIGO
+
+## Confitures - Tartinades - Sirops (18 spéciaux)
+
+- Gelée · Dora · 500 ml — 3.88 / ch. chez MAXI
+- Tartinade · Dora · 500 ml — 3.88 / ch. chez MAXI
+- Confiture · Dora · 500 ml — 3.88 / ch. chez MAXI
+- Marmelade · Dora · 500 ml — 3.88 / ch. chez MAXI
+- Beurre d'arachide · Kraft · 500 g — 3.99 / ch. chez BRUNET
+- Tartinade légère · Habitant · 500 ml — 4.49 / ch. chez METRO
+- Gelée · Dora · 500 ml — 4.49 / ch. chez METRO
+- Gelée · Smucker's · 250 ml — 4.99 / ch. chez IGA
+- Confiture · Smucker's · 250 ml — 4.99 / ch. chez IGA
+- Beurre d'arachide naturel · Natur · 500 g — 4.99 / ch. chez IGA
+- Marmelade · Smucker's · 250 ml — 4.99 / ch. chez IGA
+- Beurre d'arachide · Kraft · 500 g — 5.49 / ch. chez METRO
+- Sirop d'érable · Irrésistible · 375-540 ml — 6.97 / ch. chez SUPER C
+- Sirop d'érable pur · Les Sucreries · 540 ml — 6.99 / ch. chez IGA
+- Tartinade aux noisettes-chocolat · Selection · 725 g — 6.99 / ch. chez METRO
+
+## Aliments surgelés (121 spéciaux)
+
+- Repas surgelé · Selection · 215 g — 0.94 / ch. chez METRO
+- Dîner surgelé · Michelina's · 227-284 g — 1.33 / ch. chez SUPER C
+- Pommes de terre frites surgelées · Cavendish · 540-750 g — 2.97 / ch. chez IGA
+- Gaufres surgelées · Kellogg's · 280-330 g — 2.99 / ch. chez METRO
+- Pizzas pochettes surgelées · McCain · 300 g — 2.99 / ch. chez METRO
+- Légumes surgelés · Irrésistible · 340-500 g — 2.99 / ch. chez METRO
+- Pommes de terre frites surgelées · McCain · 454-750 g — 2.99 / ch. chez METRO
+- Crème glacée · Chapman's · 500 ml — 3.00 / ch. chez PROVIGO
+- Perogies · Cheemo · 745-907 g — 3.00 / ch. chez MAXI
+- Pizza surgelée · Dr. Oetker · 320-390 g — 3.47 / ch. chez SUPER C
+- Pizza surgelée · Dr. Oetker · 395-410 g — 3.47 / ch. chez SUPER C
+- Minis pizzas piccolissima surgelées · Dr. Oetker · 288 g — 3.47 / ch. chez SUPER C
+- Bâtonnets à l'ail surgelés · Dr. Oetker · 317 g — 3.47 / ch. chez SUPER C
+- Légumes surgelés · Selection · 500-700 g — 3.49 / ch. chez METRO
+- Croûte à tarte profonde surgelée · Tenderflake · 255-350 g — 3.49 / ch. chez METRO
+
+## Biologique - Naturel (48 spéciaux)
+
+- Courge spaghetti biologique — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge musquée biologique — 0.88 / lb 1.94 / kg chez SUPER C
+- Courge poivrée biologique — 0.88 / lb 1.94 / kg chez SUPER C
+- Citrons biologiques · Gr. 95 — 0.98 / ch. chez METRO
+- Courge poivrée biologique — 1.49 / lb 3.28 / kg chez METRO
+- Courge musquée biologique — 1.49 / lb 3.28 / kg chez METRO
+- Courge spaghetti biologique — 1.49 / lb 3.28 / kg chez METRO
+- Chou vert biologique — 1.49 / lb 3.28 / kg chez METRO
+- Aliments biologique en purée pour bébés · Personnelle Bébé · 128 ml — 3 / 5.00 ou 2.49 / ch. chez METRO
+- Carottes coupées biologiques · 454 g — 1.99 / ch. chez METRO
+- Boisson de soya biologique · Natura · 946 ml — 2.00 / ch. chez MAXI
+- Boisson de soya biologique · Natur-a · 946 ml — 2.29 / ch. chez SUPER C
+- Boisson à l'avoine biologique · Natur-a · 946 ml — 2.29 / ch. chez SUPER C
+- Boisson de riz biologique · Natur-a · 946 ml — 2.29 / ch. chez SUPER C
+- Barres granola biologiques · Made Good · 120 g — 2.29 / ch. chez PROVIGO
+
+## Café - Thés - Tisanes (29 spéciaux)
+
+- Thé glacé · Arizona · 960 ml — 1.88 / ch. chez MAXI
+- Thé glacé · Arizona · 960 ml — 1.88 / ch. chez SUPER C
+- Thé glacé · Arizona · 960 ml — 1.88 / ch. chez IGA
+- Thé glacé · Fuze · 10 x 200 ml — 4.49 / ch. chez METRO
+- Tisane en sachets · Four O'Clock · 20 un. — 4.99 / ch. chez FAMILIPRIX
+- Sirop à la fraise · Nesquik · 510 ml — 5.79 / ch. chez IGA
+- Poudre de chocolat · Nesquik · 540 g — 5.79 / ch. chez IGA
+- Sirop au chocolat · Nesquik · 700 ml — 5.79 / ch. chez IGA
+- Café en capsules · Agga · 10 un. — 5.99 / ch. chez IGA
+- Café instantané · Nescafé · 100-170 g — 6.49 / ch. chez SUPER C
+- Café instantané · Nescafé · 90-100 g — 6.49 / ch. chez SUPER C
+- Café instantané · Nescafé · 170 g — 6.49 / ch. chez JEAN COUTU
+- Café instantané · Maxwell House · 150 g — 6.99 / ch. chez BRUNET
+- Café en godets K-cup · McCafé · 10-12 un. — 12.99 / ch. chez METRO
+- Café moulu · Tim Hortons · 300 g — 12.99 / ch. chez IGA
+
+## Boissons - Eau - Jus (100 spéciaux)
+
+- Eau de source gazéfiée · Irrésistible · 1 L — 0.99 / ch. chez BRUNET
+- Eau de source gazéifiée · Selection · 1 L — 0.99 / ch. chez METRO
+- Eau de source déminéralisée · Essentiel · 4 L — 1.49 / ch. chez FAMILIPRIX
+- Boisson gazeuse · Pepsi · 1 L — 2 / 3.00 ou 1.50 / ch. chez IGA
+- Eau de source gazéifiée · Montellier · 1 L — 2 / 3.00 ou 1.50 / ch. chez IGA
+- Thé glacé · Brisk · 710 ml — 2 / 3.00 ou 1.50 / ch. chez IGA
+- Boisson · Fruité · 2 L — 1.77 / ch. chez SUPER C
+- Jus de fruits · Oasis · 960 ml — 1.88 / ch. chez SUPER C
+- Jus de fruits · Oasis · 960 ml — 1.88 / ch. chez MAXI
+- Jus de fruits · Oasis · 960 ml — 1.88 / ch. chez IGA
+- Boisson de fruits · Del Monte · 1 L — 1.88 / ch. chez IGA
+- Nectar de fruits · Del Monte · 960 ml — 1.88 / ch. chez IGA
+- Boisson gazeuse · Selection · 2 L — 1.88 / ch. chez METRO
+- Cocktail de légumes · Oasis · 960 ml — 1.88 / ch. chez IGA
+- Nectar · Del Monte · 960 ml — 1.88 / ch. chez MAXI
+
+## Biscuits - Collations - Friandises (160 spéciaux)
+
+- Friandises chocolatées · Hershey's · 39-58 g — 0.99 / ch. chez IGA
+- Friandises chocolatées · Hershey’s · 42-60 g — 0.99 / ch. chez SUPER C
+- Croustilles · Selection · 150 g — 0.99 / ch. chez JEAN COUTU
+- Croustilles · Selection · 150 g — 2 / 2.22 chez BRUNET
+- Gaufrettes · Selection · 200 g — 2 / 2.22 chez BRUNET
+- Croustilles · Essentiel · 150 g — 1.49 / ch. chez FAMILIPRIX
+- Barres de chocolat · Nestlé — 2 / 3.00 chez UNIPRIX
+- Pouding en coupe · Snack Pack · 4 un. — 3 / 5.00 ou 1.67 / ch. chez SUPER C
+- Collation aux pommes · Mieux-Être · 4 x 90 g — 3 / 5.00 ou 1.67 / ch. chez SUPER C
+- Chocolat · Kinder Surprise · 39-52 g — 2 / 3.50 chez BRUNET
+- Pouding en coupe · Selection · 4 un. — 1.79 / ch. chez METRO
+- Barre énergétique · Clif Bar · 68 g — 1.99 / ch. chez SUPER C
+- Barres granola · Leclerc · 175 g — 1.99 / ch. chez SUPER C
+- Barres · Leclerc · 223 g — 1.99 / ch. chez SUPER C
+- Barre · Leclerc · 140-175 g — 1.99 / ch. chez SUPER C
+
+## Bières - Vins (197 spéciaux)
+
+- Boisson de malt alcoolisée · Mott's · 4 x 341 ml — 7.99 / ch. chez METRO
+- Vin rouge · Au Quotidien · 1 L — 11.00 / ch. chez PROVIGO
+- Vin blanc · Au Quotidien · 1 L — 11.00 / ch. chez PROVIGO
+- Vin blanc · Nicolas Laloux · 1 L — 11.48 / ch. chez MAXI
+- Vin rouge · Nicolas Laloux · 1 L — 11.48 / ch. chez MAXI
+- Vin rouge · Marquis de Méricourt · 1 L — 12.00 / ch. chez PROVIGO
+- Vin blanc · Marquis de Méricourt · 1 L — 12.00 / ch. chez PROVIGO
+- Bière · Modelo · 6 x 355 ml — 2 / 27.00 ou 15.99 / ch. chez METRO
+- Bière en canettes · Corona · 4 x 473 ml — 2 / 27.00 ou 15.99 / ch. chez METRO
+- Bière · Corona · 6 x 330 ml — 2 / 27.00 ou 15.99 / ch. chez METRO
+- Vin blanc · Cata Vento · 750 ml — 14.49 / ch. chez METRO
+- Vin blanc · Les Trois Pignons · 1 L — 15.49 / ch. chez SUPER C
+- Vin rouge · Bù · 750 ml — 15.49 / ch. chez SUPER C
+- Vin rouge · Les Trois Pignons · 750 ml — 15.49 / ch. chez SUPER C
+- Vin blanc · Bù · 750 ml — 15.49 / ch. chez SUPER C
+
+## Questions fréquentes
+
+### Qu'est-ce que Panier de la semaine ?
+
+Un site gratuit qui regroupe chaque jour tous les spéciaux d'épicerie et de pharmacie du Québec — 1953 produits en promotion chez 9 bannières (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX) pour la semaine du 10 septembre 2026 au 16 septembre 2026 — et qui bâtit une sélection, des idées de repas et une liste par magasin selon ton budget. Un projet de Gestion Velora.
+
+### Quels magasins sont couverts ?
+
+BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX. Chaque produit indique son magasin, son prix de circulaire, son format et son prix au 100 g ou 100 ml pour comparer d'une bannière à l'autre.
+
+### À quelle fréquence les spéciaux sont-ils mis à jour ?
+
+Tous les jours vers 7 h 30 (heure de Montréal), et plusieurs fois le jeudi matin, jour où les nouvelles circulaires du Québec entrent en vigueur. La date du relevé est affichée dans l'en-tête.
+
+### Comment fonctionne « Planifier la semaine » ?
+
+Tu entres ton budget et le nombre de personnes ; le site répartit le budget entre protéines (36 %), fruits et légumes (25 %), laitier et œufs (12 %), garde-manger (13 %), boulangerie, surgelés et extras, choisit les meilleurs prix au 100 g avec un seul produit par famille, propose des quantités réalistes (environ 1,5 lb de viande par personne) et sept idées de soupers. Tout se calcule dans le navigateur, sans intelligence artificielle ; le bouton « Menu détaillé par Claude » ajoute, en option, un menu complet avec recettes et étapes de cuisson.
+
+### Comment retrouver ma liste à l'épicerie ?
+
+Dans le tiroir « Ma liste », crée une clé (format PANIER-XXXX-XXXX) : elle est mémorisée sur ton appareil et synchronise chaque changement. Sur ton téléphone, scanne le code QR, ouvre le lien ou tape la clé — aucun compte ni mot de passe. La liste est conservée 180 jours.
+
+### Est-ce que c'est gratuit ?
+
+Oui, entièrement. Le site est commandité par Gestion Velora, une firme de gestion immobilière de la grande région de Montréal. Il n'y a ni compte, ni publicité, ni frais.
+
+### Puis-je utiliser ces spéciaux dans mon propre assistant IA ?
+
+Oui : une commande installe le skill « panier » dans Claude Code ou Codex. Ensuite, « planifie mes épiceries pour 120 $ » produit le menu, la liste par magasin et les recettes avec les étapes de préparation, à partir des données du jour.
+
+### Les prix sont-ils garantis ?
+
+Non. Ce sont les prix annoncés dans les circulaires de la semaine ; les quantités du planificateur et les prix réguliers estimés sont des hypothèses. Vérifie en magasin et consulte la circulaire officielle de chaque bannière (liens en bas de page).
+

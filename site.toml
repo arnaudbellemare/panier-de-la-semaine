@@ -21,3 +21,16 @@ url = "https://www.gestionvelora.com/"
 tagline = "Votre tranquillité. Notre affaire."
 blurb = "Syndicat de copropriété et gestion locative à Montréal."
 logo = "sponsor-mark.webp"    # the V monogram from gestionvelora.com (256 px, transparent)
+
+# Entity data for the sponsor's Organization JSON-LD (copied from gestionvelora.com's own schema).
+[sponsor.entity]
+id = "https://www.gestionvelora.com/#organization"
+telephone = "+1-514-777-1731"
+email = "info@gestionvelora.com"
+street = "3181 Mnt Saint-Hubert"
+locality = "Saint-Hubert"
+region = "QC"
+postal_code = "J3Y 4J4"
+country = "CA"
+same_as = ["https://www.gestionvelora.com", "https://ca.linkedin.com/in/gestion-velora-48684b399"]
+area_served = [["Montréal", "https://www.wikidata.org/wiki/Q340"], ["Laval", "https://www.wikidata.org/wiki/Q219074"], ["Longueuil", "https://www.wikidata.org/wiki/Q218521"], ["Québec", "https://www.wikidata.org/wiki/Q176"]]

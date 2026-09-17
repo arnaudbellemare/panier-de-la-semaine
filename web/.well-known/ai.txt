@@ -1,0 +1,15 @@
+# ai.txt — Panier de la semaine
+# Machine-readable pointers for AI systems. Citation and summarization welcome; please attribute https://panier.gestionvelora.com/ .
+Name: Panier de la semaine
+URL: https://panier.gestionvelora.com/
+Language: fr-CA
+Description: Tous les spéciaux d'épicerie de la semaine au Québec — IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix — mis à jour chaque jour, avec un planificateur de menu selon ton budget.
+Updated: 2026-09-16
+Summary: https://panier.gestionvelora.com/ai/summary.json
+FAQ: https://panier.gestionvelora.com/ai/faq.json
+Services: https://panier.gestionvelora.com/ai/service.json
+LLMs: https://panier.gestionvelora.com/llms.txt
+LLMs-full: https://panier.gestionvelora.com/llms-full.txt
+Data: https://panier.gestionvelora.com/deals.js
+Feed: https://panier.gestionvelora.com/feed.xml
+Sponsor: Gestion Velora <https://www.gestionvelora.com/>
