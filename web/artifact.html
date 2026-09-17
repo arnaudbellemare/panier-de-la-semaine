@@ -92,7 +92,7 @@
   .links { display: flex; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .links::-webkit-scrollbar { display: none; }
   .bar .right { margin-left: auto; flex: none; }
-  @media (max-width: 720px) { .pill span { display: none; } .pill { padding: 0 12px; } .bar .right { display: none; } }
+  @media (max-width: 720px) { .bar .right { display: none; } }
   .nl { border: 0; background: none; padding: 6px 9px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
   .nl::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
   .nl[aria-pressed="false"] { color: var(--muted); }
@@ -387,7 +387,7 @@
       <button class="ico" id="ico-fav" type="button" title="Ma liste" aria-pressed="false">
         <svg class="i"><use href="#i-heart"/></svg><span class="badge" id="n-fav">0</span>
       </button>
-      <button class="ico" id="ico-stores" type="button" title="Magasins cochés">
+      <button class="ico" id="ico-stores" type="button" title="Tous les magasins / aucun">
         <svg class="i"><use href="#i-store"/></svg><span class="badge" id="n-stores">0</span>
       </button>
       <button class="ico" id="ico-cart" type="button" title="Ton panier" aria-haspopup="dialog">
@@ -398,7 +398,6 @@
   </header>
 
   <nav class="bar pad" id="bar" aria-label="Magasins">
-    <button class="pill" id="stores-toggle" type="button"><svg class="i"><use href="#i-menu"/></svg> <span>Magasins</span></button>
     <div class="links" id="stores"></div>
     <div class="right"><svg class="i"><use href="#i-refresh-cw"/></svg> <span id="updated-bar"></span></div>
   </nav>
@@ -666,8 +665,8 @@ import { buildPrompt, catRank } from "./planner.js";
     if (S.stores.size === 1 && SP.name) { sp.hidden = false; sp.innerHTML = `chez <b>${esc([...S.stores][0])}</b> · présenté par <b>${esc(SP.name)}</b>`; }
     else sp.hidden = true;
   }
-  $('stores-toggle').onclick = () => { if (S.stores.size === stores.length) S.stores.clear(); else stores.forEach(s => S.stores.add(s)); refresh(); };
-  $('ico-stores').onclick = () => $('bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // header store icon: toggle all / none
+  $('ico-stores').onclick = () => { if (S.stores.size === stores.length) S.stores.clear(); else stores.forEach(s => S.stores.add(s)); refresh(); };
   $('ico-fav').onclick = () => { S.favOnly = !S.favOnly; $('ico-fav').setAttribute('aria-pressed', String(S.favOnly)); renderList(); if (S.favOnly) $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   // ---------- aisle cards ----------
