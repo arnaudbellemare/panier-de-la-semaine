@@ -379,7 +379,8 @@ def absolutize(html: str, lang: str) -> str:
     """Site copies reference shared assets from the root, so /en/ can use the same CSS, sprite, data and photos."""
     for a in SITE_ASSETS:
         html = html.replace(f'src="{a}"', f'src="/{a}"').replace(f'href="{a}"', f'href="/{a}"')
-    return html.replace('href="icons.svg#i-', 'href="/icons.svg#i-').replace('from "./planner.js"', 'from "/planner.js"')
+    # the inline sprite is stripped from the site copies: every <use href="#i-…"> must point at the external file
+    return html.replace('href="#i-', 'href="/icons.svg#i-').replace('from "./planner.js"', 'from "/planner.js"')
 
 
 def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None, lang: str = "fr") -> None:
@@ -425,7 +426,10 @@ def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: d
     m = re.search(r"<script type=\"module\">\n(.*?)</script>", html, re.S)
     (out_dir / "app.js").write_text(absolutize(m.group(1), lang), encoding="utf-8")
     html = html.replace(m.group(0), f'<script type="module" src="/{L["path"]}app.js"></script>')
-    (out_dir / "index.html").write_text(absolutize(html, lang), encoding="utf-8")
+    html = absolutize(html, lang)
+    if 'href="#i-' in html or 'href="#i-' in (out_dir / "app.js").read_text(encoding="utf-8"):
+        raise SystemExit(f"{out_dir}: icon references still point at the removed inline sprite")
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
 
 
 def write_sitemap(site: dict, snapshot: date) -> None:
