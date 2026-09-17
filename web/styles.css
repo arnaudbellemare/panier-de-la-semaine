@@ -31,11 +31,38 @@
   .brand svg, .brand .mark { width: 44px; height: 44px; object-fit: contain; }
   .brand b { display: block; font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1; }
   .brand small { display: block; font-size: 10px; letter-spacing: .14em; color: var(--muted); font-weight: 600; margin-top: 3px; }
-  .search { flex: 1 1 220px; max-width: 460px; height: 44px; display: flex; align-items: center; border: 1px solid #E3E6EA; border-radius: 6px; background: #fff; }
-  .search select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; height: 100%; padding: 0 30px 0 18px; font-weight: 700; font-size: 12px;
-                   letter-spacing: .03em; text-transform: uppercase; color: var(--ink); max-width: 48%; cursor: pointer;
-                   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A949D' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-                   background-repeat: no-repeat; background-position: right 12px center; }
+  .search { flex: 1 1 220px; max-width: 460px; height: 44px; display: flex; align-items: center; border: 1px solid #E3E6EA; border-radius: 6px; background: #fff; position: relative; }
+  .dd-btn { flex: none; height: 100%; border: 0; background: transparent; padding: 0 12px 0 18px; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 12px;
+            letter-spacing: .03em; text-transform: uppercase; color: var(--ink); border-radius: 6px 0 0 6px; max-width: 52%; }
+  .dd-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dd-btn svg { width: 14px; height: 14px; color: var(--muted); transition: transform .15s; }
+  .dd-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .dd-btn:hover, .dd-btn[aria-expanded="true"] { background: var(--soft); }
+  .dd { position: absolute; z-index: 60; top: calc(100% + 8px); left: -1px; width: min(640px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: 0 24px 60px rgba(20, 30, 40, .18); padding: 8px; }
+  .dd-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 10px; border-bottom: 1px solid var(--line); }
+  .dd-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .dd-quick { display: flex; gap: 6px; }
+  .dd-quick button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--ink); }
+  .dd-quick button:hover { background: var(--yellow); border-color: var(--yellow); }
+  .dd-body { max-height: min(62vh, 560px); overflow-y: auto; padding-top: 6px; }
+  .dd-g { padding: 6px 4px 4px; }
+  .dd-gh { display: flex; align-items: baseline; gap: 8px; padding: 6px 8px 4px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .dd-gh .n { font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .dd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  @media (max-width: 560px) { .dd-grid { grid-template-columns: 1fr; } .dd { width: calc(100vw - 32px); left: -17px; } }
+  .dd-opt { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; border-radius: 8px; padding: 7px 10px; text-align: left; color: var(--ink);
+            font-weight: 600; font-size: 13.5px; line-height: 1.2; }
+  .dd-opt:hover { background: var(--soft); }
+  .dd-opt svg.ic { width: 26px; height: 26px; flex: none; fill: var(--yellow); stroke: #25292E; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .dd-opt[aria-selected="false"] { color: var(--muted); }
+  .dd-opt[aria-selected="false"] svg.ic { fill: #E3E7EB; opacity: .6; }
+  .dd-opt .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dd-opt .n { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .dd-opt .ck { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #C9D0D6; display: grid; place-items: center; flex: none; }
+  .dd-opt .ck svg { width: 12px; height: 12px; stroke: var(--ink); stroke-width: 3; fill: none; display: none; }
+  .dd-opt[aria-selected="true"] .ck { background: var(--yellow); border-color: var(--yellow); }
+  .dd-opt[aria-selected="true"] .ck svg { display: block; }
   .search .sep { width: 1px; height: 20px; background: #E3E6EA; }
   .search input { flex: 1; min-width: 0; border: 0; background: transparent; height: 100%; padding: 0 16px; font-size: 13px; color: var(--ink); }
   .search input::placeholder { color: #A5ADB4; }

@@ -290,11 +290,14 @@
       <span><small>Commandité par</small><b>Gestion Velora</b></span>
     </a>
     <form class="search" id="search-form" toolname="search_deals" tooldescription="Rechercher un produit ou une marque parmi les spéciaux de la semaine">
-      <select id="aisle" aria-label="Rayon">
-        <option value="food">Tous les rayons</option>
-        <option value="all">Bouffe + maison</option>
-        <option value="custom" hidden>Rayons choisis</option>
-      </select>
+      <button class="dd-btn" id="aisle-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="aisle-dd"><span id="aisle-label">Bouffe</span><svg class="i"><use href="icons.svg#i-chevron-down"/></svg></button>
+      <div class="dd" id="aisle-dd" role="listbox" aria-multiselectable="true" aria-label="Rayons" hidden>
+        <div class="dd-top">
+          <span class="dd-title">Rayons</span>
+          <div class="dd-quick"><button type="button" data-q="food">Bouffe</button><button type="button" data-q="all">Tout</button><button type="button" data-q="none">Aucun</button></div>
+        </div>
+        <div class="dd-body" id="aisle-groups"></div>
+      </div>
       <span class="sep"></span>
       <input id="q" type="search" placeholder="Je cherche…" autocomplete="off">
       <button class="go" type="submit" aria-label="Chercher"><svg class="i"><use href="icons.svg#i-search"/></svg></button>

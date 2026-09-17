@@ -119,13 +119,31 @@ import { buildPrompt, catRank } from "./planner.js";
   $('cats-prev').onclick = () => $('cats').scrollBy({ left: -$('cats').clientWidth * .8, behavior: 'smooth' });
   $('cats-next').onclick = () => $('cats').scrollBy({ left: $('cats').clientWidth * .8, behavior: 'smooth' });
 
-  const sel = $('aisle');
-  for (const c of cats) { const o = document.createElement('option'); o.value = c; o.textContent = short(c); sel.append(o); }
+  // custom aisle dropdown: grouped Bouffe / Maison, icons, counts, multi-select mirroring the cards
+  const ddBtn = $('aisle-btn'), dd = $('aisle-dd'), groupsBox = $('aisle-groups');
+  function renderAisleMenu() {
+    const inStores = deals.filter(d => S.stores.has(d.store));
+    const count = Object.fromEntries(cats.map(c => [c, inStores.filter(d => d.cat === c).length]));
+    const group = (title, list) => `<div class="dd-g"><div class="dd-gh">${title} <span class="n">${list.filter(c => S.cats.has(c)).length}/${list.length}</span></div><div class="dd-grid">` +
+      list.map(c => `<button class="dd-opt" type="button" role="option" data-cat="${esc(c)}" aria-selected="${S.cats.has(c)}"><svg class="ic"><use href="icons.svg#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${count[c]}</span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span></button>`).join('') + `</div></div>`;
+    groupsBox.innerHTML = group('Bouffe', FOOD) + group('Maison', cats.filter(c => NON_FOOD.has(c)));
+  }
   function syncAisleSelect() {
     const same = (a, b) => a.size === b.length && b.every(x => a.has(x));
-    sel.value = same(S.cats, FOOD) ? 'food' : same(S.cats, cats) ? 'all' : S.cats.size === 1 ? [...S.cats][0] : 'custom';
+    $('aisle-label').textContent = same(S.cats, FOOD) ? 'Bouffe' : same(S.cats, cats) ? 'Tous les rayons' : S.cats.size === 0 ? 'Aucun rayon' : S.cats.size === 1 ? short([...S.cats][0]) : `${S.cats.size} rayons`;
+    if (!dd.hidden) renderAisleMenu();
   }
-  sel.onchange = () => { const v = sel.value; S.cats = new Set(v === 'food' ? FOOD : v === 'all' ? cats : v === 'custom' ? [...S.cats] : [v]); refresh(); };
+  const openDD = () => { renderAisleMenu(); dd.hidden = false; ddBtn.setAttribute('aria-expanded', 'true'); };
+  const closeDD = () => { dd.hidden = true; ddBtn.setAttribute('aria-expanded', 'false'); };
+  ddBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); dd.hidden ? openDD() : closeDD(); };
+  dd.addEventListener('click', e => {
+    e.stopPropagation();  // the panel re-renders on each toggle; keep the outside-click closer from seeing a detached target
+    const q = e.target.closest('[data-q]'); if (q) { S.cats = new Set(q.dataset.q === 'food' ? FOOD : q.dataset.q === 'all' ? cats : []); refresh(); return; }
+    const o = e.target.closest('.dd-opt'); if (!o) return;
+    const c = o.dataset.cat; S.cats.has(c) ? S.cats.delete(c) : S.cats.add(c); refresh();
+  });
+  document.addEventListener('click', () => { if (!dd.hidden) closeDD(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dd.hidden) { closeDD(); ddBtn.focus(); } });
   $('search-form').onsubmit = e => { e.preventDefault(); S.q = $('q').value; renderList(); $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $('q').oninput = e => { S.q = e.target.value; renderList(); };
 
