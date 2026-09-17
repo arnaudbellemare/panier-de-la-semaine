@@ -1,6 +1,6 @@
 {
  "name": "Panier de la semaine",
- "url": "https://panier.gestionvelora.com/",
+ "url": "https://www.rabaisepicerie.com/",
  "provider": {
   "name": "Gestion Velora",
   "url": "https://www.gestionvelora.com/"
@@ -9,25 +9,25 @@
   {
    "name": "Spéciaux de la semaine",
    "description": "Tous les spéciaux des circulaires du Québec, par magasin et par rayon, avec prix au 100 g.",
-   "url": "https://panier.gestionvelora.com/#speciaux",
+   "url": "https://www.rabaisepicerie.com/#speciaux",
    "price": "0"
   },
   {
    "name": "Planificateur de panier",
    "description": "Remplit un budget avec les meilleurs prix, propose des idées de repas et une liste par magasin.",
-   "url": "https://panier.gestionvelora.com/#planifier",
+   "url": "https://www.rabaisepicerie.com/#planifier",
    "price": "0"
   },
   {
    "name": "Panier synchronisé",
    "description": "Une clé et un code QR pour retrouver son panier sur son téléphone à l'épicerie.",
-   "url": "https://panier.gestionvelora.com/#faq",
+   "url": "https://www.rabaisepicerie.com/#faq",
    "price": "0"
   },
   {
    "name": "Skill pour assistants IA",
    "description": "Planification d'épicerie et recettes dans Claude Code ou Codex à partir des données du jour.",
-   "url": "https://panier.gestionvelora.com/#assistant",
+   "url": "https://www.rabaisepicerie.com/#assistant",
    "price": "0"
   }
  ],

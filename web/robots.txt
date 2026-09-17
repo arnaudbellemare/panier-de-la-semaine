@@ -76,5 +76,5 @@ User-agent: Amazonbot
 Allow: /
 Disallow: /api/
 
-Sitemap: https://panier.gestionvelora.com/sitemap.xml
-# llms.txt: https://panier.gestionvelora.com/llms.txt
+Sitemap: https://www.rabaisepicerie.com/sitemap.xml
+# llms.txt: https://www.rabaisepicerie.com/llms.txt

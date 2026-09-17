@@ -4,22 +4,22 @@
 
 ## Pages
 
-- [Accueil, spéciaux de la semaine](https://panier.gestionvelora.com/): 1960 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
-- [Planificateur de panier](https://panier.gestionvelora.com/#planifier): remplit un budget avec les meilleurs prix, idées de repas, liste par magasin
-- [Questions fréquentes](https://panier.gestionvelora.com/#faq): fonctionnement, magasins couverts, mise à jour, panier synchronisé
-- [À propos](https://panier.gestionvelora.com/a-propos/): qui fait le site, d'où viennent les données
-- [Services](https://panier.gestionvelora.com/services/): spéciaux, planificateur selon un budget, liste synchronisée, skill pour assistants IA
-- [Prix](https://panier.gestionvelora.com/prix/): gratuit, sans compte, pourquoi
-- [Actualités](https://panier.gestionvelora.com/actualites/): résumé daté de chaque semaine de circulaires
-- [Contact](https://panier.gestionvelora.com/contact/): courriel, téléphone, adresse de Gestion Velora
-- [Installer le skill pour Claude Code / Codex](https://panier.gestionvelora.com/#assistant): `curl -fsSL https://panier.gestionvelora.com/install.sh | sh`
+- [Accueil, spéciaux de la semaine](https://www.rabaisepicerie.com/): 1960 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
+- [Planificateur de panier](https://www.rabaisepicerie.com/#planifier): remplit un budget avec les meilleurs prix, idées de repas, liste par magasin
+- [Questions fréquentes](https://www.rabaisepicerie.com/#faq): fonctionnement, magasins couverts, mise à jour, panier synchronisé
+- [À propos](https://www.rabaisepicerie.com/a-propos/): qui fait le site, d'où viennent les données
+- [Services](https://www.rabaisepicerie.com/services/): spéciaux, planificateur selon un budget, liste synchronisée, skill pour assistants IA
+- [Prix](https://www.rabaisepicerie.com/prix/): gratuit, sans compte, pourquoi
+- [Actualités](https://www.rabaisepicerie.com/actualites/): résumé daté de chaque semaine de circulaires
+- [Contact](https://www.rabaisepicerie.com/contact/): courriel, téléphone, adresse de Gestion Velora
+- [Installer le skill pour Claude Code / Codex](https://www.rabaisepicerie.com/#assistant): `curl -fsSL https://www.rabaisepicerie.com/install.sh | sh`
 
 ## Données
 
-- [Spéciaux de la semaine, texte complet](https://panier.gestionvelora.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-09-17
-- [deals.js](https://panier.gestionvelora.com/deals.js): jeu de données complet (JSON), prix, format, prix au 100 g, magasin, dates
-- [Flux Atom](https://panier.gestionvelora.com/feed.xml): une entrée par semaine de circulaires
-- [Plan du site](https://panier.gestionvelora.com/sitemap.xml)
+- [Spéciaux de la semaine, texte complet](https://www.rabaisepicerie.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-09-17
+- [deals.js](https://www.rabaisepicerie.com/deals.js): jeu de données complet (JSON), prix, format, prix au 100 g, magasin, dates
+- [Flux Atom](https://www.rabaisepicerie.com/feed.xml): une entrée par semaine de circulaires
+- [Plan du site](https://www.rabaisepicerie.com/sitemap.xml)
 
 ## Faits marquants cette semaine
 
@@ -41,5 +41,5 @@
 
 ## Optional
 
-- [Skill panier (SKILL.md)](https://panier.gestionvelora.com/skill/SKILL.md)
-- [robots.txt](https://panier.gestionvelora.com/robots.txt)
+- [Skill panier (SKILL.md)](https://www.rabaisepicerie.com/skill/SKILL.md)
+- [robots.txt](https://www.rabaisepicerie.com/robots.txt)

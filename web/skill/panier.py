@@ -10,7 +10,7 @@ Helper for the `panier` skill, no dependencies beyond Python 3.8+.
 """
 import argparse, json, os, sys, urllib.request
 
-SITE = os.environ.get("PANIER_SITE", "https://panier.gestionvelora.com").rstrip("/")
+SITE = os.environ.get("PANIER_SITE", "https://www.rabaisepicerie.com").rstrip("/")
 UA = "panier-skill/1.0 (+%s)" % SITE
 
 

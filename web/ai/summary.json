@@ -1,6 +1,6 @@
 {
  "name": "Panier de la semaine",
- "url": "https://panier.gestionvelora.com/",
+ "url": "https://www.rabaisepicerie.com/",
  "description": "Tous les spéciaux d'épicerie de la semaine au Québec (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix), mis à jour chaque jour, avec un planificateur de menu selon ton budget.",
  "language": "fr-CA",
  "updated": "2026-09-17",
@@ -28,10 +28,10 @@
   "url": "https://www.gestionvelora.com/"
  },
  "endpoints": {
-  "data": "https://panier.gestionvelora.com/deals.js",
-  "llms": "https://panier.gestionvelora.com/llms.txt",
-  "llms_full": "https://panier.gestionvelora.com/llms-full.txt",
-  "feed": "https://panier.gestionvelora.com/feed.xml",
-  "skill": "https://panier.gestionvelora.com/skill/SKILL.md"
+  "data": "https://www.rabaisepicerie.com/deals.js",
+  "llms": "https://www.rabaisepicerie.com/llms.txt",
+  "llms_full": "https://www.rabaisepicerie.com/llms-full.txt",
+  "feed": "https://www.rabaisepicerie.com/feed.xml",
+  "skill": "https://www.rabaisepicerie.com/skill/SKILL.md"
  }
 }
