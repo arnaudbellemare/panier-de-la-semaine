@@ -45,6 +45,9 @@ SITE_TOML = ROOT / "site.toml"
 TEMPLATE = ROOT / "templates" / "index.html"
 INDEX = ROOT / "web" / "index.html"
 SITEMAP = ROOT / "web" / "sitemap.xml"
+FAVICON_DATA_URI = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 21h30l-3 19a3 3 0 0 1-3 2.5H15A3 3 0 0 1 12 40z' "
+                    "fill='%23F8BB2C'/%3E%3Cpath d='M17 21c0-6 14-6 14 0' fill='none' stroke='%23D5981A' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='16' r='6.5' "
+                    "fill='%23F28C28'/%3E%3Cpath d='M13 18c-3-7 2-13 9-12-1 6-4 10-9 12z' fill='%235FAA4F'/%3E%3C/svg%3E")
 ATLAS = ROOT / "web" / "atlas.webp"
 HQ_DIR = ROOT / "web" / "hq"      # 256 px per-image files for the large tiles (loaded lazily, only the few shown)
 HQ_SIZE = 256
@@ -175,6 +178,68 @@ def load_site() -> dict:
         return tomllib.load(f)
 
 
+def knockout_white(im: "Image.Image") -> "Image.Image":
+    """Make a white studio background transparent: flood fill near-white pixels connected to the border,
+    soften the cut edge, crop to content. Interior whites (highlights, labels) are preserved."""
+    import numpy as np
+    from collections import deque
+    a = np.array(im.convert("RGBA")); h, w = a.shape[:2]
+    white = (a[:, :, :3] >= 240).all(axis=2) | (a[:, :, 3] == 0)
+    seen = np.zeros((h, w), bool); q = deque()
+    for y in range(h):
+        for x in (0, w - 1):
+            if white[y, x] and not seen[y, x]: seen[y, x] = True; q.append((y, x))
+    for x in range(w):
+        for y in (0, h - 1):
+            if white[y, x] and not seen[y, x]: seen[y, x] = True; q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and white[ny, nx] and not seen[ny, nx]: seen[ny, nx] = True; q.append((ny, nx))
+    a[seen, 3] = 0
+    soft = (a[:, :, :3] >= 225).all(axis=2) & ~seen
+    ys, xs = np.where(soft)
+    for y, x in zip(ys, xs):
+        if any(0 <= y + dy < h and 0 <= x + dx < w and seen[y + dy, x + dx] for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+            a[y, x, 3] = 110
+    out = Image.fromarray(a, "RGBA")
+    return out.crop(out.getbbox() or (0, 0, w, h))
+
+
+def asset_webp(stem: str, out_name: str, max_w: int, quality: int = 88) -> Path | None:
+    """assets/<stem>.(png|jpg|webp) → web/<out_name> (transparent WebP), rebuilt when the source changes."""
+    src = next((f for f in (ROOT / "assets").glob(stem + ".*") if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")), None)
+    if not src:
+        return None
+    out = ROOT / "web" / out_name
+    if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+        im = Image.open(src).convert("RGBA")
+        if im.width > max_w:
+            im = im.resize((max_w, round(im.height * max_w / im.width)), Image.LANCZOS)
+        im = knockout_white(im)
+        im.save(out, "WEBP", quality=quality, method=6)
+        log.info("asset: %s → %s (%dx%d)", src.name, out_name, im.width, im.height)
+    return out
+
+
+def hero_illustration() -> str:
+    """Banner picture: assets/hero-basket.* (photo) else the flat SVG drawing."""
+    if asset_webp("hero-basket", "hero-basket.webp", 1400):
+        return '        <img class="illus" src="hero-basket.webp" alt="Panier d\'épicerie rempli de fruits, légumes, pain et lait" width="920" height="720" fetchpriority="high">'
+    return (ROOT / "templates" / "hero-fallback.svg.html").read_text(encoding="utf-8")
+
+
+def brand_mark() -> tuple[str, str]:
+    """(brand image markup, favicon href): assets/logo-basket.* (3-D basket) else the inline SVG mark."""
+    if asset_webp("logo-basket", "logo-basket.webp", 512, quality=90):
+        im = Image.open(ROOT / "web" / "logo-basket.webp").convert("RGBA")
+        side = max(im.size); sq = Image.new("RGBA", (side, side), (0, 0, 0, 0)); sq.alpha_composite(im, ((side - im.width) // 2, side - im.height))
+        for n in (32, 180, 192, 512):
+            sq.resize((n, n), Image.LANCZOS).save(ROOT / "web" / f"favicon-{n}.png", "PNG", optimize=True)
+        return '<img class="mark" src="logo-basket.webp" alt="" width="44" height="44">', "favicon-192.png"
+    return (ROOT / "templates" / "brand-fallback.svg.html").read_text(encoding="utf-8").strip(), None
+
+
 def render_index(site: dict, snapshot: date, week: tuple, n_deals: int, extra: dict | None = None) -> None:
     """Fill the template's {{placeholders}} (SEO, sponsor, source, GEO blocks) and write web/index.html."""
     sp, src = site.get("sponsor", {}), site.get("source", {})
@@ -267,7 +332,12 @@ def export(snapshot: date) -> Path:
     OUT.write_text("window.EPICERIE = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
     week = (start.isoformat() if start else None, end.isoformat() if end else None)
+    mark, fav = brand_mark()
+    geo.PAGE_EXTRA = {"brand_mark": mark.replace('src="logo-basket.webp"', f'src="{site.get("url", "").rstrip("/")}/logo-basket.webp"'), "favicon": fav or FAVICON_DATA_URI}
     extra = geo.build_all(ROOT / "web", site, snapshot, df, week, ROOT / "data" / "deals", MODEL_DIR)
+    extra["hero_illus"] = hero_illustration()
+    extra["brand_mark"] = mark
+    extra["favicon"] = fav or FAVICON_DATA_URI
     render_index(site, snapshot, week, df.height, extra)
     skill_out = ROOT / "web" / "skill"; skill_out.mkdir(exist_ok=True)
     for f in (ROOT / "skills" / "panier").iterdir():  # the installable skill is served by the site

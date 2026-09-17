@@ -3,13 +3,13 @@
  "url": "https://panier.gestionvelora.com/",
  "description": "Tous les spéciaux d'épicerie de la semaine au Québec — IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix — mis à jour chaque jour, avec un planificateur de menu selon ton budget.",
  "language": "fr-CA",
- "updated": "2026-09-16",
+ "updated": "2026-09-17",
  "week": {
-  "start": "2026-09-10",
-  "end": "2026-09-16"
+  "start": "2026-09-17",
+  "end": "2026-09-23"
  },
  "stats": {
-  "deals": 1953,
+  "deals": 1960,
   "stores": [
    "BRUNET",
    "FAMILIPRIX",

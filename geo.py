@@ -322,6 +322,9 @@ def build_all(web: Path, site: dict, snapshot: date, df: pl.DataFrame, week: tup
 
 
 # ---------------------------------------------------------------- sub-pages (/a-propos, /contact, /services, /prix, /actualites)
+PAGE_EXTRA: dict = {"brand_mark": "", "favicon": "favicon-192.png"}  # set by web.py before write_pages
+
+
 def _page(web: Path, tpl: str, site: dict, jsonld_str: str, path: str, title: str, h1: str, description: str, content: str) -> None:
     import re, unicodedata
     sp = site["sponsor"]; url = site["url"].rstrip("/")
@@ -329,7 +332,7 @@ def _page(web: Path, tpl: str, site: dict, jsonld_str: str, path: str, title: st
     html = tpl
     for k, v in {"name": site["name"], "url": url, "path": path, "title": title, "h1": h1, "slug": slug, "description": description,
                  "content": content, "jsonld": jsonld_str, "sponsor_name": sp["name"], "sponsor_url": sp["url"],
-                 "sponsor_logo": sp.get("logo", ""), "year": str(date.today().year)}.items():
+                 "sponsor_logo": sp.get("logo", ""), "year": str(date.today().year), **PAGE_EXTRA}.items():
         html = html.replace("{{" + k + "}}", v.replace('"', "&quot;") if k == "description" else v)
     out = web / path.rstrip("/"); out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")

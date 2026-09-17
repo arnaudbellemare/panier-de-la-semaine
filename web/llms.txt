@@ -1,10 +1,10 @@
 # Panier de la semaine
 
-> Tous les spéciaux d'épicerie et de pharmacie du Québec (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX), mis à jour chaque jour, avec un planificateur de panier selon un budget, des idées de repas et une liste par magasin. Semaine du 2026-09-10 au 2026-09-16 : 1953 produits en promotion. Commandité par Gestion Velora.
+> Tous les spéciaux d'épicerie et de pharmacie du Québec (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX), mis à jour chaque jour, avec un planificateur de panier selon un budget, des idées de repas et une liste par magasin. Semaine du 2026-09-17 au 2026-09-23 : 1960 produits en promotion. Commandité par Gestion Velora.
 
 ## Pages
 
-- [Accueil — spéciaux de la semaine](https://panier.gestionvelora.com/): 1953 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
+- [Accueil — spéciaux de la semaine](https://panier.gestionvelora.com/): 1960 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
 - [Planificateur de panier](https://panier.gestionvelora.com/#planifier): remplit un budget avec les meilleurs prix, idées de repas, liste par magasin
 - [Questions fréquentes](https://panier.gestionvelora.com/#faq): fonctionnement, magasins couverts, mise à jour, panier synchronisé
 - [À propos](https://panier.gestionvelora.com/a-propos/): qui fait le site, d'où viennent les données
@@ -16,24 +16,24 @@
 
 ## Données
 
-- [Spéciaux de la semaine, texte complet](https://panier.gestionvelora.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-09-16
+- [Spéciaux de la semaine, texte complet](https://panier.gestionvelora.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-09-17
 - [deals.js](https://panier.gestionvelora.com/deals.js): jeu de données complet (JSON) — prix, format, prix au 100 g, magasin, dates
 - [Flux Atom](https://panier.gestionvelora.com/feed.xml): une entrée par semaine de circulaires
 - [Plan du site](https://panier.gestionvelora.com/sitemap.xml)
 
 ## Faits marquants cette semaine
 
-- 1953 produits en promotion, 9 bannières, 24 rayons
-- Protéine la moins chère au kilo : Dindon surgelé à 1.78 / lb 3.92 / kg chez MAXI
-- BRUNET : 132 spéciaux
-- FAMILIPRIX : 108 spéciaux
-- IGA : 272 spéciaux
-- JEAN COUTU : 118 spéciaux
-- MAXI : 342 spéciaux
-- METRO : 368 spéciaux
-- PROVIGO : 207 spéciaux
-- SUPER C : 305 spéciaux
-- UNIPRIX : 101 spéciaux
+- 1960 produits en promotion, 9 bannières, 24 rayons
+- Protéine la moins chère au kilo : Longe de porc entière désossée à 1.94 / lb 4.28 / kg chez SUPER C
+- BRUNET : 144 spéciaux
+- FAMILIPRIX : 123 spéciaux
+- IGA : 293 spéciaux
+- JEAN COUTU : 140 spéciaux
+- MAXI : 250 spéciaux
+- METRO : 389 spéciaux
+- PROVIGO : 239 spéciaux
+- SUPER C : 275 spéciaux
+- UNIPRIX : 107 spéciaux
 
 ## Commanditaire
 
