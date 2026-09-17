@@ -1,4 +1,4 @@
-import { buildPrompt, catRank } from "/planner.js";
+import { buildPrompt, catRank } from "/planner.js?v=5856feee";
 (() => {
   const D = window.EPICERIE;
   const $ = id => document.getElementById(id);
@@ -64,7 +64,7 @@ import { buildPrompt, catRank } from "/planner.js";
     return `width:${size}px;height:${size}px;background-image:url(${ROOT}${file});background-size:${A.cols * A.tile * s}px auto;background-position:-${x}px -${y}px`;
   }
   function thumb(d, size, cls) {
-    if (!A || d.img == null) return `<div class="${cls} noimg" style="width:${size}px;height:${size}px"><svg><use href="/icons.svg#i-shopping-bag"/></svg></div>`;
+    if (!A || d.img == null) return `<div class="${cls} noimg" style="width:${size}px;height:${size}px"><svg><use href="#i-shopping-bag"/></svg></div>`;
     const name = A.hq && A.names && A.names[d.img];
     if (size > 96 && name)  // large tile: crisp per-image file, atlas as fallback if the file is missing (e.g. the artifact preview)
       return `<span class="${cls} hqwrap" style="width:${size}px;height:${size}px"><img src="${ROOT}${A.hq}/${name}.webp" alt="" loading="lazy" width="${size}" height="${size}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden style="${atlasStyle(d.img, size)}"></div></span>`;
@@ -131,15 +131,15 @@ import { buildPrompt, catRank } from "/planner.js";
       const n = inStores.filter(d => d.cat === c).length;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'cat-card';
       b.setAttribute('aria-pressed', String(S.cats.has(c)));
-      b.innerHTML = `<svg><use href="/icons.svg#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${n}</span>`;
+      b.innerHTML = `<svg><use href="#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${n}</span>`;
       b.onclick = () => { S.cats.has(c) ? S.cats.delete(c) : S.cats.add(c); refresh(); };
       box.append(b);
     }
   }
   $('cats-food').onclick = () => { S.cats = new Set(FOOD); refresh(); };
   $('cats-all').onclick = () => { S.cats = new Set(cats); refresh(); };
-  $('cats-prev').onclick = () => $('cats').scrollBy({ left: -$('cats').clientWidth * .8, behavior: 'smooth' });
-  $('cats-next').onclick = () => $('cats').scrollBy({ left: $('cats').clientWidth * .8, behavior: 'smooth' });
+  $('cats-prev').onclick = () => $('cats').scrollBy({ left: -$('cats').clientWidth, behavior: 'smooth' });  // one full row; snap lands on a card edge
+  $('cats-next').onclick = () => $('cats').scrollBy({ left: $('cats').clientWidth, behavior: 'smooth' });
 
   // custom aisle dropdown: grouped Bouffe / Maison, icons, counts, multi-select mirroring the cards
   const ddBtn = $('aisle-btn'), dd = $('aisle-dd'), groupsBox = $('aisle-groups');
@@ -147,7 +147,7 @@ import { buildPrompt, catRank } from "/planner.js";
     const inStores = deals.filter(d => S.stores.has(d.store));
     const count = Object.fromEntries(cats.map(c => [c, inStores.filter(d => d.cat === c).length]));
     const group = (title, list) => `<div class="dd-g"><div class="dd-gh">${title} <span class="n">${list.filter(c => S.cats.has(c)).length}/${list.length}</span></div><div class="dd-grid">` +
-      list.map(c => `<button class="dd-opt" type="button" role="option" data-cat="${esc(c)}" aria-selected="${S.cats.has(c)}"><svg class="ic"><use href="/icons.svg#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${count[c]}</span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span></button>`).join('') + `</div></div>`;
+      list.map(c => `<button class="dd-opt" type="button" role="option" data-cat="${esc(c)}" aria-selected="${S.cats.has(c)}"><svg class="ic"><use href="#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${count[c]}</span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span></button>`).join('') + `</div></div>`;
     groupsBox.innerHTML = group('Food', FOOD) + group('Home', cats.filter(c => NON_FOOD.has(c)));
   }
   function syncAisleSelect() {
@@ -326,7 +326,7 @@ import { buildPrompt, catRank } from "/planner.js";
     const note = d.note && !/Voir variétés/i.test(d.note) ? `, ${pnote(d)}` : '';
     const [pr, un] = priceBits(d);
     return `<div class="deal${cartQty(d.id) ? ' in-cart' : ''}" data-id="${d.id}">${thumb(d, 80, 'thumb')}
-      <button class="fav" type="button" aria-label="Like" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="/icons.svg#i-heart"/></svg></button>
+      <button class="fav" type="button" aria-label="Like" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="#i-heart"/></svg></button>
       <span class="tag">${slogo(d.store)}${esc(d.store)}</span><div class="dn">${esc(pname(d))}</div><div class="ds">${esc(sub + note)}</div>
       <div class="dp"><b>${pr}</b><small>${un}</small></div>
       ${d.p100 != null ? `<div class="d100">${money(d.p100)} / 100 ${d.p100u}</div>` : ''}
@@ -361,7 +361,7 @@ import { buildPrompt, catRank } from "/planner.js";
       sec.innerHTML = `<div class="aisle-h"><h3 id="aisle-${norm(cat).replace(/[^a-z0-9]+/g, '-')}">${esc(catLabel(cat))}</h3><span class="n">${list.length}</span></div><div class="grid">${shown.map(dealCard).join('')}</div>`;
       if (list.length > SHOW && !expandAll) {
         const m = document.createElement('button'); m.type = 'button'; m.className = 'lnk more';
-        m.innerHTML = open ? 'Show less' : `See all ${list.length} <svg class="i"><use href="/icons.svg#i-chevron-right"/></svg>`;
+        m.innerHTML = open ? 'Show less' : `See all ${list.length} <svg class="i"><use href="#i-chevron-right"/></svg>`;
         m.onclick = () => { open ? S.open.delete(cat) : S.open.add(cat); renderList(); };
         sec.querySelector('.aisle-h').append(m);
       }
