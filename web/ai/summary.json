@@ -1,8 +1,13 @@
 {
  "name": "Panier de la semaine",
  "url": "https://www.rabaisepicerie.com/",
+ "url_en": "https://www.rabaisepicerie.com/en/",
  "description": "Tous les spéciaux d'épicerie de la semaine au Québec (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix), mis à jour chaque jour, avec un planificateur de menu selon ton budget.",
- "language": "fr-CA",
+ "description_en": "Every weekly grocery deal in Québec (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix), updated daily, with a menu planner for your budget.",
+ "language": [
+  "fr-CA",
+  "en-CA"
+ ],
  "updated": "2026-09-17",
  "week": {
   "start": "2026-09-17",

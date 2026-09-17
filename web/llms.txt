@@ -5,6 +5,7 @@
 ## Pages
 
 - [Accueil, spéciaux de la semaine](https://www.rabaisepicerie.com/): 1960 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
+- [English version](https://www.rabaisepicerie.com/en/): the same site in English (about: https://www.rabaisepicerie.com/en/about/, services: https://www.rabaisepicerie.com/en/services/, pricing: https://www.rabaisepicerie.com/en/pricing/, news: https://www.rabaisepicerie.com/en/news/)
 - [Planificateur de panier](https://www.rabaisepicerie.com/#planifier): remplit un budget avec les meilleurs prix, idées de repas, liste par magasin
 - [Questions fréquentes](https://www.rabaisepicerie.com/#faq): fonctionnement, magasins couverts, mise à jour, panier synchronisé
 - [À propos](https://www.rabaisepicerie.com/a-propos/): qui fait le site, d'où viennent les données

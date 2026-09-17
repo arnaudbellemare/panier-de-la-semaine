@@ -1,4 +1,4 @@
-import { buildPrompt, catRank } from "./planner.js";
+import { buildPrompt, catRank } from "/planner.js";
 (() => {
   const D = window.EPICERIE;
   const $ = id => document.getElementById(id);
@@ -22,9 +22,13 @@ import { buildPrompt, catRank } from "./planner.js";
     { k: "Laitier", cats: ["Produits laitiers - Glaces"] },
     { k: "Garde-manger", cats: ["Conserves - Prêt-à-manger - Soupes", "Pâtes - Farines - Oeufs", "Céréales - Gruau - Riz", "Condiments - Huiles - Sauces"] },
   ];
-  const short = c => c.replace(/ - /g, ' · ');
-  const fmtDate = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }) : '';
-  const money = x => x == null ? '' : x.toFixed(2).replace('.', ',') + ' $';
+  const LANG = document.documentElement.lang.startsWith('en') ? 'en' : 'fr';   // page language: labels, dates, money, AI menu
+  const ROOT = document.documentElement.dataset.root || '';                     // '/' on the site (the EN page lives in /en/), '' in the artifact
+  const CAT_LABEL = {};                                               // aisle names as shown (data keeps the French names)
+  const catLabel = c => CAT_LABEL[c] || c;
+  const short = c => catLabel(c).replace(/ - /g, ' · ');
+  const fmtDate = s => s ? new Date(s + 'T12:00:00').toLocaleDateString(LANG === 'en' ? 'en-CA' : 'fr-CA', { day: 'numeric', month: 'short' }) : '';
+  const money = x => x == null ? '' : LANG === 'en' ? '$' + x.toFixed(2) : x.toFixed(2).replace('.', ',') + ' $';
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nz = v => v == null ? Infinity : v;
@@ -41,7 +45,8 @@ import { buildPrompt, catRank } from "./planner.js";
   };
   const lineCost = (d, units) => units * (d.unit === 'lb' ? (d.price || 0) * estLb(d) : d.unit === 'kg' ? (d.price || 0) * estLb(d) / 2.2046 : unitCost(d));
   const unitLabel = d => byWeight(d) ? 'pqt' : d.unit === 'ch' || !d.unit ? 'un.' : d.unit;
-  const weightHint = d => byWeight(d) ? ` (≈ ${String(estLb(d)).replace('.', ',')} lb)` : '';
+  const rawPrice = d => LANG === 'en' ? String(d.raw || '').replace(/\/ ch\./g, '/ ea.').replace(/ ou /g, ' or ').replace(/\/ pqt/g, '/ pk').replace(/\/ sac/g, '/ bag').replace(/\/ caisse/g, '/ case') : d.raw;
+  const weightHint = d => byWeight(d) ? ` (≈ ${LANG === 'en' ? estLb(d) : String(estLb(d)).replace('.', ',')} lb)` : '';
   const LOGOS = D.logos || {};
   const slogo = store => { const src = LOGOS[store.toLowerCase().replace(/\s+/g, '')]; return src ? `<img class="slogo" src="${src}" alt="" loading="lazy">` : ''; };
   // wordmark logos already spell the name → show the text only for symbol-only marks (PJC, Super C)
@@ -53,13 +58,13 @@ import { buildPrompt, catRank } from "./planner.js";
     // sheets of A.per tiles, ordered most-likely-shown first: a sheet only downloads once a tile on it is rendered
     const file = A.files ? A.files[Math.floor(idx / A.per)] : A.file, i = A.files ? idx % A.per : idx;
     const s = size / A.tile, x = (i % A.cols) * A.tile * s, y = Math.floor(i / A.cols) * A.tile * s;
-    return `width:${size}px;height:${size}px;background-image:url(${file});background-size:${A.cols * A.tile * s}px auto;background-position:-${x}px -${y}px`;
+    return `width:${size}px;height:${size}px;background-image:url(${ROOT}${file});background-size:${A.cols * A.tile * s}px auto;background-position:-${x}px -${y}px`;
   }
   function thumb(d, size, cls) {
-    if (!A || d.img == null) return `<div class="${cls} noimg" style="width:${size}px;height:${size}px"><svg><use href="icons.svg#i-shopping-bag"/></svg></div>`;
+    if (!A || d.img == null) return `<div class="${cls} noimg" style="width:${size}px;height:${size}px"><svg><use href="#i-shopping-bag"/></svg></div>`;
     const name = A.hq && A.names && A.names[d.img];
     if (size > 96 && name)  // large tile: crisp per-image file, atlas as fallback if the file is missing (e.g. the artifact preview)
-      return `<span class="${cls} hqwrap" style="width:${size}px;height:${size}px"><img src="${A.hq}/${name}.webp" alt="" loading="lazy" width="${size}" height="${size}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden style="${atlasStyle(d.img, size)}"></div></span>`;
+      return `<span class="${cls} hqwrap" style="width:${size}px;height:${size}px"><img src="${ROOT}${A.hq}/${name}.webp" alt="" loading="lazy" width="${size}" height="${size}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden style="${atlasStyle(d.img, size)}"></div></span>`;
     return `<div class="${cls}" style="${atlasStyle(d.img, size)}"></div>`;
   }
 
@@ -89,7 +94,7 @@ import { buildPrompt, catRank } from "./planner.js";
     snap: mem.snap || {},   // id → {desc, brand, fmt, store, unit, unit_price, raw} for items no longer in this week's flyer
     key: mem.key || null, synced: mem.synced || 0,
     favOnly: false, q: '', sort: 'price', open: new Set(),
-    lang: mem.lang || ((navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en'),
+    lang: LANG,
   };
   if (!S.stores.size) stores.forEach(s => S.stores.add(s));
   const remember = () => { try { localStorage.setItem('panier.v4', JSON.stringify({ stores: [...S.stores], cats: [...S.cats], fav: [...S.fav], cart: [...S.cart], snap: S.snap, lang: S.lang, key: S.key, synced: S.synced })); } catch (e) {} };
@@ -123,7 +128,7 @@ import { buildPrompt, catRank } from "./planner.js";
       const n = inStores.filter(d => d.cat === c).length;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'cat-card';
       b.setAttribute('aria-pressed', String(S.cats.has(c)));
-      b.innerHTML = `<svg><use href="icons.svg#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${n}</span>`;
+      b.innerHTML = `<svg><use href="#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${n}</span>`;
       b.onclick = () => { S.cats.has(c) ? S.cats.delete(c) : S.cats.add(c); refresh(); };
       box.append(b);
     }
@@ -139,7 +144,7 @@ import { buildPrompt, catRank } from "./planner.js";
     const inStores = deals.filter(d => S.stores.has(d.store));
     const count = Object.fromEntries(cats.map(c => [c, inStores.filter(d => d.cat === c).length]));
     const group = (title, list) => `<div class="dd-g"><div class="dd-gh">${title} <span class="n">${list.filter(c => S.cats.has(c)).length}/${list.length}</span></div><div class="dd-grid">` +
-      list.map(c => `<button class="dd-opt" type="button" role="option" data-cat="${esc(c)}" aria-selected="${S.cats.has(c)}"><svg class="ic"><use href="icons.svg#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${count[c]}</span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span></button>`).join('') + `</div></div>`;
+      list.map(c => `<button class="dd-opt" type="button" role="option" data-cat="${esc(c)}" aria-selected="${S.cats.has(c)}"><svg class="ic"><use href="#i-${ICON[c] || 'shopping-bag'}"/></svg><span class="t">${esc(short(c))}</span><span class="n">${count[c]}</span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span></button>`).join('') + `</div></div>`;
     groupsBox.innerHTML = group('Bouffe', FOOD) + group('Maison', cats.filter(c => NON_FOOD.has(c)));
   }
   function syncAisleSelect() {
@@ -167,7 +172,7 @@ import { buildPrompt, catRank } from "./planner.js";
     if (d.unit === 'ch' && d.qty > 1) return [`${d.qty} / ${money(d.price)}`, d.alt ? `ou ${money(d.alt)} ch.` : ''];
     if (d.unit === 'lb') return [money(d.price), '/lb' + (d.per_kg ? ` · ${money(d.per_kg)}/kg` : '')];
     if (d.price != null) return [money(d.price), d.unit === 'ch' ? 'ch.' : '/' + d.unit];
-    return [esc(d.raw), ''];
+    return [esc(rawPrice(d)), ''];
   }
   const jumpTo = d => { $('q').value = d.desc; S.q = d.desc; S.favOnly = false; $('ico-fav').setAttribute('aria-pressed', 'false'); renderList(); $('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   function renderPicks() {
@@ -219,7 +224,7 @@ import { buildPrompt, catRank } from "./planner.js";
       const h = document.createElement('div'); h.className = 'dr-store'; h.innerHTML = `<span>${slogo(store)}${esc(store)}</span><span>${money(sub)}</span>`; body.append(h);
       for (const [d, q] of rows) {
         const row = document.createElement('div'); row.className = 'dr-row';
-        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${esc(d.raw)}${esc(weightHint(d))}${d.expired ? ' · <em>circulaire passée</em>' : ''}</div></div>
+        row.innerHTML = `${thumb(d, 44, 'thumb')}<div><div class="nm">${esc(d.desc)}</div><div class="sub">${esc([d.brand, d.fmt].filter(Boolean).join(' · '))} · ${esc(rawPrice(d))}${esc(weightHint(d))}${d.expired ? ' · <em>circulaire passée</em>' : ''}</div></div>
           <div><div class="step"><button type="button" data-dec="${d.id}">−</button><span>${q} ${unitLabel(d)}</span><button type="button" data-inc="${d.id}">+</button></div><div class="pr">${money(lineCost(d, q))}</div></div>`;
         body.append(row);
       }
@@ -231,7 +236,7 @@ import { buildPrompt, catRank } from "./planner.js";
     for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       lines.push('', store.toUpperCase());
-      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)}${weightHint(d)} à ${d.raw} = ${money(lineCost(d, q))}`);
+      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)}${weightHint(d)} à ${rawPrice(d)} = ${money(lineCost(d, q))}`);
     }
     lines.push('', `Total : ${money(cartTotal())}`);
     return lines.join('\n');
@@ -318,7 +323,7 @@ import { buildPrompt, catRank } from "./planner.js";
     const note = d.note && !/Voir variétés/i.test(d.note) ? `, ${d.note}` : '';
     const [pr, un] = priceBits(d);
     return `<div class="deal${cartQty(d.id) ? ' in-cart' : ''}" data-id="${d.id}">${thumb(d, 80, 'thumb')}
-      <button class="fav" type="button" aria-label="J'aime" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="icons.svg#i-heart"/></svg></button>
+      <button class="fav" type="button" aria-label="J'aime" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="#i-heart"/></svg></button>
       <span class="tag">${slogo(d.store)}${esc(d.store)}</span><div class="dn">${esc(d.desc)}</div><div class="ds">${esc(sub + note)}</div>
       <div class="dp"><b>${pr}</b><small>${un}</small></div>
       ${d.p100 != null ? `<div class="d100">${money(d.p100)} / 100 ${d.p100u}</div>` : ''}
@@ -350,10 +355,10 @@ import { buildPrompt, catRank } from "./planner.js";
       const open = expandAll || S.open.has(cat);
       const shown = open ? list : list.slice(0, SHOW);
       const sec = document.createElement('div'); sec.className = 'aisle';
-      sec.innerHTML = `<div class="aisle-h"><h3 id="rayon-${norm(cat).replace(/[^a-z0-9]+/g, '-')}">${esc(cat)}</h3><span class="n">${list.length}</span></div><div class="grid">${shown.map(dealCard).join('')}</div>`;
+      sec.innerHTML = `<div class="aisle-h"><h3 id="rayon-${norm(cat).replace(/[^a-z0-9]+/g, '-')}">${esc(catLabel(cat))}</h3><span class="n">${list.length}</span></div><div class="grid">${shown.map(dealCard).join('')}</div>`;
       if (list.length > SHOW && !expandAll) {
         const m = document.createElement('button'); m.type = 'button'; m.className = 'lnk more';
-        m.innerHTML = open ? 'Réduire' : `Voir les ${list.length} <svg class="i"><use href="icons.svg#i-chevron-right"/></svg>`;
+        m.innerHTML = open ? 'Réduire' : `Voir les ${list.length} <svg class="i"><use href="#i-chevron-right"/></svg>`;
         m.onclick = () => { open ? S.open.delete(cat) : S.open.add(cat); renderList(); };
         sec.querySelector('.aisle-h').append(m);
       }
@@ -390,8 +395,6 @@ import { buildPrompt, catRank } from "./planner.js";
   $('budget').oninput = () => { renderCart(); S.synced = Date.now(); syncPush(); };
   $('people').oninput = () => { S.synced = Date.now(); syncPush(); };
   $('opt-toggle').onclick = () => { const o = $('opts'); o.hidden = !o.hidden; $('opt-toggle').setAttribute('aria-expanded', String(!o.hidden)); };
-  const setLang = l => { S.lang = l; $('lang-fr').setAttribute('aria-pressed', String(l === 'fr')); $('lang-en').setAttribute('aria-pressed', String(l === 'en')); remember(); };
-  $('lang-fr').onclick = () => setLang('fr'); $('lang-en').onclick = () => setLang('en'); setLang(S.lang);
   const params = () => ({
     budget: Number($('budget').value) || H.budget || 100, people: Number($('people').value) || 1,
     meals: $('meals').value.trim(), notes: $('notes').value.trim(), stores: [...S.stores], lang: S.lang,
@@ -519,7 +522,7 @@ import { buildPrompt, catRank } from "./planner.js";
     for (const [store, rows] of [...groups].sort()) {
       const sub = rows.reduce((t, p) => t + p.cost, 0);
       h += `<div class="tbl"><table><thead><tr><th>${slogo(store)}${esc(store)}</th><th>Qté</th><th>Prix</th><th></th></tr></thead><tbody>` +
-        rows.map(p => `<tr><td>${esc(p.d.desc)}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(p.d.raw)}${esc(weightHint(p.d))}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Ajouter</button></td></tr>`).join('') +
+        rows.map(p => `<tr><td>${esc(p.d.desc)}${p.d.brand ? ' · ' + esc(p.d.brand) : ''}${p.d.fmt ? ' <small>' + esc(p.d.fmt) + '</small>' : ''}<br><small>${esc(p.g)} · ${esc(rawPrice(p.d))}${esc(weightHint(p.d))}</small></td><td>${p.q} ${unitLabel(p.d)}</td><td>${money(p.cost)}</td><td><button class="add" type="button" data-add="${p.d.id}" data-qty="${p.q}">+ Ajouter</button></td></tr>`).join('') +
         `</tbody><tfoot><tr><td colspan="2">Sous-total ${esc(store)}</td><td colspan="2">${money(sub)}</td></tr></tfoot></table></div>`;
     }
     h += `<p class="foot-note">Sélection calculée sans IA à partir des meilleurs prix au 100 g des circulaires. Les quantités sont en unités ou paquets ; pour les items vendus au poids, le coût suppose un paquet typique (poids indiqué). Les basiques (${(H.staples || []).slice(0, 6).join(', ')}…) sont supposés en réserve.</p>`;
@@ -528,7 +531,7 @@ import { buildPrompt, catRank } from "./planner.js";
   let lastPlan = null;
   $('go').onclick = () => {
     const o = params(); lastPlan = planBudget(o);
-    $('plan-title').textContent = `Panier suggéré pour ${money(o.budget).replace(',00', '')}`;
+    $('plan-title').textContent = `Panier suggéré pour ${money(o.budget).replace(/[.,]00/, '')}`;
     $('sent').textContent = ''; $('plan').innerHTML = renderPlan(lastPlan); $('note').textContent = '';
     $('add-all').hidden = !lastPlan.picks.length; $('stop').hidden = true; $('again').hidden = true; $('copy').hidden = true;
     $('plan-sec').hidden = false; $('plan-sec').scrollIntoView({ behavior: 'smooth', block: 'start' });
