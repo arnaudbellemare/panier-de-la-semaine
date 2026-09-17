@@ -17,7 +17,7 @@ export function toObjects(payload) {
 
 export function dealLine(d) {
   const p100 = d.p100 != null ? ` (${d.p100.toFixed(2)}/100${d.p100u})` : "";
-  return `- ${[d.desc, d.brand, d.fmt].filter(Boolean).join(" · ")} — ${d.raw}${p100} @ ${d.store}`;
+  return `- ${[d.desc, d.brand, d.fmt].filter(Boolean).join(" · ")} : ${d.raw}${p100} @ ${d.store}`;
 }
 
 function digest(deals, stores, nonFood, perCat) {
@@ -43,12 +43,13 @@ Règles :
 - Semaine réaliste : surtout ≤ 45 min, au plus un repas « projet ».
 - Vise un total ≤ budget avec 5–8 % de marge. Si impossible, dis-le et donne le plan le plus proche.
 - Les items « que je veux absolument » doivent apparaître dans le menu et la liste.
+- N'utilise pas de tiret cadratin (—) ; préfère la virgule, le deux-points ou le point.
 
 Réponds en français, en Markdown, exactement dans cet ordre :
 1. Une ligne de résumé : total vs budget, magasins, dates.
-2. **Menu** — tableau : Jour | Plat | Spéciaux utilisés | Coût est.
-3. **Liste d'épicerie** — par magasin, une ligne par item « item — qté — prix (circulaire | rég., est.) », sous-total par magasin, total, marge.
-4. **Recettes** — une par souper : portions, temps total, ingrédients avec quantités, puis 4 à 7 étapes numérotées de préparation et de cuisson (température, durée, indice de cuisson). Max ~120 mots par recette.
+2. **Menu**, tableau : Jour | Plat | Spéciaux utilisés | Coût est.
+3. **Liste d'épicerie**, par magasin, une ligne par item « item : qté : prix (circulaire | rég., est.) », sous-total par magasin, total, marge.
+4. **Recettes**, une par souper : portions, temps total, ingrédients avec quantités, puis 4 à 7 étapes numérotées de préparation et de cuisson (température, durée, indice de cuisson). Max ~120 mots par recette.
 5. Deux ou trois notes : restes, à congeler, à vérifier en magasin.`,
   en: `You are a meal planner for a Québec household. You build a week's menu from the flyer deals provided.
 
@@ -59,12 +60,13 @@ Rules:
 - Realistic weeknights: mostly ≤ 45 min, at most one project meal.
 - Target total ≤ budget with 5–8 % headroom. If impossible, say so and give the closest plan.
 - "Must-have" items must appear in the menu and the list.
+- Do not use em dashes (—); use commas, colons or periods instead.
 
 Answer in English, in Markdown, exactly in this order:
 1. One summary line: total vs budget, stores, dates.
-2. **Menu** — table: Day | Dish | Deals used | Est. cost
-3. **Shopping list** — grouped by store, one line per item "item — qty — price (flyer | reg., est.)", subtotal per store, total, headroom.
-4. **Recipes** — one per dinner: servings, total time, ingredients with quantities, then 4–7 numbered preparation and cooking steps (temperature, time, doneness cue). Max ~120 words each.
+2. **Menu**, table: Day | Dish | Deals used | Est. cost
+3. **Shopping list**, grouped by store, one line per item "item : qty : price (flyer | reg., est.)", subtotal per store, total, headroom.
+4. **Recipes**, one per dinner: servings, total time, ingredients with quantities, then 4–7 numbered preparation and cooking steps (temperature, time, doneness cue). Max ~120 words each.
 5. Two or three notes: leftovers, what to freeze, what to double-check in store.`,
 };
 
@@ -98,19 +100,19 @@ export function buildPrompt(payload, o) {
   const user = lang === "fr"
     ? `Semaine des circulaires : ${wS} → ${wE}.
 Ménage : ${people} personne(s). Repas à couvrir : ${meals}. Budget : ${budget} $ CAD, tout inclus.
-Notes du ménage : ${notes || "—"}.
-Toujours en réserve (jamais sur la liste, coût 0) : ${staples || "—"}.
+Notes du ménage : ${notes || "-"}.
+Toujours en réserve (jamais sur la liste, coût 0) : ${staples || "-"}.
 Magasins choisis : ${st}.
 ${favs ? `\nItems que je veux absolument (déjà choisis dans les circulaires) :\n${favs}\n` : ""}
-Spéciaux (les moins chers en premier par rayon ; format : produit · marque · format — prix @ MAGASIN) :
+Spéciaux (les moins chers en premier par rayon ; format : produit · marque · format, prix @ MAGASIN) :
 ${dg.text}`
     : `Flyer week: ${wS} → ${wE}.
 Household: ${people} person(s). Meals to cover: ${meals}. Budget: ${budget} $ CAD, all in.
-Household notes: ${notes || "—"}.
-Always on hand (never on the list, cost 0): ${staples || "—"}.
+Household notes: ${notes || "-"}.
+Always on hand (never on the list, cost 0): ${staples || "-"}.
 Stores selected: ${st}.
 ${favs ? `\nItems I definitely want (already picked from the flyers):\n${favs}\n` : ""}
-Deals (cheapest first per aisle; format: product · brand · format — price @ STORE):
+Deals (cheapest first per aisle; format: product · brand · format, price @ STORE):
 ${dg.text}`;
 
   return { system: RULES[lang], user, n: dg.n, stores: [...stores], budget, people, lang };

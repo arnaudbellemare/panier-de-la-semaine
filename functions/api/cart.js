@@ -1,4 +1,4 @@
-// /api/cart — password-less cart sync so a basket built at home shows up on the phone in the store.
+// /api/cart, password-less cart sync so a basket built at home shows up on the phone in the store.
 //
 //   GET  /api/cart                      → {enabled, email}          (feature flags for the page)
 //   POST /api/cart {action:"new"}       → {key}                     a fresh cart key (PANIER-XXXX-XXXX)
@@ -67,8 +67,8 @@ export async function onRequestPost({ request, env }) {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
       body: JSON.stringify({ from: env.MAIL_FROM, to: [email], subject: "Ton panier de la semaine",
-        text: `Voici le lien pour retrouver ton panier sur n'importe quel appareil :\n\n${link}\n\nTa clé : ${pretty(key)}\n\nPanier de la semaine — présenté par Gestion Velora`,
-        html: `<p>Voici le lien pour retrouver ton panier sur n'importe quel appareil :</p><p><a href="${link}">${link}</a></p><p>Ta clé : <b>${pretty(key)}</b></p><p style="color:#888">Panier de la semaine — présenté par Gestion Velora</p>` }),
+        text: `Voici le lien pour retrouver ton panier sur n'importe quel appareil :\n\n${link}\n\nTa clé : ${pretty(key)}\n\nPanier de la semaine, présenté par Gestion Velora`,
+        html: `<p>Voici le lien pour retrouver ton panier sur n'importe quel appareil :</p><p><a href="${link}">${link}</a></p><p>Ta clé : <b>${pretty(key)}</b></p><p style="color:#888">Panier de la semaine, présenté par Gestion Velora</p>` }),
     });
     if (!r.ok) { console.error("resend", r.status, await r.text()); return json({ error: "email_failed" }, 502); }
     return new Response(null, { status: 204 });

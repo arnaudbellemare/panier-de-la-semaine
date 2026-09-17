@@ -2,7 +2,7 @@
 
 name = "Panier de la semaine"
 url = "https://panier.gestionvelora.com"      # canonical URL once DNS is set; used in <link rel=canonical>, sitemap, JSON-LD
-description = "Tous les spéciaux d'épicerie de la semaine au Québec — IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix — mis à jour chaque jour, avec un planificateur de menu selon ton budget."
+description = "Tous les spéciaux d'épicerie de la semaine au Québec (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix), mis à jour chaque jour, avec un planificateur de menu selon ton budget."
 lang = "fr-CA"
 
 plan_api = "/api/plan"        # "" hides the "Menu détaillé par Claude" button (the no-AI planner always works)

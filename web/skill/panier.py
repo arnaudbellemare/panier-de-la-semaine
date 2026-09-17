@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Helper for the `panier` skill — no dependencies beyond Python 3.8+.
+Helper for the `panier` skill, no dependencies beyond Python 3.8+.
 
   panier.py digest [--stores MAXI,IGA] [--budget 120] [--people 1] [--per-cat 25]
       prints this week's food deals (cheapest per 100 g first, per aisle) from the public site,
@@ -37,10 +37,10 @@ def digest(a):
     stores = {s.strip().upper() for s in a.stores.split(",")} if a.stores else {d["store"] for d in deals}
     rows = [d for d in deals if d["store"] in stores and d["cat"] not in non_food]
     ws, we = p.get("week") or (None, None)
-    print(f"# Spéciaux — flyer week {ws} → {we} · snapshot {p['snapshot']} · source {SITE}")
+    print(f"# Spéciaux, flyer week {ws} → {we} · snapshot {p['snapshot']} · source {SITE}")
     print(f"Stores: {', '.join(sorted(stores))} · Budget: {a.budget} $ · People: {a.people}")
-    print(f"{len(rows)} food deals. Flyer prices only — anything not listed is regular price (estimate and flag it).")
-    print("Line format: [deal_id] product · brand · format — price (per 100 g) @ STORE\n")
+    print(f"{len(rows)} food deals. Flyer prices only, anything not listed is regular price (estimate and flag it).")
+    print("Line format: [deal_id] product · brand · format : price (per 100 g) @ STORE\n")
     key = lambda d: (d["p100"] is None, d["p100"] if d["p100"] is not None else 0, d["unit_price"] or 0)
     for cat in sorted({d["cat"] for d in rows}, key=lambda c: CAT_ORDER.index(c) if c in CAT_ORDER else 99):
         grp = sorted([d for d in rows if d["cat"] == cat], key=key)
@@ -48,7 +48,7 @@ def digest(a):
         for d in grp[: a.per_cat]:
             bits = " · ".join(x for x in (d["desc"], d["brand"], d["fmt"]) if x)
             p100 = f" ({d['p100']:.2f}/100{d['p100u']})" if d["p100"] is not None else ""
-            print(f"- [{d['id']}] {bits} — {d['raw']}{p100} @ {d['store']}")
+            print(f"- [{d['id']}] {bits} : {d['raw']}{p100} @ {d['store']}")
         if len(grp) > a.per_cat:
             print(f"- … +{len(grp) - a.per_cat} more")
         print()

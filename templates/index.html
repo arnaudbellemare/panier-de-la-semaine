@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{name}} — spéciaux d'épicerie de la semaine au Québec</title>
+<title>{{name}} : spéciaux d'épicerie de la semaine au Québec</title>
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{url}}/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{{name}} — spéciaux d'épicerie de la semaine au Québec">
+<meta property="og:title" content="{{name}} : spéciaux d'épicerie de la semaine au Québec">
 <meta property="og:description" content="{{description}}">
 <meta property="og:url" content="{{url}}/">
 <meta property="og:locale" content="fr_CA">
@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="{{url}}/og.png">
 <link rel="alternate" hreflang="fr-CA" href="{{url}}/">
 <link rel="alternate" hreflang="x-default" href="{{url}}/">
-<link rel="alternate" type="application/atom+xml" title="{{name}} — semaines de circulaires" href="{{url}}/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="{{name}} : semaines de circulaires" href="{{url}}/feed.xml">
 <script type="application/ld+json">
 {{jsonld}}
 </script>
@@ -109,8 +109,10 @@
   .hero { background: var(--band); position: relative; overflow: hidden; padding-block: 32px; }
   .hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 386px; gap: 22px; }
   @media (max-width: 1000px) { .hero-in { grid-template-columns: 1fr; } }
-  .banner { border-radius: 8px; min-height: 340px; position: relative; overflow: hidden; padding: 46px 40% 46px 60px; display: flex; flex-direction: column; justify-content: center;
-            background: radial-gradient(110% 120% at 100% 0%, #EEF2F5 0%, #DAE2E9 55%, #CFD9E2 100%); }
+  .banner { border-radius: 8px; min-height: 340px; position: relative; overflow: hidden; padding: 46px 40px 46px 60px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 44%);
+            gap: 24px; align-items: end; background: radial-gradient(110% 120% at 100% 0%, #EEF2F5 0%, #DAE2E9 55%, #CFD9E2 100%); }
+  .banner .copy { align-self: center; min-width: 0; }
+  .nb { white-space: nowrap; }
   .banner h1 { font-size: 38px; line-height: 1.15; color: var(--slate); max-width: 15ch; margin-bottom: 14px; }
   .banner .sub { color: #6D7A87; line-height: 1.7; max-width: 36ch; margin: 0 0 22px; }
   .quick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
@@ -139,9 +141,9 @@
   .note:empty { display: none; }
   .fallback { margin-top: 14px; padding: 14px; border-radius: 6px; background: #fff; font-size: 13px; max-width: 460px; }
   .fallback code { display: block; margin: 8px 0; padding: 8px 10px; background: var(--soft); border-radius: 4px; font: 500 12px ui-monospace, Menlo, monospace; word-break: break-all; }
-  .illus { position: absolute; right: -8px; bottom: -14px; width: 42%; max-width: 400px; height: auto; }
-  img.illus { right: 20px; bottom: 14px; width: 47%; max-width: 480px; max-height: 90%; object-fit: contain; object-position: bottom right; filter: drop-shadow(0 18px 28px rgba(30, 45, 60, .18)); }
-  @media (max-width: 720px) { img.illus { display: none; } }
+  .illus { width: 100%; max-width: 480px; height: auto; justify-self: end; }
+  img.illus { object-fit: contain; object-position: bottom right; filter: drop-shadow(0 18px 28px rgba(30, 45, 60, .18)); margin-bottom: -20px; }
+  @media (max-width: 720px) { .banner { grid-template-columns: 1fr; } .illus { display: none; } }
   @media (max-width: 720px) { .banner { padding: 28px 22px; min-height: 0; } .banner h2 { font-size: 28px; } .illus { display: none; } }
 
   .promo { background: var(--yellow); border-radius: 8px; padding: 40px 36px; position: relative; overflow: hidden; color: var(--ink); display: flex; flex-direction: column; }
@@ -347,7 +349,7 @@
 </head>
 <body>
 
-<!-- Lucide icons (ISC) — inlined so the page needs no external assets -->
+<!-- Lucide icons (ISC), inlined so the page needs no external assets -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 6.528V3a1 1 0 0 1 1-1h0" /> <path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21" /></symbol>
 <symbol id="i-baby" viewBox="0 0 24 24"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /> <path d="M15 12h.01" /> <path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /> <path d="M9 12h.01" /></symbol>
@@ -431,7 +433,8 @@
   <section class="hero pad" id="planifier">
     <div class="hero-in">
       <div class="banner">
-        <h1>Qu'est-ce qu'on mange cette semaine ?</h1>
+        <div class="copy">
+        <h1><span class="nb">Qu'est-ce</span> qu'on mange cette semaine ?</h1>
         <p class="sub">Dis-nous ton budget : on choisit les meilleurs spéciaux des magasins cochés, avec des idées de repas et la liste par magasin.</p>
         <div class="quick">
           <div class="qf money"><label for="budget">Budget</label><input id="budget" type="number" min="10" step="5" inputmode="decimal"></div>
@@ -451,12 +454,12 @@
           </div>
         </div>
         <div class="note" id="note"></div>
-
+        </div>
 {{hero_illus}}
       </div>
       <div class="promo">
         <span class="k">Protéine de la semaine</span>
-        <div class="big" id="best-price">—</div>
+        <div class="big" id="best-price">·</div>
         <div class="nm" id="best-name"></div>
         <div class="st" id="best-store"></div>
         <button class="btn" id="best-jump" type="button">Voir</button>
@@ -517,7 +520,7 @@
     <div class="install">
       <div>
         <span class="k">Pour Claude Code et Codex</span>
-        <h3>Planifie tes épiceries — et tes recettes — dans ton assistant IA</h3>
+        <h3>Planifie tes épiceries, et tes recettes, dans ton assistant IA</h3>
         <p>Une commande installe le skill <b>panier</b> ; ensuite dis « planifie mes épiceries pour 120 $ » : il bâtit le menu à partir des spéciaux de la semaine, la liste par magasin, et te propose les <b>recettes avec les étapes de préparation et de cuisson</b>.</p>
       </div>
       <div class="cmd"><code id="install-cmd">curl -fsSL {{url}}/install.sh | sh</code><button class="btn" id="copy-install" type="button">Copier</button></div>
@@ -561,7 +564,7 @@
 
   <section class="sec pad" id="a-propos">
     <div class="sec-h"><h2 id="about">À propos</h2></div>
-    <p class="lead">{{name}} est un projet gratuit de <a href="{{sponsor_url}}" target="_blank" rel="noopener"><b>{{sponsor_name}}</b></a> — {{sponsor_blurb}} <em>{{sponsor_tagline}}</em> Les données proviennent des circulaires hebdomadaires publiées par chaque bannière ; elles sont relevées automatiquement tous les matins et lors du changement de circulaire le jeudi. <a href="{{url}}/about">En savoir plus</a> · <a href="{{url}}/contact/">Contact</a>.</p>
+    <p class="lead">{{name}} est un projet gratuit de <a href="{{sponsor_url}}" target="_blank" rel="noopener"><b>{{sponsor_name}}</b></a>, {{sponsor_blurb}} <em>{{sponsor_tagline}}</em> Les données proviennent des circulaires hebdomadaires publiées par chaque bannière ; elles sont relevées automatiquement tous les matins et lors du changement de circulaire le jeudi. <a href="{{url}}/about">En savoir plus</a> · <a href="{{url}}/contact/">Contact</a>.</p>
   </section>
 
   <footer class="pad">
@@ -587,7 +590,7 @@
     <div class="ft-legal">
       Les logos et images de produits appartiennent à leurs propriétaires.
       Le menu est généré par une IA : les quantités et les prix réguliers sont des estimations.
-      Statistiques d'utilisation anonymes (budget, magasins, items choisis) — aucune donnée personnelle ; respect du signal « Do Not Track ».
+      Statistiques d'utilisation anonymes (budget, magasins, items choisis), aucune donnée personnelle ; respect du signal « Do Not Track ».
     </div>
   </footer>
 </div>
@@ -626,7 +629,7 @@ import { buildPrompt, catRank } from "./planner.js";
 (() => {
   const D = window.EPICERIE;
   const $ = id => document.getElementById(id);
-  if (!D) { $('list').innerHTML = '<p class="empty">deals.js manquant — relance web.py.</p>'; return; }
+  if (!D) { $('list').innerHTML = '<p class="empty">deals.js manquant, relance web.py.</p>'; return; }
   const deals = D.deals.map(r => Object.fromEntries(D.columns.map((c, i) => [c, r[i]])));
   const byId = new Map(deals.map(d => [d.id, d]));
   const A = D.atlas || null;
@@ -776,7 +779,7 @@ import { buildPrompt, catRank } from "./planner.js";
     }
   }
 
-  async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { $('note').textContent = 'Copie impossible ici — sélectionne le texte à la main.'; } }
+  async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { $('note').textContent = 'Copie impossible ici, sélectionne le texte à la main.'; } }
 
   // ---------- cart ----------
   const cartQty = id => S.cart.get(id) || 0;
@@ -818,12 +821,12 @@ import { buildPrompt, catRank } from "./planner.js";
     }
   }
   function cartText() {
-    const lines = [`Ma liste d'épicerie — ${SITE.name || 'Panier de la semaine'} (${D.snapshot})`];
+    const lines = [`Ma liste d'épicerie, ${SITE.name || 'Panier de la semaine'} (${D.snapshot})`];
     const groups = new Map();
     for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       lines.push('', store.toUpperCase());
-      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} — ${q} ${unitLabel(d)} × ${money(unitCost(d))} = ${money(unitCost(d) * q)}`);
+      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)} × ${money(unitCost(d))} = ${money(unitCost(d) * q)}`);
     }
     lines.push('', `Total : ${money(cartTotal())}`);
     return lines.join('\n');
@@ -851,7 +854,7 @@ import { buildPrompt, catRank } from "./planner.js";
     clearTimeout(pushTimer);
     pushTimer = setTimeout(async () => {
       try { const r = await api({ action: 'put', key: S.key, ...payload() }); st(r.ok ? 'Synchronisé ✓' : 'Non synchronisé', !r.ok); }
-      catch { st('Hors ligne — sera resynchronisé', true); }
+      catch { st('Hors ligne, sera resynchronisé', true); }
       remember();
     }, 800);
   }
@@ -891,7 +894,7 @@ import { buildPrompt, catRank } from "./planner.js";
   $('sync-forget').onclick = () => { S.key = null; remember(); renderSync(); st(''); };
   $('sync-mail').onsubmit = async e => {
     e.preventDefault(); const email = $('sync-email').value.trim();
-    try { const r = await api({ action: 'email', key: S.key, email }); st(r.ok ? 'Courriel envoyé ✓' : r.status === 429 ? 'Trop de courriels — réessaie plus tard' : 'Envoi impossible', !r.ok); }
+    try { const r = await api({ action: 'email', key: S.key, email }); st(r.ok ? 'Courriel envoyé ✓' : r.status === 429 ? 'Trop de courriels, réessaie plus tard' : 'Envoi impossible', !r.ok); }
     catch { st('Hors ligne', true); }
   };
   (async () => {
@@ -907,7 +910,7 @@ import { buildPrompt, catRank } from "./planner.js";
   const SHOW = 10;
   function dealCard(d) {
     const sub = [d.brand, d.fmt].filter(Boolean).join(' · ');
-    const note = d.note && !/Voir variétés/i.test(d.note) ? ` — ${d.note}` : '';
+    const note = d.note && !/Voir variétés/i.test(d.note) ? `, ${d.note}` : '';
     const [pr, un] = priceBits(d);
     return `<div class="deal${cartQty(d.id) ? ' in-cart' : ''}" data-id="${d.id}">${thumb(d, 80, 'thumb')}
       <button class="fav" type="button" aria-label="J'aime" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="#i-heart"/></svg></button>
@@ -933,7 +936,7 @@ import { buildPrompt, catRank } from "./planner.js";
     const rows = filtered(); const box = $('list'); box.textContent = '';
     $('count').textContent = S.favOnly ? `Mes favoris · ${rows.length}` : `${rows.length} spéciaux`;
     $('n-fav').textContent = S.fav.size;
-    if (!rows.length) { box.innerHTML = `<p class="empty">${S.favOnly ? 'Aucun favori — clique le cœur sur un spécial.' : 'Rien ici — coche un magasin ou un rayon.'}</p>`; return; }
+    if (!rows.length) { box.innerHTML = `<p class="empty">${S.favOnly ? 'Aucun favori, clique le cœur sur un spécial.' : 'Rien ici, coche un magasin ou un rayon.'}</p>`; return; }
     const groups = new Map();
     for (const d of rows) { if (!groups.has(d.cat)) groups.set(d.cat, []); groups.get(d.cat).push(d); }
     const frag = document.createDocumentFragment();
@@ -966,7 +969,7 @@ import { buildPrompt, catRank } from "./planner.js";
   function renderBest() {
     const d = bestIn(["Viandes", "Volailles", "Fruits de mer - Poissons"]);
     const th = $('best-thumb');
-    if (!d) { $('best-price').textContent = '—'; $('best-name').textContent = 'Coche un magasin'; $('best-store').textContent = ''; th.hidden = true; return; }
+    if (!d) { $('best-price').textContent = '·'; $('best-name').textContent = 'Coche un magasin'; $('best-store').textContent = ''; th.hidden = true; return; }
     const [pr, un] = priceBits(d);
     $('best-price').innerHTML = `${pr}<small> ${un}</small>`;
     $('best-name').textContent = d.desc + (d.brand ? ` · ${d.brand}` : '');
@@ -1133,10 +1136,10 @@ import { buildPrompt, catRank } from "./planner.js";
   const plan = $('plan'), note = $('note');
   const COPY = {
     not_granted: 'Tu as refusé l’accès à Claude pour cette page.', sampling_disabled: 'Claude n’est pas disponible sur ce compte.',
-    rate_limited: 'Limite atteinte pour cette heure — réessaie un peu plus tard.', daily_cap: 'Le menu par Claude a atteint sa limite du jour. Le panier suggéré fonctionne toujours !',
+    rate_limited: 'Limite atteinte pour cette heure, réessaie un peu plus tard.', daily_cap: 'Le menu par Claude a atteint sa limite du jour. Le panier suggéré fonctionne toujours !',
     session_expired: 'Reconnecte-toi à Claude, puis réessaie.', refused: 'Claude a décliné cette demande. Change les notes et réessaie.',
-    empty_completion: 'Réponse vide — simplifie la demande.', prompt_too_large: 'Trop de spéciaux pour une seule demande — décoche des magasins.',
-    upstream_error: 'Interruption réseau — réessaie.',
+    empty_completion: 'Réponse vide, simplifie la demande.', prompt_too_large: 'Trop de spéciaux pour une seule demande, décoche des magasins.',
+    upstream_error: 'Interruption réseau, réessaie.',
   };
   function setRunning(on) {
     $('go-ai').disabled = on; $('go-ai').lastChild.textContent = on ? ' Claude réfléchit…' : ' Menu détaillé par Claude';
@@ -1160,7 +1163,7 @@ import { buildPrompt, catRank } from "./planner.js";
     try {
       const { text, truncated } = await sampleFn(p.system + '\n\n' + p.user, { signal: ctl.signal, cache: regenerate ? false : true, modelTier: 'default',
         onText: ({ text }) => { lastText = text; plan.innerHTML = md(text); } });
-      endAI(text); if (truncated) note.textContent = 'Réponse coupée — réduis le nombre de magasins ou de repas.';
+      endAI(text); if (truncated) note.textContent = 'Réponse coupée, réduis le nombre de magasins ou de repas.';
     } catch (e) {
       endAI(e.text, e.code === 'cancelled' ? null : e.code);
       if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e.code)) { sampleFn = null; mode = null; $('go-ai').hidden = true; }

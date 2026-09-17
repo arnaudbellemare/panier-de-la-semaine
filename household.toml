@@ -17,7 +17,7 @@ diet = ""                   # e.g. "vegetarian", "halal", "no dairy"
 avoid = []                  # ingredients to exclude from deals, e.g. ["porc", "crevettes"]
 likes = []                  # nudges, e.g. ["tacos", "curry", "soupe"]
 
-# Assumed on hand — never added to the shopping list or the budget.
+# Assumed on hand, never added to the shopping list or the budget.
 staples = [
   "sel", "poivre", "huile", "beurre", "farine", "sucre", "riz", "pâtes",
   "oignons", "ail", "épices", "sauce soya", "vinaigre", "bouillon en cubes",

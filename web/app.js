@@ -2,7 +2,7 @@ import { buildPrompt, catRank } from "./planner.js";
 (() => {
   const D = window.EPICERIE;
   const $ = id => document.getElementById(id);
-  if (!D) { $('list').innerHTML = '<p class="empty">deals.js manquant — relance web.py.</p>'; return; }
+  if (!D) { $('list').innerHTML = '<p class="empty">deals.js manquant, relance web.py.</p>'; return; }
   const deals = D.deals.map(r => Object.fromEntries(D.columns.map((c, i) => [c, r[i]])));
   const byId = new Map(deals.map(d => [d.id, d]));
   const A = D.atlas || null;
@@ -152,7 +152,7 @@ import { buildPrompt, catRank } from "./planner.js";
     }
   }
 
-  async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { $('note').textContent = 'Copie impossible ici — sélectionne le texte à la main.'; } }
+  async function copyText(t, btn) { try { await navigator.clipboard.writeText(t); const o = btn.innerHTML; btn.textContent = 'Copié ✓'; setTimeout(() => btn.innerHTML = o, 1500); } catch (e) { $('note').textContent = 'Copie impossible ici, sélectionne le texte à la main.'; } }
 
   // ---------- cart ----------
   const cartQty = id => S.cart.get(id) || 0;
@@ -194,12 +194,12 @@ import { buildPrompt, catRank } from "./planner.js";
     }
   }
   function cartText() {
-    const lines = [`Ma liste d'épicerie — ${SITE.name || 'Panier de la semaine'} (${D.snapshot})`];
+    const lines = [`Ma liste d'épicerie, ${SITE.name || 'Panier de la semaine'} (${D.snapshot})`];
     const groups = new Map();
     for (const [id, q] of S.cart) { const d = item(id); if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push([d, q]); }
     for (const [store, rows] of [...groups].sort()) {
       lines.push('', store.toUpperCase());
-      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} — ${q} ${unitLabel(d)} × ${money(unitCost(d))} = ${money(unitCost(d) * q)}`);
+      for (const [d, q] of rows) lines.push(`- ${d.desc}${d.brand ? ' · ' + d.brand : ''}${d.fmt ? ' · ' + d.fmt : ''} : ${q} ${unitLabel(d)} × ${money(unitCost(d))} = ${money(unitCost(d) * q)}`);
     }
     lines.push('', `Total : ${money(cartTotal())}`);
     return lines.join('\n');
@@ -227,7 +227,7 @@ import { buildPrompt, catRank } from "./planner.js";
     clearTimeout(pushTimer);
     pushTimer = setTimeout(async () => {
       try { const r = await api({ action: 'put', key: S.key, ...payload() }); st(r.ok ? 'Synchronisé ✓' : 'Non synchronisé', !r.ok); }
-      catch { st('Hors ligne — sera resynchronisé', true); }
+      catch { st('Hors ligne, sera resynchronisé', true); }
       remember();
     }, 800);
   }
@@ -267,7 +267,7 @@ import { buildPrompt, catRank } from "./planner.js";
   $('sync-forget').onclick = () => { S.key = null; remember(); renderSync(); st(''); };
   $('sync-mail').onsubmit = async e => {
     e.preventDefault(); const email = $('sync-email').value.trim();
-    try { const r = await api({ action: 'email', key: S.key, email }); st(r.ok ? 'Courriel envoyé ✓' : r.status === 429 ? 'Trop de courriels — réessaie plus tard' : 'Envoi impossible', !r.ok); }
+    try { const r = await api({ action: 'email', key: S.key, email }); st(r.ok ? 'Courriel envoyé ✓' : r.status === 429 ? 'Trop de courriels, réessaie plus tard' : 'Envoi impossible', !r.ok); }
     catch { st('Hors ligne', true); }
   };
   (async () => {
@@ -283,7 +283,7 @@ import { buildPrompt, catRank } from "./planner.js";
   const SHOW = 10;
   function dealCard(d) {
     const sub = [d.brand, d.fmt].filter(Boolean).join(' · ');
-    const note = d.note && !/Voir variétés/i.test(d.note) ? ` — ${d.note}` : '';
+    const note = d.note && !/Voir variétés/i.test(d.note) ? `, ${d.note}` : '';
     const [pr, un] = priceBits(d);
     return `<div class="deal${cartQty(d.id) ? ' in-cart' : ''}" data-id="${d.id}">${thumb(d, 80, 'thumb')}
       <button class="fav" type="button" aria-label="J'aime" aria-pressed="${S.fav.has(d.id)}"><svg class="i"><use href="icons.svg#i-heart"/></svg></button>
@@ -309,7 +309,7 @@ import { buildPrompt, catRank } from "./planner.js";
     const rows = filtered(); const box = $('list'); box.textContent = '';
     $('count').textContent = S.favOnly ? `Mes favoris · ${rows.length}` : `${rows.length} spéciaux`;
     $('n-fav').textContent = S.fav.size;
-    if (!rows.length) { box.innerHTML = `<p class="empty">${S.favOnly ? 'Aucun favori — clique le cœur sur un spécial.' : 'Rien ici — coche un magasin ou un rayon.'}</p>`; return; }
+    if (!rows.length) { box.innerHTML = `<p class="empty">${S.favOnly ? 'Aucun favori, clique le cœur sur un spécial.' : 'Rien ici, coche un magasin ou un rayon.'}</p>`; return; }
     const groups = new Map();
     for (const d of rows) { if (!groups.has(d.cat)) groups.set(d.cat, []); groups.get(d.cat).push(d); }
     const frag = document.createDocumentFragment();
@@ -342,7 +342,7 @@ import { buildPrompt, catRank } from "./planner.js";
   function renderBest() {
     const d = bestIn(["Viandes", "Volailles", "Fruits de mer - Poissons"]);
     const th = $('best-thumb');
-    if (!d) { $('best-price').textContent = '—'; $('best-name').textContent = 'Coche un magasin'; $('best-store').textContent = ''; th.hidden = true; return; }
+    if (!d) { $('best-price').textContent = '·'; $('best-name').textContent = 'Coche un magasin'; $('best-store').textContent = ''; th.hidden = true; return; }
     const [pr, un] = priceBits(d);
     $('best-price').innerHTML = `${pr}<small> ${un}</small>`;
     $('best-name').textContent = d.desc + (d.brand ? ` · ${d.brand}` : '');
@@ -509,10 +509,10 @@ import { buildPrompt, catRank } from "./planner.js";
   const plan = $('plan'), note = $('note');
   const COPY = {
     not_granted: 'Tu as refusé l’accès à Claude pour cette page.', sampling_disabled: 'Claude n’est pas disponible sur ce compte.',
-    rate_limited: 'Limite atteinte pour cette heure — réessaie un peu plus tard.', daily_cap: 'Le menu par Claude a atteint sa limite du jour. Le panier suggéré fonctionne toujours !',
+    rate_limited: 'Limite atteinte pour cette heure, réessaie un peu plus tard.', daily_cap: 'Le menu par Claude a atteint sa limite du jour. Le panier suggéré fonctionne toujours !',
     session_expired: 'Reconnecte-toi à Claude, puis réessaie.', refused: 'Claude a décliné cette demande. Change les notes et réessaie.',
-    empty_completion: 'Réponse vide — simplifie la demande.', prompt_too_large: 'Trop de spéciaux pour une seule demande — décoche des magasins.',
-    upstream_error: 'Interruption réseau — réessaie.',
+    empty_completion: 'Réponse vide, simplifie la demande.', prompt_too_large: 'Trop de spéciaux pour une seule demande, décoche des magasins.',
+    upstream_error: 'Interruption réseau, réessaie.',
   };
   function setRunning(on) {
     $('go-ai').disabled = on; $('go-ai').lastChild.textContent = on ? ' Claude réfléchit…' : ' Menu détaillé par Claude';
@@ -536,7 +536,7 @@ import { buildPrompt, catRank } from "./planner.js";
     try {
       const { text, truncated } = await sampleFn(p.system + '\n\n' + p.user, { signal: ctl.signal, cache: regenerate ? false : true, modelTier: 'default',
         onText: ({ text }) => { lastText = text; plan.innerHTML = md(text); } });
-      endAI(text); if (truncated) note.textContent = 'Réponse coupée — réduis le nombre de magasins ou de repas.';
+      endAI(text); if (truncated) note.textContent = 'Réponse coupée, réduis le nombre de magasins ou de repas.';
     } catch (e) {
       endAI(e.text, e.code === 'cancelled' ? null : e.code);
       if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e.code)) { sampleFn = null; mode = null; $('go-ai').hidden = true; }

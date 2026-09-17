@@ -79,8 +79,10 @@
   .hero { background: var(--band); position: relative; overflow: hidden; padding-block: 32px; }
   .hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 386px; gap: 22px; }
   @media (max-width: 1000px) { .hero-in { grid-template-columns: 1fr; } }
-  .banner { border-radius: 8px; min-height: 340px; position: relative; overflow: hidden; padding: 46px 40% 46px 60px; display: flex; flex-direction: column; justify-content: center;
-            background: radial-gradient(110% 120% at 100% 0%, #EEF2F5 0%, #DAE2E9 55%, #CFD9E2 100%); }
+  .banner { border-radius: 8px; min-height: 340px; position: relative; overflow: hidden; padding: 46px 40px 46px 60px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 44%);
+            gap: 24px; align-items: end; background: radial-gradient(110% 120% at 100% 0%, #EEF2F5 0%, #DAE2E9 55%, #CFD9E2 100%); }
+  .banner .copy { align-self: center; min-width: 0; }
+  .nb { white-space: nowrap; }
   .banner h1 { font-size: 38px; line-height: 1.15; color: var(--slate); max-width: 15ch; margin-bottom: 14px; }
   .banner .sub { color: #6D7A87; line-height: 1.7; max-width: 36ch; margin: 0 0 22px; }
   .quick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
@@ -109,9 +111,9 @@
   .note:empty { display: none; }
   .fallback { margin-top: 14px; padding: 14px; border-radius: 6px; background: #fff; font-size: 13px; max-width: 460px; }
   .fallback code { display: block; margin: 8px 0; padding: 8px 10px; background: var(--soft); border-radius: 4px; font: 500 12px ui-monospace, Menlo, monospace; word-break: break-all; }
-  .illus { position: absolute; right: -8px; bottom: -14px; width: 42%; max-width: 400px; height: auto; }
-  img.illus { right: 20px; bottom: 14px; width: 47%; max-width: 480px; max-height: 90%; object-fit: contain; object-position: bottom right; filter: drop-shadow(0 18px 28px rgba(30, 45, 60, .18)); }
-  @media (max-width: 720px) { img.illus { display: none; } }
+  .illus { width: 100%; max-width: 480px; height: auto; justify-self: end; }
+  img.illus { object-fit: contain; object-position: bottom right; filter: drop-shadow(0 18px 28px rgba(30, 45, 60, .18)); margin-bottom: -20px; }
+  @media (max-width: 720px) { .banner { grid-template-columns: 1fr; } .illus { display: none; } }
   @media (max-width: 720px) { .banner { padding: 28px 22px; min-height: 0; } .banner h2 { font-size: 28px; } .illus { display: none; } }
 
   .promo { background: var(--yellow); border-radius: 8px; padding: 40px 36px; position: relative; overflow: hidden; color: var(--ink); display: flex; flex-direction: column; }

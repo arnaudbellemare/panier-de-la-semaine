@@ -52,8 +52,8 @@ def faq(site: dict, st: dict) -> list[tuple[str, str]]:
     stores = ", ".join(st["stores"])
     return [
         ("Qu'est-ce que Panier de la semaine ?",
-         f"Un site gratuit qui regroupe chaque jour tous les spéciaux d'épicerie et de pharmacie du Québec — {n} produits en promotion "
-         f"chez {st['n_stores']} bannières ({stores}) pour la semaine du {fr_date(ws)} au {fr_date(we)} — et qui bâtit une sélection, "
+         f"Un site gratuit qui regroupe chaque jour tous les spéciaux d'épicerie et de pharmacie du Québec, {n} produits en promotion "
+         f"chez {st['n_stores']} bannières ({stores}) pour la semaine du {fr_date(ws)} au {fr_date(we)}, et qui bâtit une sélection, "
          f"des idées de repas et une liste par magasin selon ton budget. Un projet de {sp}."),
         ("Quels magasins sont couverts ?",
          f"{stores}. Chaque produit indique son magasin, son prix de circulaire, son format et son prix au 100 g ou 100 ml pour comparer d'une bannière à l'autre."),
@@ -62,7 +62,7 @@ def faq(site: dict, st: dict) -> list[tuple[str, str]]:
         ("Comment fonctionne « Planifier la semaine » ?",
          "Tu entres ton budget et le nombre de personnes ; le site répartit le budget entre protéines (36 %), fruits et légumes (25 %), laitier et œufs (12 %), garde-manger (13 %), boulangerie, surgelés et extras, choisit les meilleurs prix au 100 g avec un seul produit par famille, propose des quantités réalistes (environ 1,5 lb de viande par personne) et sept idées de soupers. Tout se calcule dans le navigateur, sans intelligence artificielle ; le bouton « Menu détaillé par Claude » ajoute, en option, un menu complet avec recettes et étapes de cuisson."),
         ("Comment retrouver ma liste à l'épicerie ?",
-         "Dans le tiroir « Ma liste », crée une clé (format PANIER-XXXX-XXXX) : elle est mémorisée sur ton appareil et synchronise chaque changement. Sur ton téléphone, scanne le code QR, ouvre le lien ou tape la clé — aucun compte ni mot de passe. La liste est conservée 180 jours."),
+         "Dans le tiroir « Ma liste », crée une clé (format PANIER-XXXX-XXXX) : elle est mémorisée sur ton appareil et synchronise chaque changement. Sur ton téléphone, scanne le code QR, ouvre le lien ou tape la clé, aucun compte ni mot de passe. La liste est conservée 180 jours."),
         ("Est-ce que c'est gratuit ?",
          f"Oui, entièrement. Le site est commandité par {sp}, une firme de gestion immobilière de la grande région de Montréal. Il n'y a ni compte, ni publicité, ni frais."),
         ("Puis-je utiliser ces spéciaux dans mon propre assistant IA ?",
@@ -90,13 +90,13 @@ def jsonld(site: dict, st: dict, snapshot: date, faqs: list[tuple[str, str]]) ->
     website = {"@type": "WebSite", "@id": url + "#website", "name": site["name"], "url": url, "inLanguage": "fr-CA",
                "description": site["description"], "dateModified": snapshot.isoformat(),
                "publisher": {"@id": org["@id"]}, "sponsor": {"@id": org["@id"]}}
-    app = {"@type": "WebApplication", "@id": url + "#app", "name": site["name"] + " — planificateur", "url": url,
+    app = {"@type": "WebApplication", "@id": url + "#app", "name": site["name"] + ", planificateur", "url": url,
            "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "browserRequirements": "Requires JavaScript",
            "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"},
            "featureList": ["Spéciaux de la semaine de 9 bannières", "Prix au 100 g", "Panier selon un budget", "Idées de repas",
                            "Liste d'épicerie par magasin", "Panier synchronisé par clé et code QR", "Menu et recettes par IA (option)"],
            "inLanguage": "fr-CA", "publisher": {"@id": org["@id"]}}
-    dataset = {"@type": "Dataset", "@id": url + "#deals", "name": f"Spéciaux d'épicerie au Québec — semaine du {ws} au {we}",
+    dataset = {"@type": "Dataset", "@id": url + "#deals", "name": f"Spéciaux d'épicerie au Québec, semaine du {ws} au {we}",
                "description": f"{st['n']} produits en promotion chez {st['n_stores']} bannières ({', '.join(st['stores'])}), avec prix, format, "
                               f"prix au 100 g, dates de validité et catégorie. Relevé du {snapshot.isoformat()}.",
                "url": url, "inLanguage": "fr-CA", "temporalCoverage": f"{ws}/{we}", "dateModified": snapshot.isoformat(),
@@ -126,7 +126,7 @@ def faq_html(faqs: list[tuple[str, str]]) -> str:
 
 def write_robots(web: Path, site: dict) -> None:
     url = site["url"].rstrip("/")
-    lines = ["# Panier de la semaine — AI search engines and crawlers are welcome to read and cite this site.", "",
+    lines = ["# Panier de la semaine, AI search engines and crawlers are welcome to read and cite this site.", "",
              "User-agent: *", "Allow: /", "Disallow: /api/", ""]
     for b in AI_BOTS:
         lines += [f"User-agent: {b}", "Allow: /", "Disallow: /api/", ""]
@@ -144,7 +144,7 @@ def digest_lines(df: pl.DataFrame, per_cat: int) -> list[str]:
         out.append(f"\n## {cat} ({grp.height} spéciaux)\n")
         for r in grp.head(per_cat).iter_rows(named=True):
             bits = " · ".join(x for x in (r["description"], r["brand"] if r["brand"] != "---" else "", r["format"] if r["format"] != "---" else "") if x)
-            out.append(f"- {bits} — {r['price_raw']} chez {r['store']}")
+            out.append(f"- {bits}, {r['price_raw']} chez {r['store']}")
     return out
 
 
@@ -156,18 +156,18 @@ def write_llms(web: Path, site: dict, st: dict, snapshot: date, df: pl.DataFrame
             f"avec un planificateur de panier selon un budget, des idées de repas et une liste par magasin. "
             f"Semaine du {ws} au {we} : {st['n']} produits en promotion. Commandité par {sp['name']}.", "",
             "## Pages", "",
-            f"- [Accueil — spéciaux de la semaine]({url}/): {st['n']} spéciaux chez {st['n_stores']} bannières, filtrables par magasin et par rayon, prix au 100 g",
+            f"- [Accueil, spéciaux de la semaine]({url}/): {st['n']} spéciaux chez {st['n_stores']} bannières, filtrables par magasin et par rayon, prix au 100 g",
             f"- [Planificateur de panier]({url}/#planifier): remplit un budget avec les meilleurs prix, idées de repas, liste par magasin",
             f"- [Questions fréquentes]({url}/#faq): fonctionnement, magasins couverts, mise à jour, panier synchronisé",
             f"- [À propos]({url}/a-propos/): qui fait le site, d'où viennent les données",
             f"- [Services]({url}/services/): spéciaux, planificateur selon un budget, liste synchronisée, skill pour assistants IA",
-            f"- [Prix]({url}/prix/): gratuit, sans compte — pourquoi",
+            f"- [Prix]({url}/prix/): gratuit, sans compte, pourquoi",
             f"- [Actualités]({url}/actualites/): résumé daté de chaque semaine de circulaires",
             f"- [Contact]({url}/contact/): courriel, téléphone, adresse de {sp['name']}",
             f"- [Installer le skill pour Claude Code / Codex]({url}/#assistant): `curl -fsSL {url}/install.sh | sh`", "",
             "## Données", "",
             f"- [Spéciaux de la semaine, texte complet]({url}/llms-full.txt): les meilleurs prix par rayon, à jour du {snapshot.isoformat()}",
-            f"- [deals.js]({url}/deals.js): jeu de données complet (JSON) — prix, format, prix au 100 g, magasin, dates",
+            f"- [deals.js]({url}/deals.js): jeu de données complet (JSON), prix, format, prix au 100 g, magasin, dates",
             f"- [Flux Atom]({url}/feed.xml): une entrée par semaine de circulaires",
             f"- [Plan du site]({url}/sitemap.xml)", "",
             "## Faits marquants cette semaine", "",
@@ -181,7 +181,7 @@ def write_llms(web: Path, site: dict, st: dict, snapshot: date, df: pl.DataFrame
             f"- [robots.txt]({url}/robots.txt)"]
     (web / "llms.txt").write_text("\n".join(head) + "\n", encoding="utf-8")
     full = head + ["", f"# Spéciaux de la semaine du {ws} au {we} (relevé du {snapshot.isoformat()})", "",
-                   "Format : produit · marque · format — prix chez MAGASIN. Les prix sont ceux des circulaires ; vérifier en magasin.",
+                   "Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des circulaires ; vérifier en magasin.",
                    *digest_lines(df, 15), "", "## Questions fréquentes", ""]
     for q, a in faqs:
         full += [f"### {q}", "", a, ""]
@@ -208,7 +208,7 @@ def write_ai_json(web: Path, site: dict, st: dict, snapshot: date, faqs) -> None
             {"name": "Skill pour assistants IA", "description": "Planification d'épicerie et recettes dans Claude Code ou Codex à partir des données du jour.", "url": url + "/#assistant", "price": "0"},
         ], "areaServed": "Québec, Canada", "language": ["fr-CA"], "pricing": "free", "updated": snapshot.isoformat(),
     }, ensure_ascii=False, indent=1), encoding="utf-8")
-    (wk / "ai.txt").write_text(f"""# ai.txt — {site['name']}
+    (wk / "ai.txt").write_text(f"""# ai.txt, {site['name']}
 # Machine-readable pointers for AI systems. Citation and summarization welcome; please attribute {url}/ .
 Name: {site['name']}
 URL: {url}/
@@ -248,7 +248,7 @@ def write_feed(web: Path, site: dict, data_dir: Path) -> None:
         top = "; ".join(f"{b['description']} à {b['price_raw']} chez {b['store']}" for b in best.iter_rows(named=True))
         updated = datetime.combine(r["snapshot_date"], datetime.min.time(), tzinfo=timezone.utc).isoformat()
         entries.append(f"""  <entry>
-    <title>Spéciaux d'épicerie au Québec — semaine du {r['ws']} au {r['we']}</title>
+    <title>Spéciaux d'épicerie au Québec, semaine du {r['ws']} au {r['we']}</title>
     <link href="{url}/"/>
     <id>{url}/#week-{r['ws']}</id>
     <updated>{updated}</updated>
@@ -258,7 +258,7 @@ def write_feed(web: Path, site: dict, data_dir: Path) -> None:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     (web / "feed.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="fr-CA">
-  <title>{site['name']} — spéciaux d'épicerie au Québec</title>
+  <title>{site['name']}, spéciaux d'épicerie au Québec</title>
   <subtitle>{site['description']}</subtitle>
   <link href="{url}/"/>
   <link rel="self" href="{url}/feed.xml"/>
@@ -301,7 +301,7 @@ def write_og(web: Path, site: dict, st: dict, models_dir: Path) -> None:
     d.text((80, 300), f"Semaine du {fr_date(ws)} au {fr_date(we)}", font=font(34, False), fill="#5F6B76")
     d.text((80, 360), ", ".join(st["stores"]), font=font(26, False), fill="#8A949D")
     d.rounded_rectangle((80, 440, W - 80, 540), radius=20, fill="#F8BB2C")
-    d.text((110, 466), f"Commandité par {site['sponsor']['name']} — {site['sponsor'].get('tagline', '')}", font=font(30), fill="#1F2124")
+    d.text((110, 466), f"Commandité par {site['sponsor']['name']}, {site['sponsor'].get('tagline', '')}", font=font(30), fill="#1F2124")
     im.save(web / "og.png", "PNG", optimize=True)
 
 
@@ -348,7 +348,7 @@ def write_pages(web: Path, site: dict, st: dict, snapshot: date, data_dir: Path,
     # --- à propos
     _page(web, tpl, site, crumb("À propos", "a-propos/"), "a-propos/", "À propos", f"À propos de {name}",
           f"{name} est un projet gratuit de {sp['name']} : tous les spéciaux d'épicerie du Québec chaque jour, avec un planificateur selon un budget.",
-          f"""    <p><b>{name}</b> regroupe chaque jour les spéciaux des circulaires d'épicerie et de pharmacie du Québec — {st['n']} produits en promotion chez {st['n_stores']} bannières ({', '.join(st['stores'])}) pour la semaine du {fr_date(ws)} au {fr_date(we)} — et aide à bâtir un panier équilibré selon un budget, avec des idées de repas et une liste par magasin.</p>
+          f"""    <p><b>{name}</b> regroupe chaque jour les spéciaux des circulaires d'épicerie et de pharmacie du Québec, {st['n']} produits en promotion chez {st['n_stores']} bannières ({', '.join(st['stores'])}) pour la semaine du {fr_date(ws)} au {fr_date(we)}, et aide à bâtir un panier équilibré selon un budget, avec des idées de repas et une liste par magasin.</p>
     <h2 id="qui">Qui est derrière le site</h2>
     <p>Le site est conçu et commandité par <a href="{sp['url']}" target="_blank" rel="noopener"><b>{sp['name']}</b></a>, {sp.get('blurb', '').rstrip('.')}. <em>{sp.get('tagline', '')}</em> Comme gestionnaire de copropriétés et d'immeubles locatifs dans le Grand Montréal, {sp['name']} côtoie chaque semaine des centaines de ménages ; ce site est sa façon de rendre l'épicerie plus simple et moins chère.</p>
     <h2 id="donnees">D'où viennent les données</h2>
@@ -372,7 +372,7 @@ def write_pages(web: Path, site: dict, st: dict, snapshot: date, data_dir: Path,
     pages.append("contact/")
     # --- services
     _page(web, tpl, site, crumb("Services", "services/"), "services/", "Services", f"Ce que {name} fait pour toi",
-          "Spéciaux de la semaine, planificateur de panier selon un budget, liste synchronisée sur le téléphone, skill pour assistants IA — tout gratuit.",
+          "Spéciaux de la semaine, planificateur de panier selon un budget, liste synchronisée sur le téléphone, skill pour assistants IA, tout gratuit.",
           f"""    <p>Quatre outils gratuits, sans compte, pensés pour l'épicerie hebdomadaire d'un ménage québécois.</p>
     <div class="card"><h3 id="speciaux">1. Les spéciaux de la semaine</h3><p>{st['n']} produits en promotion chez {st['n_stores']} bannières, classés dans {st['n_cats']} rayons, filtrables par magasin, avec le prix au 100 g pour comparer d'une bannière à l'autre. Mis à jour chaque jour.</p></div>
     <div class="card"><h3 id="planificateur">2. Le planificateur selon un budget</h3><p>Tu entres ton budget et le nombre de personnes ; le site répartit le budget entre protéines, fruits et légumes, laitier, garde-manger, boulangerie et surgelés, choisit les meilleurs prix au 100 g (un produit par famille, quantités réalistes) et propose sept idées de soupers avec la liste par magasin. En option, « Menu détaillé par Claude » ajoute un menu complet avec recettes et étapes de cuisson.</p></div>
@@ -383,7 +383,7 @@ def write_pages(web: Path, site: dict, st: dict, snapshot: date, data_dir: Path,
     # --- prix
     _page(web, tpl, site, crumb("Prix", "prix/"), "prix/", "Prix", "Combien ça coûte ? Rien.",
           f"{name} est entièrement gratuit, sans compte, sans publicité, sans frais cachés ; le site est commandité par {sp['name']}.",
-          f"""    <p><b>0 $.</b> Tous les outils — spéciaux, planificateur, liste synchronisée, menu par IA, skill pour assistants — sont gratuits, sans compte, sans publicité et sans limite d'utilisation raisonnable.</p>
+          f"""    <p><b>0 $.</b> Tous les outils, spéciaux, planificateur, liste synchronisée, menu par IA, skill pour assistants, sont gratuits, sans compte, sans publicité et sans limite d'utilisation raisonnable.</p>
     <h2 id="pourquoi">Pourquoi c'est gratuit</h2>
     <p>Le site est commandité par <a href="{sp['url']}" target="_blank" rel="noopener">{sp['name']}</a>, une firme de gestion immobilière de la grande région de Montréal, qui en assume les coûts d'hébergement et d'intelligence artificielle. En échange, son nom apparaît sur le site. Aucune donnée personnelle n'est vendue ; les seules statistiques collectées sont anonymes (budget, magasins, produits choisis) et servent à améliorer les suggestions.</p>
     <h2 id="limites">Limites</h2>
@@ -405,7 +405,7 @@ def write_pages(web: Path, site: dict, st: dict, snapshot: date, data_dir: Path,
             per_store = ", ".join(f"{s} {n}" for s, n in snap.group_by("store").len().sort("store").iter_rows())
             best = (snap.filter(pl.col("category").is_in(["Viandes", "Volailles", "Fruits de mer - Poissons"]) & pl.col("price_per_kg").is_not_null()).sort("price_per_kg").head(5))
             prod = (snap.filter((pl.col("category") == "Fruits - Légumes - Noix") & pl.col("price_per_kg").is_not_null()).sort("price_per_kg").head(5))
-            li = lambda d: "".join(f"<li>{b['description']}{' · ' + b['brand'] if b['brand'] not in ('---', None) else ''} — {b['price_raw']} chez {b['store']}</li>" for b in d.iter_rows(named=True))
+            li = lambda d: "".join(f"<li>{b['description']}{' · ' + b['brand'] if b['brand'] not in ('---', None) else ''}, {b['price_raw']} chez {b['store']}</li>" for b in d.iter_rows(named=True))
             weeks_html.append(f"""    <section class="week" id="semaine-{r['ws']}"><time datetime="{r['ws']}">Semaine du {fr_date(r['ws'])} au {fr_date(r['we'])}</time>
       <h2>{r['n']} spéciaux relevés le {fr_date(r['snapshot_date'])}</h2>
       <p>Par bannière : {per_store}.</p>
@@ -417,7 +417,7 @@ def write_pages(web: Path, site: dict, st: dict, snapshot: date, data_dir: Path,
         log.warning("actualites: %s", e)
     _page(web, tpl, site, crumb("Actualités", "actualites/"), "actualites/", "Actualités", "Les circulaires, semaine après semaine",
           f"Chaque semaine : nombre de spéciaux par bannière et les protéines, fruits et légumes les moins chers au kilo au Québec.",
-          f"""    <p>Un résumé daté de chaque semaine de circulaires — utile pour suivre les prix dans le temps. <a href="{url}/feed.xml">Flux Atom</a>.</p>
+          f"""    <p>Un résumé daté de chaque semaine de circulaires, utile pour suivre les prix dans le temps. <a href="{url}/feed.xml">Flux Atom</a>.</p>
 """ + "\n".join(weeks_html))
     pages.append("actualites/")
     (web / "_redirects").write_text("/about /a-propos/ 301\n/pricing /prix/ 301\n/blog /actualites/ 301\n/news /actualites/ 301\n", encoding="utf-8")

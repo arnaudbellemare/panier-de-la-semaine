@@ -1,4 +1,4 @@
-# Panier de la semaine — AI search engines and crawlers are welcome to read and cite this site.
+# Panier de la semaine, AI search engines and crawlers are welcome to read and cite this site.
 
 User-agent: *
 Allow: /
