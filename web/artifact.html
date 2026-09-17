@@ -475,17 +475,17 @@
   @media (prefers-reduced-motion: reduce) { .cat-card, .deal { transition: none; } .cat-card:hover { transform: none; } }
 
   /* picks (featured) */
-  .picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   @media (max-width: 1000px) { .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .picks { grid-template-columns: 1fr; } }
-  .pick { border: 0; border-radius: 6px; padding: 24px 22px; min-height: 196px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left; overflow: hidden; color: var(--ink); }
+  .pick { border: 0; border-radius: 6px; padding: 12px 14px; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; text-align: left; overflow: hidden; color: var(--ink); }
   .pick:nth-child(1) { background: var(--t1); } .pick:nth-child(2) { background: var(--t2); } .pick:nth-child(3) { background: var(--t3); } .pick:nth-child(4) { background: var(--t4); }
-  .pick .k { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7A8794; }
-  .pick .nm { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 6px 0 8px; }
-  .pick .pr { font-size: 20px; font-weight: 700; }
-  .pick .pr small { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .pick .st { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .pick .pthumb { border-radius: 6px; box-shadow: 0 14px 30px rgba(0, 0, 0, .12); transform: rotate(6deg); }
+  .pick .k { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7A8794; }
+  .pick .nm { font-size: 13px; font-weight: 700; line-height: 1.25; margin: 3px 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pick .pr { font-size: 15px; font-weight: 700; }
+  .pick .pr small { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .pick .st { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .pick .pthumb { border-radius: 5px; box-shadow: 0 6px 14px rgba(0, 0, 0, .12); transform: rotate(6deg); }
   .pick.empty { color: var(--muted); font-weight: 600; }
 
   /* products */
@@ -1104,7 +1104,7 @@ import { buildPrompt, catRank } from "./planner.js";
       if (!d) { b.innerHTML = `<div><span class="k">${p.k}</span><div class="nm">Coche un magasin</div></div>`; box.append(b); continue; }
       const [pr, un] = priceBits(d);
       b.innerHTML = `<div><span class="k">${p.k}</span><div class="nm">${esc(d.desc)}${d.brand ? ' · ' + esc(d.brand) : ''}</div>
-        <div class="pr">${pr} <small>${un}</small></div><div class="st">${esc(d.store)} · ${money(d.p100)} / 100 ${d.p100u}</div></div>${thumb(d, 112, 'pthumb')}`;
+        <div class="pr">${pr} <small>${un}</small></div><div class="st">${esc(d.store)} · ${money(d.p100)} / 100 ${d.p100u}</div></div>${thumb(d, 60, 'pthumb')}`;
       b.onclick = () => jumpTo(d);
       box.append(b);
     }

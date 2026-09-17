@@ -183,7 +183,7 @@ import { buildPrompt, catRank } from "/planner.js";
       if (!d) { b.innerHTML = `<div><span class="k">${p.k}</span><div class="nm">Coche un magasin</div></div>`; box.append(b); continue; }
       const [pr, un] = priceBits(d);
       b.innerHTML = `<div><span class="k">${p.k}</span><div class="nm">${esc(d.desc)}${d.brand ? ' · ' + esc(d.brand) : ''}</div>
-        <div class="pr">${pr} <small>${un}</small></div><div class="st">${esc(d.store)} · ${money(d.p100)} / 100 ${d.p100u}</div></div>${thumb(d, 112, 'pthumb')}`;
+        <div class="pr">${pr} <small>${un}</small></div><div class="st">${esc(d.store)} · ${money(d.p100)} / 100 ${d.p100u}</div></div>${thumb(d, 60, 'pthumb')}`;
       b.onclick = () => jumpTo(d);
       box.append(b);
     }
