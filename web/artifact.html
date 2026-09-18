@@ -105,7 +105,7 @@
     "en-CA"
    ],
    "description": "Tous les spéciaux d'épicerie de la semaine au Québec (IGA, Metro, Maxi, Provigo, Super C, Brunet, Jean Coutu, Familiprix, Uniprix), mis à jour chaque jour, avec un planificateur de menu selon ton budget.",
-   "dateModified": "2026-09-17",
+   "dateModified": "2026-09-18",
    "publisher": {
     "@id": "https://www.gestionvelora.com/#organization"
    },
@@ -145,11 +145,11 @@
    "@type": "Dataset",
    "@id": "https://www.rabaisepicerie.com/#deals",
    "name": "Spéciaux d'épicerie au Québec, semaine du 2026-09-17 au 2026-09-23",
-   "description": "1960 produits en promotion chez 9 bannières (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX), avec prix, format, prix au 100 g, dates de validité et catégorie. Relevé du 2026-09-17.",
+   "description": "1960 produits en promotion chez 9 bannières (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX), avec prix, format, prix au 100 g, dates de validité et catégorie. Relevé du 2026-09-18.",
    "url": "https://www.rabaisepicerie.com/",
    "inLanguage": "fr-CA",
    "temporalCoverage": "2026-09-17/2026-09-23",
-   "dateModified": "2026-09-17",
+   "dateModified": "2026-09-18",
    "spatialCoverage": {
     "@type": "Place",
     "name": "Québec, Canada"
@@ -427,8 +427,6 @@
   img.illus { object-fit: contain; object-position: bottom right; filter: drop-shadow(0 18px 28px rgba(30, 45, 60, .18)); margin-bottom: -20px; }
   @media (max-width: 720px) {
     .banner { grid-template-columns: 1fr; } .illus { display: none; }
-    .promo { padding: 30px 136px 30px 24px; } .promo .big { font-size: 30px; }
-    .promo .pthumb { transform: translateY(-42%) rotate(-10deg) scale(.72); }  /* 150 px tile shown at 108 px, inside the reserved zone */
     .quick { flex-direction: column; align-items: stretch; }
     .quick .qf input { width: 100% !important; }
     .quick .btn { width: 100%; }
@@ -445,6 +443,12 @@
   .promo .st { font-size: 13px; margin-top: 4px; opacity: .85; }
   .promo .btn { align-self: flex-start; margin-top: 28px; box-shadow: 0 8px 18px rgba(0, 0, 0, .08); }
   .promo .pthumb { position: absolute; right: 12px; top: 50%; transform: translateY(-42%) rotate(-10deg); transform-origin: right center; border-radius: 8px; box-shadow: 0 20px 40px rgba(0, 0, 0, .18); }
+  @media (max-width: 720px) {  /* phones: a short card — 90 px photo tucked at the right, text column keeps ≥ 190 px */
+    .promo { padding: 22px 116px 22px 20px; }
+    .promo .k { font-size: 10px; } .promo .big { font-size: 28px; margin: 6px 0 8px; } .promo .big small { font-size: 13px; margin-top: 4px; }
+    .promo .nm { font-size: 15px; } .promo .st { font-size: 12px; } .promo .btn { margin-top: 16px; }
+    .promo .pthumb { right: 6px; transform: translateY(-46%) rotate(-10deg) scale(.6); box-shadow: 0 12px 24px rgba(0, 0, 0, .16); }  /* 150 px tile shown at 90 px */
+  }
 
   /* ---------- sections ---------- */
   .sec { padding-block: 44px 0; }
@@ -844,7 +848,7 @@
   <section class="sec pad" id="comment">
     <div class="sec-h"><h2 id="comment-ca-marche">Comment ça marche</h2></div>
     <div class="how">
-      <p class="lead"><b>Panier de la semaine</b> regroupe chaque jour les <b>1960 spéciaux</b> de <b>9 bannières</b> du Québec (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX) pour la semaine du 17 septembre 2026 au 23 septembre 2026, classés dans 24 rayons avec le prix au 100 g. Relevé du 17 septembre 2026.</p>
+      <p class="lead"><b>Panier de la semaine</b> regroupe chaque jour les <b>1960 spéciaux</b> de <b>9 bannières</b> du Québec (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX) pour la semaine du 17 septembre 2026 au 23 septembre 2026, classés dans 24 rayons avec le prix au 100 g. Relevé du 18 septembre 2026.</p>
       <ol>
         <li><b>Coche tes magasins</b> dans la barre du haut : les prix, les coups de cœur et le planificateur se recalculent.</li>
         <li><b>Entre ton budget</b> et le nombre de personnes, puis « Planifier la semaine » : une sélection équilibrée, des idées de repas et la liste par magasin, calculées dans ton navigateur.</li>
