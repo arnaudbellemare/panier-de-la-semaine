@@ -175,8 +175,6 @@
   img.illus { object-fit: contain; object-position: bottom right; filter: drop-shadow(0 18px 28px rgba(30, 45, 60, .18)); margin-bottom: -20px; }
   @media (max-width: 720px) {
     .banner { grid-template-columns: 1fr; } .illus { display: none; }
-    .promo { padding: 30px 136px 30px 24px; } .promo .big { font-size: 30px; }
-    .promo .pthumb { transform: translateY(-42%) rotate(-10deg) scale(.72); }  /* 150 px tile shown at 108 px, inside the reserved zone */
     .quick { flex-direction: column; align-items: stretch; }
     .quick .qf input { width: 100% !important; }
     .quick .btn { width: 100%; }
@@ -193,6 +191,12 @@
   .promo .st { font-size: 13px; margin-top: 4px; opacity: .85; }
   .promo .btn { align-self: flex-start; margin-top: 28px; box-shadow: 0 8px 18px rgba(0, 0, 0, .08); }
   .promo .pthumb { position: absolute; right: 12px; top: 50%; transform: translateY(-42%) rotate(-10deg); transform-origin: right center; border-radius: 8px; box-shadow: 0 20px 40px rgba(0, 0, 0, .18); }
+  @media (max-width: 720px) {  /* phones: a short card — 90 px photo tucked at the right, text column keeps ≥ 190 px */
+    .promo { padding: 22px 116px 22px 20px; }
+    .promo .k { font-size: 10px; } .promo .big { font-size: 28px; margin: 6px 0 8px; } .promo .big small { font-size: 13px; margin-top: 4px; }
+    .promo .nm { font-size: 15px; } .promo .st { font-size: 12px; } .promo .btn { margin-top: 16px; }
+    .promo .pthumb { right: 6px; transform: translateY(-46%) rotate(-10deg) scale(.6); box-shadow: 0 12px 24px rgba(0, 0, 0, .16); }  /* 150 px tile shown at 90 px */
+  }
 
   /* ---------- sections ---------- */
   .sec { padding-block: 44px 0; }
