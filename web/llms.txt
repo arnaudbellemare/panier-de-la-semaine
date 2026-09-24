@@ -1,10 +1,10 @@
 # Panier de la semaine
 
-> Tous les spéciaux d'épicerie et de pharmacie du Québec (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX), mis à jour chaque jour, avec un planificateur de panier selon un budget, des idées de repas et une liste par magasin. Semaine du 2026-09-17 au 2026-09-23 : 1960 produits en promotion. Commandité par Gestion Velora.
+> Tous les spéciaux d'épicerie et de pharmacie du Québec (BRUNET, FAMILIPRIX, IGA, JEAN COUTU, MAXI, METRO, PROVIGO, SUPER C, UNIPRIX), mis à jour chaque jour, avec un planificateur de panier selon un budget, des idées de repas et une liste par magasin. Semaine du 2026-09-24 au 2026-09-30 : 1966 produits en promotion. Commandité par Gestion Velora.
 
 ## Pages
 
-- [Accueil, spéciaux de la semaine](https://www.rabaisepicerie.com/): 1960 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
+- [Accueil, spéciaux de la semaine](https://www.rabaisepicerie.com/): 1966 spéciaux chez 9 bannières, filtrables par magasin et par rayon, prix au 100 g
 - [English version](https://www.rabaisepicerie.com/en/): the same site in English (about: https://www.rabaisepicerie.com/en/about/, services: https://www.rabaisepicerie.com/en/services/, pricing: https://www.rabaisepicerie.com/en/pricing/, news: https://www.rabaisepicerie.com/en/news/)
 - [Planificateur de panier](https://www.rabaisepicerie.com/#planifier): remplit un budget avec les meilleurs prix, idées de repas, liste par magasin
 - [Questions fréquentes](https://www.rabaisepicerie.com/#faq): fonctionnement, magasins couverts, mise à jour, panier synchronisé
@@ -17,24 +17,24 @@
 
 ## Données
 
-- [Spéciaux de la semaine, texte complet](https://www.rabaisepicerie.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-09-23
+- [Spéciaux de la semaine, texte complet](https://www.rabaisepicerie.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-09-24
 - [deals.js](https://www.rabaisepicerie.com/deals.js): jeu de données complet (JSON), prix, format, prix au 100 g, magasin, dates
 - [Flux Atom](https://www.rabaisepicerie.com/feed.xml): une entrée par semaine de circulaires
 - [Plan du site](https://www.rabaisepicerie.com/sitemap.xml)
 
 ## Faits marquants cette semaine
 
-- 1960 produits en promotion, 9 bannières, 24 rayons
-- Protéine la moins chère au kilo : Longe de porc entière désossée à 1.94 / lb 4.28 / kg chez SUPER C
-- BRUNET : 144 spéciaux
-- FAMILIPRIX : 123 spéciaux
-- IGA : 293 spéciaux
-- JEAN COUTU : 140 spéciaux
-- MAXI : 250 spéciaux
-- METRO : 389 spéciaux
-- PROVIGO : 239 spéciaux
-- SUPER C : 275 spéciaux
-- UNIPRIX : 107 spéciaux
+- 1966 produits en promotion, 9 bannières, 24 rayons
+- Protéine la moins chère au kilo : Jambonneau à 2.44 / lb 5.38 / kg chez MAXI
+- BRUNET : 136 spéciaux
+- FAMILIPRIX : 119 spéciaux
+- IGA : 276 spéciaux
+- JEAN COUTU : 130 spéciaux
+- MAXI : 325 spéciaux
+- METRO : 381 spéciaux
+- PROVIGO : 234 spéciaux
+- SUPER C : 265 spéciaux
+- UNIPRIX : 100 spéciaux
 
 ## Commanditaire
 
