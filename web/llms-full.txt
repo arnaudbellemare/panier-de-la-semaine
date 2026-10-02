@@ -17,7 +17,7 @@
 
 ## Données
 
-- [Spéciaux de la semaine, texte complet](https://www.rabaisepicerie.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-10-01
+- [Spéciaux de la semaine, texte complet](https://www.rabaisepicerie.com/llms-full.txt): les meilleurs prix par rayon, à jour du 2026-10-02
 - [deals.js](https://www.rabaisepicerie.com/deals.js): jeu de données complet (JSON), prix, format, prix au 100 g, magasin, dates
 - [Flux Atom](https://www.rabaisepicerie.com/feed.xml): une entrée par semaine de circulaires
 - [Plan du site](https://www.rabaisepicerie.com/sitemap.xml)
@@ -45,27 +45,27 @@
 - [Skill panier (SKILL.md)](https://www.rabaisepicerie.com/skill/SKILL.md)
 - [robots.txt](https://www.rabaisepicerie.com/robots.txt)
 
-# Spéciaux de la semaine du 2026-10-01 au 2026-10-07 (relevé du 2026-10-01)
+# Spéciaux de la semaine du 2026-10-01 au 2026-10-07 (relevé du 2026-10-02)
 
 Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des circulaires ; vérifier en magasin.
 
 ## Viandes (68 spéciaux)
 
 - Jambonneau · Cook's, 2.44 / lb 5.38 / kg chez PROVIGO
-- Côtelettes de porc frais avec os · Format Club, 2.99 / lb 6.59 / kg chez MAXI
 - Côtes de flanc de porc frais · Format écono, 2.99 / lb 6.59 / kg chez SUPER C
+- Côtelettes de porc frais avec os · Format Club, 2.99 / lb 6.59 / kg chez MAXI
 - Porc haché maigre · Format écono, 3.49 / lb 7.69 / kg chez SUPER C
-- Demi longe de porc frais · Format familial, 3.99 / lb 8.80 / kg chez IGA
 - Filets de porc frais · Format écono, 3.99 / lb 8.80 / kg chez METRO
+- Demi longe de porc frais · Format familial, 3.99 / lb 8.80 / kg chez IGA
 - Porc haché maigre · Format écono, 4.44 / lb 9.79 / kg chez METRO
 - Porc haché mi-maigre · Format Club, 4.49 / lb 9.90 / kg chez MAXI
-- Saucisses fraîches · Selection · Env. 415 g, 4.99 / ch. chez SUPER C
-- Bacon précuit · Maple Leaf · 65 g, 4.99 / ch. chez SUPER C
 - Bacon · Maple Leaf · 375 g, 4.99 / ch. chez SUPER C
-- Côtelette de porc frais avec os · Format écono, 4.99 / lb 11.00 / kg chez METRO
-- Bacon précuit · Maple Leaf · 85 g, 4.99 / ch. chez SUPER C
 - Filets de porc assaisonnés · Metrogo! · Format écono, 4.99 / lb 11.00 / kg chez METRO
-- Saucisses fumées · Hygrade · 450 g, 4.99 / ch. chez IGA
+- Côtelette de porc frais avec os · Format écono, 4.99 / lb 11.00 / kg chez METRO
+- Bacon précuit · Maple Leaf · 65 g, 4.99 / ch. chez SUPER C
+- Bacon précuit · Maple Leaf · 85 g, 4.99 / ch. chez SUPER C
+- Saucisses fraîches · Selection · Env. 415 g, 4.99 / ch. chez SUPER C
+- Côtelettes de porc frais désossées · Format écono, 4.99 / lb 11.00 / kg chez SUPER C
 
 ## Volailles (15 spéciaux)
 
@@ -96,12 +96,12 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Moules · Canadian Cove · 907 g, 6.99 / ch. chez METRO
 - Pétoncles de baie crus surgelés · Irrésistible · 400 g, 6.99 / ch. chez SUPER C
 - Crevettes sauvages d'Argentine crues surgelées · Green Ocean · 300 g, 7.99 / ch. chez IGA
-- Crevettes blanches du Pacifique crues déveinées, pelées, sans queue surgelées · Irrésistible · 340 g, 7.99 / sac chez METRO
 - Crevettes blanches du Pacifique cuites, pelées et déveinées, sans queue, surgelées · Irrésistible · 340 g, 7.99 / ch. chez METRO
+- Crevettes blanches du Pacifique crues déveinées, pelées, sans queue surgelées · Irrésistible · 340 g, 7.99 / sac chez METRO
 - Crevettes sauvages d'Argentine crues surgelées · Marina Del Rey · 300 g, 8.00 / ch. chez PROVIGO
 - Crevettes blanches du Pacifique crues surgelées · Le Choix du Président · 400 g, 9.00 / ch. chez PROVIGO
 - Crevettes et pétoncles crus surgelés · Irrésistible · 340 g, 9.99 / ch. chez METRO
-- Flocons de goberge à saveur de crabe · Selection · 700 g, 9.99 / ch. chez SUPER C
+- Samon fumé surgelé · Fumoirs Gosselin · 140 g, 9.99 / ch. chez IGA
 
 ## Charcuterie (38 spéciaux)
 
@@ -117,27 +117,27 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Mortadella · Marc Angelo · 110 g, 5.00 / ch. chez PROVIGO
 - Bologne · Selection · 675 g, 5.49 / ch. chez METRO
 - Émincé de poitrine de poulet · Maple Leaf · 175 g, 5.99 / ch. chez METRO
-- Jambon tranché · Gaspésien · 175 g, 5.99 / ch. chez IGA
-- Jambon tranché · Gaspésien · 200 g, 5.99 / ch. chez IGA
+- Cretons · Gaspésien · 300 g, 5.99 / ch. chez IGA
+- Charcuteries tranchées · Marc Angelo · 85 g, 5.99 / ch. chez SUPER C
 - Émincé de jambon · Maple Leaf · 175 g, 5.99 / ch. chez METRO
 
 ## Fruits - Légumes - Noix (187 spéciaux)
 
-- Chou vert, 0.49 / lb 1.08 / kg chez MAXI
 - Chou rouge, 0.49 / lb 1.08 / kg chez MAXI
+- Chou vert, 0.49 / lb 1.08 / kg chez MAXI
 - Citrons · Gr. 88, 0.88 / ch. chez METRO
 - Limes · Gr. 144-155, 0.88 / ch. chez METRO
-- Ciboulette · Fermes Trudeau, 0.99 / ch. chez SUPER C
-- Petites pommes de terre à chair jaune · 3 lb - 1,4 kg, 0.99 / sac chez SUPER C
-- Fruit de la passion · Gr. 39-41, 0.99 / ch. chez METRO
-- Persil frisé, 0.99 / ch. chez SUPER C
-- Rutabagas, 0.99 / lb 2.18 / kg chez METRO
-- Courge spaghetti, 0.99 / lb 2.18 / kg chez SUPER C
 - Aubergine, 0.99 / lb 2.18 / kg chez SUPER C
-- Menthe, 0.99 / ch. chez SUPER C
+- Fruit de la passion · Gr. 39-41, 0.99 / ch. chez METRO
+- Petites pommes de terre à chair jaune · 3 lb - 1,4 kg, 0.99 / sac chez SUPER C
 - Courge buttercup, 0.99 / lb 2.18 / kg chez SUPER C
-- Petites pommes de terre rouges · 3 lb - 1,4 kg, 0.99 / sac chez SUPER C
+- Courge Turban d'Aladin, 0.99 / lb 2.18 / kg chez SUPER C
+- Rutabagas, 0.99 / lb 2.18 / kg chez METRO
+- Courge Delicata, 0.99 / lb 2.18 / kg chez SUPER C
+- Courge spaghetti, 0.99 / lb 2.18 / kg chez SUPER C
 - Pommes Cortland, 0.99 / lb 2.18 / kg chez MAXI
+- Persil frisé, 0.99 / ch. chez SUPER C
+- Petites pommes de terre rouges · 3 lb - 1,4 kg, 0.99 / sac chez SUPER C
 
 ## Produits laitiers - Glaces (205 spéciaux)
 
@@ -145,23 +145,23 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Yogourt à boire · Yoplait · 200 ml, 0.99 / ch. chez SUPER C
 - Lait au chocolat · Québon · 473 ml, 1.34 / ch. chez SUPER C
 - Lait au chocolat · Sealtest · 473 ml, 1.34 / ch. chez SUPER C
-- Lait évaporé · Carnation · 354 ml, 1.50 / ch. chez MAXI
 - Yogourt à boire · Yoplait · 200 ml, 4 / 6.00 ou 1.99 / ch. chez PROVIGO
+- Lait évaporé · Carnation · 354 ml, 1.50 / ch. chez MAXI
 - Lait évaporé · Carnation · 354 ml, 1.97 / ch. chez SUPER C
 - Lait au chocolat · Québon · 1 L, 2.49 / ch. chez IGA
 - Fromage frais · Yoplait · 6 x 60 g, 2.49 / ch. chez METRO
 - Lait évaporé · Carnation · 354 ml, 2.49 / ch. chez IGA
 - Lait condensé · Le Choix du Président · 300 ml, 2.75 / ch. chez MAXI
-- Yogourt · Yoplait · 630 g, 2.99 / ch. chez METRO
-- Yogourt grec · Liberté · 2 x 130 g, 2.99 / ch. chez METRO
 - Tartinade · Lactancia · 427 g, 2.99 / ch. chez METRO
-- Margarine soya-ail · Lactantia · 227 g, 2.99 / ch. chez METRO
+- Yogourt grec · Liberté · 2 x 130 g, 2.99 / ch. chez METRO
+- Yogourt · Yoplait · 630 g, 2.99 / ch. chez METRO
+- Yogourt grec · Liberté · 4 x 100 g, 2.99 / ch. chez METRO
 
 ## Pâtes - Farines - Oeufs (30 spéciaux)
 
 - Macaroni au fromage · Kraft · 156 g, 1.00 / ch. chez PROVIGO
-- Macaroni au fromage · Kraft · 156 g, 1.00 / ch. chez MAXI
 - Macaroni au fromage · Kraft · 175 g, 1.00 / ch. chez MAXI
+- Macaroni au fromage · Kraft · 156 g, 1.00 / ch. chez MAXI
 - Macaroni au fromage · Kraft · 175 g, 1.00 / ch. chez PROVIGO
 - Dîner sur le pouce · Kraft · 58 g, 1.25 / ch. chez METRO
 - Dîner · Kraft · 156-200 g, 1.25 / ch. chez METRO
@@ -183,14 +183,14 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Nouilles instantanées · Knorr · 73 g, 2.99 / ch. chez IGA
 - Céréales · Kellogg's · 210-525 g, 3.87 / ch. chez IGA
 - Céréale · Quaker · 325-510 g, 4.50 / ch. chez MAXI
-- Céréales · General Mills · 317-481 g, 5.50 / ch. chez MAXI
 - Céréale · Kellogg's · 450-650 g, 5.50 / ch. chez MAXI
+- Céréales · General Mills · 317-481 g, 5.50 / ch. chez MAXI
 - Céréale · Kellogg's, 5.99 / ch. chez METRO
 - Céréale · Jordans · 400 g, 5.99 / ch. chez IGA
 - Céréale · Jordans · 375-400 g, 5.99 / ch. chez SUPER C
-- Céréale · Jordans · 400 g, 5.99 / ch. chez IGA
-- Céréale · General Mills, 5.99 / ch. chez METRO
 - Couscous · Tipiak · 350-500 g, 5.99 / ch. chez METRO
+- Céréale · General Mills, 5.99 / ch. chez METRO
+- Céréale · Jordans · 400 g, 5.99 / ch. chez IGA
 - Riz instantané · Minute Rice · 1,2-1,4 kg, 5.99 / ch. chez SUPER C
 
 ## Boulangerie - Pâtisserie (67 spéciaux)
@@ -198,33 +198,33 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Poudre pour gelée · Jell-O · 9,1-85 g, 1.25 / ch. chez SUPER C
 - Bagels · Selection · 4-6 un., 1.89 / ch. chez SUPER C
 - Bagels tranchés · Selection · 340-510 g, 1.89 / ch. chez SUPER C
-- Glaçage à gâteau · Betty Crocker · 340 g, 1.99 / ch. chez SUPER C
-- Mélange à gâteau · Betty Crocker · 375-404 g, 1.99 / ch. chez SUPER C
-- Baguette française · 280 g, 1.99 / ch. chez METRO
-- Glaçage à gâteau · Betty Crocker · 450 g, 1.99 / ch. chez SUPER C
 - Pouding instantané · Jell-O · 30-113 g, 1.99 / ch. chez IGA
-- Tortillas · Selection · 408 g, 1.99 / ch. chez SUPER C
+- Mélange à gâteau · Betty Crocker · 375-404 g, 1.99 / ch. chez SUPER C
+- Glaçage à gâteau · Betty Crocker · 340 g, 1.99 / ch. chez SUPER C
+- Glaçage à gâteau · Betty Crocker · 450 g, 1.99 / ch. chez SUPER C
+- Baguette française · 280 g, 1.99 / ch. chez METRO
 - Pita · Adonis · 225 g, 1.99 / ch. chez METRO
+- Tortillas · Selection · 408 g, 1.99 / ch. chez SUPER C
 - Pâte pour saucisses · Pillsbury · 200 g, 2.00 / ch. chez PROVIGO
 - Pâte pour croissants · Pillsbury · 226-235 g, 2.00 / ch. chez PROVIGO
 - Muffins anglais · Sans nom · 6 un., 2.25 / ch. chez MAXI
 - Bagels · Sans nom · 6 un., 2.25 / ch. chez MAXI
-- Pains à hamburger brioche · POM · 8 un., 2.48 / ch. chez SUPER C
+- Pains à hamburger · POM · 4 un., 2.48 / ch. chez SUPER C
 
 ## Conserves - Prêt-à-manger - Soupes (74 spéciaux)
 
 - Pâte de tomate · Primo · 156 ml, 0.99 / ch. chez SUPER C
 - Pâté à sandwich · Paris Pâté · 78 g, 0.99 / ch. chez SUPER C
-- Soupe aux légumes · Aylmer · 284 ml, 1.00 / ch. chez PROVIGO
 - Pâté à sandwich · Paris Pâté · 78 g, 1.00 / ch. chez PROVIGO
+- Soupe aux légumes · Aylmer · 284 ml, 1.00 / ch. chez PROVIGO
+- Soupe · Aylmer · 284 ml, 1.00 / ch. chez PROVIGO
 - Soupe aux tomates · Aylmer · 284 ml, 1.00 / ch. chez PROVIGO
 - Soupe · Aylmer · 284 ml, 1.00 / ch. chez PROVIGO
-- Soupe · Aylmer · 284 ml, 1.00 / ch. chez PROVIGO
-- Légumes · Del Monte · 341-398 ml, 1.25 / ch. chez METRO
 - Pois · Le Sieur · 398 ml, 1.25 / ch. chez PROVIGO
-- Légumes · Le Sieur · 341-398 ml, 1.25 / ch. chez METRO
-- Légumes · Géant Vert · 341-398 ml, 1.25 / ch. chez METRO
+- Légumes · Del Monte · 341-398 ml, 1.25 / ch. chez METRO
 - Légumes en conserve · Géant Vert · 398 ml, 1.25 / ch. chez PROVIGO
+- Légumes · Géant Vert · 341-398 ml, 1.25 / ch. chez METRO
+- Légumes · Le Sieur · 341-398 ml, 1.25 / ch. chez METRO
 - Légumes en conserve · Géant Vert · 341 ml, 1.25 / ch. chez PROVIGO
 - Pâte de tomates · Hunt's · 156 ml, 1.25 / ch. chez IGA
 - Soupe · Campbell's · 284 ml, 1.33 / ch. chez IGA
@@ -237,11 +237,11 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Sauce · Cordon Bleu · 284 ml, 1.14 / ch. chez SUPER C
 - Sauce · Cordon Bleu · 398 ml, 1.14 / ch. chez SUPER C
 - Sauce · St-Hubert · 398 ml, 1.25 / ch. chez METRO
-- Mélange à sauce · St-Hubert · 20-57 g, 1.25 / ch. chez IGA
-- Mélange à sauce · The Keg · 22-31 g, 1.25 / ch. chez IGA
 - Mélange à sauce · Chef Lelarge · 28-48 g, 1.25 / ch. chez IGA
 - Sauce · St-Hubert · 398 ml, 1.25 / ch. chez MAXI
 - Sauce · St-Hubert · 398 ml, 1.25 / ch. chez IGA
+- Mélange à sauce · St-Hubert · 20-57 g, 1.25 / ch. chez IGA
+- Mélange à sauce · The Keg · 22-31 g, 1.25 / ch. chez IGA
 - Sauce · St-Hubert · 398 ml, 4 / 6.00 ou 1.99 / ch. chez PROVIGO
 - Lait de noix de coco · Cedar · 398 ml, 1.64 / ch. chez SUPER C
 - Mélange à sauce · Knorr · 22-48 g, 3 / 4.98 ou 1.66 / ch. chez IGA
@@ -257,12 +257,12 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Sirop d'érable · Irrésistible · 540 ml, 5.88 / ch. chez BRUNET
 - Tartinade · St Dalfour · 225 ml, 5.99 / ch. chez IGA
 - Beurre d'arachide · Kraft · 750 g, 6.50 / ch. chez PROVIGO
-- Beurre d'arachide · Kraft · 1 kg, 6.50 / ch. chez PROVIGO
 - Beurre d'arachide · Kraft · 750 g, 6.50 / ch. chez PROVIGO
 - Beurre d'arachide · Kraft · 1 kg, 6.50 / ch. chez PROVIGO
 - Beurre d'arachide · Kraft · 750 g, 6.50 / ch. chez PROVIGO
-- Beurre d'arachide · Kraft · 1 kg, 6.50 / ch. chez PROVIGO
 - Beurre d'arachide · Kraft · 750 g, 6.50 / ch. chez PROVIGO
+- Beurre d'arachide · Kraft · 1 kg, 6.50 / ch. chez PROVIGO
+- Beurre d'arachide · Kraft · 1 kg, 6.50 / ch. chez PROVIGO
 - Tartinade · St-Dalfour · 225 ml, 6.99 / ch. chez METRO
 
 ## Aliments surgelés (131 spéciaux)
@@ -275,19 +275,19 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Dîner surgelé · Michelina's · 255 g, 2.49 / ch. chez IGA
 - Perogies · Cheemo · 745-907 g, 2.50 / ch. chez PROVIGO
 - Pommes de terre frites surgelées · Cavendish · 800 g, 2.50 / ch. chez PROVIGO
+- Collations de pizza · Heinz · 198 g, 2.99 / ch. chez IGA
 - Légumes surgelés · Irrésistible · 340-500 g, 2.99 / ch. chez METRO
 - Bâtonnets de pain doré surgelées · Kellogg's · 270 g, 2.99 / ch. chez IGA
-- Collations de pizza · Heinz · 198 g, 2.99 / ch. chez IGA
 - Crêpes surgelées · Kellogg's · 280 g, 2.99 / ch. chez IGA
 - Gaufres surgelées · Kellogg's · 280 g, 2.99 / ch. chez IGA
-- Saucisses fumées enrobées de pâte surgelées · Pogo · 300 g, 2.99 / ch. chez SUPER C
 - Gaufres surgelées · Kellogg's · 330 g, 2.99 / ch. chez IGA
+- Légumes surgelés · Selection · 500-750 g, 2.99 / ch. chez METRO
 
 ## Biologique - Naturel (30 spéciaux)
 
 - Courge poivrée biologique, 0.99 / lb 2.18 / kg chez SUPER C
-- Courge spaghetti biologique, 0.99 / lb 2.18 / kg chez SUPER C
 - Courge musquée biologique, 0.99 / lb 2.18 / kg chez SUPER C
+- Courge spaghetti biologique, 0.99 / lb 2.18 / kg chez SUPER C
 - Purée biologique pour bébés · Personnelle Bébé · 128 ml, 4 / 5.00 chez BRUNET
 - Boisson de riz biologique · Natur-a · 946 ml, 1.85 / ch. chez SUPER C
 - Boisson de soya biologique · Natur-a · 946 ml, 2.29 / ch. chez SUPER C
@@ -308,12 +308,12 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Thé en sachets · Tetley · 24 un., 2.48 / ch. chez SUPER C
 - Thé en sachets · Twinings · 20 un., 4.99 / ch. chez METRO
 - Café instantané · Maxwell House · 150 g, 5.99 / ch. chez METRO
-- Café instantané · Nescafé · 100 g, 6.44 / ch. chez IGA
 - Café instantané · Nescafé · 95 g, 6.44 / ch. chez IGA
+- Café instantané · Nescafé · 100 g, 6.44 / ch. chez IGA
 - Café instantané · Nescafé · 18 un., 6.44 / ch. chez IGA
-- Café instantané · Nescafé · 100 g, 6.44 / ch. chez IGA
-- Café instantané · Nescafé · 100 g, 6.44 / ch. chez IGA
 - Café instantané · Nescafé · 170 g, 6.44 / ch. chez IGA
+- Café instantané · Nescafé · 100 g, 6.44 / ch. chez IGA
+- Café instantané · Nescafé · 100 g, 6.44 / ch. chez IGA
 - Café instantané · Nescafé · 16 un., 6.44 / ch. chez IGA
 - Chocolat chaud · Tim Hortons · 500 g, 6.49 / ch. chez METRO
 - Café instantané · Nescafé · 100-170 g, 6.88 / ch. chez BRUNET
@@ -330,8 +330,8 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Boisson · Fruité · 2 L, 1.25 / ch. chez MAXI
 - Eau de source déminéralisée · Essentiel · 4 L, 1.29 / ch. chez FAMILIPRIX
 - Eau minérale gazéifiée · Montellier · 1 L, 3 / 4.00 ou 1.33 / ch. chez METRO
-- Eau de source naturelle · Naya · 4 L, 1.99 / ch. chez JEAN COUTU
 - Boisson gazeuse · Pepsi · 2 L, 1.99 / ch. chez SUPER C
+- Eau de source naturelle · Naya · 4 L, 1.99 / ch. chez JEAN COUTU
 - Boisson gazeuse · Pepsi · 2 L, 1.99 / ch. chez SUPER C
 - Boisson gazeuse · Seven-Up · 2 L, 1.99 / ch. chez SUPER C
 - Boisson sportive · Powerade · 710 ml, 1.99 / ch. chez METRO
@@ -342,8 +342,8 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Barres de chocolat · Hershey’s · 43-58 g, 0.99 / ch. chez SUPER C
 - Barre de chocolat · Cadbury · 38-60 g, 0.99 / ch. chez METRO
 - Friandises chocolatées · Hershey’s · 34-58 g, 0.99 / ch. chez METRO
-- Friandises chocolatées · Nestlé · 30-60 g, 0.99 / ch. chez METRO
 - Friandises chocolatées · Mars · 30-60 g, 0.99 / ch. chez METRO
+- Friandises chocolatées · Nestlé · 30-60 g, 0.99 / ch. chez METRO
 - Croustilles · Selection · 150 g, 3 / 3.33 ou 1.11 / ch. chez JEAN COUTU
 - Croustilles · Irrésistible · 150 g, 1.12 / ch. chez SUPER C
 - Gomme à mâcher · Dentyne, 3 / 4.00 chez UNIPRIX
@@ -352,7 +352,7 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Chocolat · Kinder Surprise · 43 g, 1.79 / ch. chez METRO
 - Oeuf de chocolat · Kinder Ferrero · 20 g, 1.79 / ch. chez METRO
 - Gaufrettes · Voortman · 300 g, 1.88 / ch. chez SUPER C
-- Biscuits · Dare · 280 g, 1.89 / ch. chez SUPER C
+- Craquelins · Dare · 150 g, 1.89 / ch. chez SUPER C
 - Craquelins · Dare · 135-225 g, 1.89 / ch. chez SUPER C
 
 ## Bières - Vins (157 spéciaux)
@@ -366,12 +366,12 @@ Format : produit · marque · format, prix chez MAGASIN. Les prix sont ceux des 
 - Vin blanc · Marquis de Méricourt · 1 L, 12.00 / ch. chez PROVIGO
 - Vin rouge · Marquis de Méricourt · 1 L, 12.00 / ch. chez PROVIGO
 - Vin rouge ou blanc · 750 ml, 13.49 / ch. chez METRO
-- Bière en cannettes · Carlsberg · 4 x 500 ml, 2 / 28.00 ou 17.09 / ch. chez METRO
 - Bière en canettes · Gosse Island · 4 x 473 ml, 14.00 / ch. chez PROVIGO
+- Bière en cannettes · Carlsberg · 4 x 500 ml, 2 / 28.00 ou 17.09 / ch. chez METRO
 - Bière · Unibroue · 4 x 473 ml, 14.00 / ch. chez PROVIGO
 - Bière en canettes · Archibald · 4 x 473 ml, 14.00 / ch. chez PROVIGO
 - Vin blanc · Les Trois Pignons · 1 L, 14.59 / ch. chez SUPER C
-- Vin rouge · Ciao Amore · 750 ml, 14.59 / ch. chez SUPER C
+- Vin blanc · Ciao Amore · 750 ml, 14.59 / ch. chez SUPER C
 
 ## Questions fréquentes
 
